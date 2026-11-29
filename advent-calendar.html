@@ -37,10 +37,10 @@ body{min-height:100dvh;background:
 @keyframes twinkle{to{filter:brightness(.55);transform:scale(.92)}}
 .wrap{position:relative;z-index:1;display:flex;flex-direction:column;max-width:720px;margin:0 auto;
   min-height:calc(100dvh - 34px);padding:0 14px 10px;width:100%}
-header{text-align:center;padding:2px 0 8px;flex:0 0 auto}
-.kicker{margin:0;font-weight:900;letter-spacing:.38em;font-size:clamp(10px,2.4vw,13px);color:var(--cyan);
-  text-shadow:0 0 12px #00f0ff}
-h1{margin:0;font:400 clamp(42px,12vw,86px)/.95 Monoton,sans-serif;color:#ff4fe0;
+header{text-align:center;padding:2px 0 6px;flex:0 0 auto}
+.brand{display:block;width:clamp(140px,26vw,200px);height:auto;margin:2px auto 0;
+  filter:drop-shadow(0 0 14px rgba(255,47,214,.55)) drop-shadow(0 2px 8px rgba(0,0,0,.65))}
+h1{margin:2px 0 0;font:400 clamp(36px,10vw,72px)/.95 Monoton,sans-serif;color:#ff4fe0;
   text-shadow:0 0 12px #ff2bd6,0 0 40px #ff2bd6}
 .tag{margin:4px 0 0;font-weight:800;font-size:clamp(11px,2.8vw,15px);color:#ffe9a8;letter-spacing:.04em}
 .meta{margin:6px 0 0;display:flex;justify-content:center;gap:14px;flex-wrap:wrap;
@@ -121,6 +121,7 @@ body.test #testBadge{display:block}
 footer.note{display:none}
 @media (min-width:900px){
   .wrap{max-width:900px;padding:0 24px 16px}
+  .brand{width:240px}
   .top{grid-template-columns:120px 1fr}
   .pic{width:120px;height:120px}
 }
@@ -137,7 +138,7 @@ footer.note{display:none}
 <div class="lights" id="lights" aria-hidden="true"></div>
 <div class="wrap">
   <header>
-    <p class="kicker">OASIS RADIO</p>
+    <img class="brand" src="images/oasis-logo.png?v=2" alt="Oasis Radio" width="640" height="424">
     <h1>ADVENT</h1>
     <p class="tag">25 music legends · a Christmas song every day</p>
     <p class="meta"><span id="dateLine"></span><span>Opened <b id="count">0</b>/25</span></p>
