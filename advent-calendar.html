@@ -160,7 +160,7 @@ footer.note{display:none}
 const DOORS = window.ADVENT_SONGS;
 const ORDER = window.ADVENT_ORDER;
 const COLS = ['#ff2bd6','#00f0ff','#ffe600','#39ff14','#ff8a00'];
-const KEY = 'oasisAdventCalendar.v1';
+const KEY = 'oasisAdventCalendar.v2';
 const Q = new URLSearchParams(location.search);
 const TEST = Q.get('test') === '1';
 if (TEST) document.body.classList.add('test');
@@ -193,15 +193,15 @@ function loadOpened(){
 function saveOpened(arr){
   localStorage.setItem(KEY, JSON.stringify({year: nowLocal().getFullYear(), opened: arr}));
 }
-// Union Studio/local doors with Bob's list. Never drop a door already opened here, and never write to Bob.
-function mergeOpened(bobOpened){
-  const set = new Set();
-  for (const n of loadOpened()) if (n>=1 && n<=25) set.add(n);
+// Bob is the source of truth. Successful polls replace local doors (so a reset closes them in Studio too).
+// localStorage v2 is only a cache / offline fallback. The old v1 key is ignored on purpose.
+function applyBobOpened(bobOpened){
+  const seen = new Set();
+  const arr = [];
   for (const n of (bobOpened || [])) {
     const d = Math.floor(+n);
-    if (d>=1 && d<=25) set.add(d);
+    if (d>=1 && d<=25 && !seen.has(d)){ seen.add(d); arr.push(d); }
   }
-  const arr = Array.from(set).sort((a,b)=>a-b);
   saveOpened(arr);
   return arr;
 }
@@ -293,11 +293,19 @@ function onDoor(n){
     toast(earlyMessage(n));
     return;
   }
-  if (!opened.includes(n)){
-    opened = mergeOpened(opened.concat(n));
-    paintDoors();
+  if (opened.includes(n)){
+    openCard(n);
+    return;
   }
-  openCard(n);
+  // In standalone test mode, doors can still be previewed locally.
+  if (TEST && !Q.get('box')){
+    opened = opened.concat(n);
+    saveOpened(opened);
+    paintDoors();
+    openCard(n);
+    return;
+  }
+  toast('Open this door on the control page to play it in YouTube Music.');
 }
 
 $('cClose').onclick = closeCard;
@@ -308,15 +316,15 @@ async function pollBob(){
   try{
     const r = await fetch(BOX + '/api/advent/state', { headers: H, cache: 'no-store' });
     const j = await r.json();
-    const merged = mergeOpened(j.opened);
-    const changed = merged.length !== opened.length || merged.some((n,i) => n !== opened[i]);
-    if (changed){ opened = merged; paintDoors(); }
+    const fromBob = applyBobOpened(j.opened);
+    const changed = fromBob.length !== opened.length || fromBob.some((n,i) => n !== opened[i]);
+    if (changed){ opened = fromBob; paintDoors(); }
     if (j.seq !== lastSeq){
       lastSeq = j.seq;
       if (j.last) {
         const d = Math.floor(+j.last);
         if (d>=1 && d<=25){
-          if (!opened.includes(d)){ opened = mergeOpened([d]); paintDoors(); }
+          if (!opened.includes(d)){ opened = applyBobOpened(fromBob.concat(d)); paintDoors(); }
           openCard(d);
         }
       } else {
