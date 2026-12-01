@@ -1,0 +1,91 @@
+// Shared December advent songs for the calendar overlay and control page.
+// music: YouTube Music official-audio ID when known; otherwise omitted and adventMusicUrl falls back to yt (official video) on music.youtube.com.
+(function (w) {
+const COMMONS = (f) => 'https://commons.wikimedia.org/wiki/Special:FilePath/' + encodeURIComponent(f) + '?width=800';
+w.ADVENT_SONGS = [
+  {day:1,  name:"Brenda Lee", song:"Rockin' Around the Christmas Tree", year:1958,
+    fact:"She recorded this in 1958 at just 13 years old; decades later it became a US No.1.",
+    yt:"TFsZy9t-qDc", img:COMMONS("Brenda_Lee_2006.png")},
+  {day:2,  name:"Elton John", song:"Step Into Christmas", year:1973,
+    fact:"Written with Bernie Taupin and released in 1973, it topped the US Christmas singles chart.",
+    yt:"dVptrkqoUDc", img:COMMONS("EltonDocBFILFF101024_(4_of_17)_(cropped).jpg")},
+  {day:3,  name:"The Kinks", song:"Father Christmas", year:1977,
+    fact:"Ray Davies' 1977 single is sung from the point of view of a department-store Santa.",
+    yt:"fPPCPqDINEk", img:COMMONS("Helmfrid-sofa4_Touched.JPG"), pos:"center 30%"},
+  {day:4,  name:"Darlene Love", song:"Christmas (Baby Please Come Home)", year:1963,
+    fact:"Phil Spector produced this 1963 wall-of-sound classic for A Christmas Gift for You.",
+    yt:"vf4ZXBzbAio", img:COMMONS("Darlene_Love_2013.jpg")},
+  {day:5,  name:"Greg Lake", song:"I Believe in Father Christmas", year:1975,
+    fact:"The 1975 song's famous opening phrase was inspired by Prokofiev's Lieutenant Kijé.",
+    yt:"yfY4b1NszpY", img:COMMONS("Greg-Lake_at_mic.jpg")},
+  {day:6,  name:"The Pretenders", song:"2000 Miles", year:1983,
+    fact:"Chrissie Hynde wrote this 1983 winter ballad during the Learning to Crawl sessions.",
+    yt:"AEyGZlBdkaA", img:COMMONS("Pretenders_Dubai_200702.jpg"), pos:"center 20%"},
+  {day:7,  name:"Elvis Presley", song:"Blue Christmas", year:1957,
+    fact:"First released on his 1957 Elvis' Christmas Album, it became one of his best-known seasonal songs.",
+    yt:"wO6Kubm5tyE", img:COMMONS("Elvis_Presley_promoting_Jailhouse_Rock.jpg")},
+  {day:8,  name:"Mud", song:"Lonely This Christmas", year:1974,
+    fact:"This heartbroken 1974 glam ballad was a UK Christmas No.1, styled after Elvis.",
+    yt:"NJ6kJ7GWtv0", img:COMMONS("Mud_-_TopPop_February_1974_01.png"), pos:"center 20%"},
+  {day:9,  name:"Wizzard", song:"I Wish It Could Be Christmas Everyday", year:1973,
+    fact:"Roy Wood wrote this 1973 hit to sound like a Phil Spector Christmas record.",
+    yt:"IJPc7esgvsA", img:COMMONS("Wizzard_-_TopPop_1974_4.png"), pos:"center 25%"},
+  {day:10, name:"Paul McCartney", song:"Wonderful Christmastime", year:1979,
+    fact:"He wrote, sang and played almost every instrument on this 1979 solo single.",
+    yt:"94Ye-3C1FC8", img:COMMONS("MaccaLyricsRFH051121_(15_of_18)_(updated)_(cropped).jpg")},
+  {day:11, name:"Chris Rea", song:"Driving Home for Christmas", year:1986,
+    fact:"First released in 1986, it became a UK Christmas staple after a later reissue.",
+    yt:"tKAmBAGy1_A", img:COMMONS("Chris_Rea_personal_picture_(cropped2).jpg")},
+  {day:12, name:"José Feliciano", song:"Feliz Navidad", year:1970,
+    fact:"The Puerto Rican singer-songwriter wrote and first recorded this bilingual greeting in 1970.",
+    yt:"N8NcQzMQN_U", img:COMMONS("Jose_Feliciano_1998.jpg")},
+  {day:13, name:"The Darkness", song:"Christmas Time (Don't Let the Bells End)", year:2003,
+    fact:"This operatic 2003 glam stomp peaked at No.2 in the UK over Christmas.",
+    yt:"lrVg1toMzuo", img:COMMONS("HollywoodVampsSSe200618-69_(42513700740).jpg"), pos:"center 15%"},
+  {day:14, name:"Bruce Springsteen", song:"Santa Claus Is Comin' to Town", year:1975,
+    fact:"His celebrated live version was recorded at C.W. Post College in December 1975.",
+    yt:"76WFkKp8Tjs", img:COMMONS("Bruce_Springsteen_Springsteen-79_(cropped).jpg")},
+  {day:15, name:"Cliff Richard", song:"Mistletoe and Wine", year:1988,
+    fact:"This 1988 UK Christmas No.1 began life as a song in a musical.",
+    yt:"rZCEBibnRM8", img:COMMONS("Cliff_Richard_2021.jpg")},
+  {day:16, name:"Shakin' Stevens", song:"Merry Christmas Everyone", year:1985,
+    fact:"His snowy 1985 single was the UK Christmas No.1 that year.",
+    yt:"ZeyHl1tQeaQ", img:COMMONS("Shakin_Stevens_2013.jpg")},
+  {day:17, name:"David Bowie & Bing Crosby", song:"Peace on Earth / Little Drummer Boy", year:1977,
+    fact:"Recorded in 1977 for Bing's Merrie Olde Christmas special after Bowie asked to change the arrangement.",
+    yt:"lCpXMy5GalI", img:COMMONS("David-Bowie_Chicago_2002-08-08_photoby_Adam-Bielawski-cropped.jpg")},
+  {day:18, name:"Band Aid", song:"Do They Know It's Christmas?", year:1984,
+    fact:"Bob Geldof and Midge Ure wrote it in 1984 to raise money for Ethiopian famine relief.",
+    yt:"RH-xd5bPKTA", img:COMMONS("Geldof,_Bob_(IMF_2009).jpg"), pos:"center 20%"},
+  {day:19, name:"The Pogues", song:"Fairytale of New York", year:1987,
+    fact:"Shane MacGowan and Jem Finer wrote this 1987 duet; Kirsty MacColl shares the lead vocal.",
+    yt:"j9jbdgZidu8", img:COMMONS("Pogues_Munich_2011.jpg"), pos:"center 30%"},
+  {day:20, name:"John Lennon", song:"Happy Xmas (War Is Over)", year:1971,
+    fact:"Recorded in 1971 with Yoko Ono and the Harlem Community Choir, it is a Christmas song and a protest song.",
+    yt:"yN4Uu0OlmTg", img:COMMONS("John_Lennon_\"Walls_and_Bridges\"_1974_press_photo_2_(color)_(cropped).jpg")},
+  {day:21, name:"Mariah Carey", song:"All I Want for Christmas Is You", year:1994,
+    fact:"Written with Walter Afanasieff and released in 1994, it now returns to No.1 most Decembers.",
+    yt:"yXQViqx6GMY", img:COMMONS("Mariah_Carey_Library_of_Congress_2023_1_Cropped_3.png")},
+  {day:22, name:"Bing Crosby", song:"White Christmas", year:1942,
+    fact:"Irving Berlin wrote it; Bing's 1942 recording became one of the best-selling singles of all time.",
+    yt:"v5ryZdpEHqM", img:COMMONS("Bing_Crosby_Paramount_Pictures.jpg")},
+  {day:23, name:"Slade", song:"Merry Xmas Everybody", year:1973,
+    fact:"Noddy Holder and Jim Lea wrote this 1973 UK Christmas No.1, complete with the yell \"It's Christmas!\"",
+    yt:"PTslBTBl1X8", img:COMMONS("Slade_-_TopPop_1973_19.png"), pos:"center 20%"},
+  {day:24, name:"Wham!", song:"Last Christmas", year:1984,
+    fact:"George Michael wrote and produced this 1984 hit; it finally reached UK No.1 in Christmas 2021.",
+    yt:"bwNV7TAWN3M", img:COMMONS("Wham_in_1984_2.jpg"), pos:"center 20%"},
+  {day:25, name:"Freddie Mercury", song:"Thank God It's Christmas", by:"Queen", year:1984,
+    fact:"Queen's 1984 Christmas single was written by Brian May and Roger Taylor, with Freddie on lead vocal.",
+    yt:"qw2TD91Nytg", img:COMMONS("Freddie_Mercury_performing_in_New_Haven,_CT,_November_1977.jpg"), pos:"center 15%"}
+];
+w.ADVENT_ORDER = [12,3,19,8,21, 6,15,1,24,10, 17,5,25,9,14, 2,22,7,18,4, 11,20,13,16,23];
+w.adventMusicUrl = function (L) {
+  const id = String((L && (L.music || L.yt)) || '').trim();
+  return id ? 'https://music.youtube.com/watch?v=' + encodeURIComponent(id) : '';
+};
+w.adventSongByDay = function (n) {
+  const list = w.ADVENT_SONGS || [];
+  return list[n - 1] && list[n - 1].day === n ? list[n - 1] : list.find(s => s.day === n) || null;
+};
+})(window);
