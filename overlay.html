@@ -97,9 +97,18 @@
   #showtitle.mini .wrap{margin-top:4.6vh}
   #showtitle .snowcap{display:none}
   #showtitle.mini .snowcap{display:block}
+
+  /* Featured Album cover: occasional pop-in on the left, face stays clear */
+  #albumart{position:fixed;left:2.2vw;bottom:22vh;z-index:8;pointer-events:none;width:min(28vh,21vw);display:none;opacity:0;transform:translateX(-28px) scale(.94);transition:opacity .65s ease,transform .65s cubic-bezier(.2,1.2,.4,1)}
+  #albumart.on{display:block}
+  #albumart.vis{opacity:1;transform:none}
+  #albumart img{width:100%;height:auto;display:block;border-radius:12px;box-shadow:0 0 0 3px #ffd740,0 0 22px rgba(170,60,255,.9),0 12px 28px rgba(0,0,0,.55)}
+  #albumart .aa-lbl{margin-top:1vh;font-weight:800;font-size:min(1.7vh,1.35vw);letter-spacing:.14em;text-transform:uppercase;color:#ffd740;text-shadow:0 0 8px rgba(170,60,255,.95),0 2px 4px rgba(0,0,0,.85)}
+  #albumart .aa-cap{font-weight:800;font-size:min(2.15vh,1.65vw);color:#fff;line-height:1.15;text-shadow:0 0 8px rgba(170,60,255,.95),0 2px 4px rgba(0,0,0,.85)}
 </style></head>
 <body>
 <div id="showtitle"><div class="wrap" data-snowcap><div class="st"></div><div class="ss"></div></div></div>
+<div id="albumart"><img src="posters/elo-discovery-1979.jpg" alt="ELO – Discovery (1979)"><div class="aa-lbl">Featured Album Wednesday</div><div class="aa-cap">ELO – Discovery (1979)</div></div>
 <div id="stage"></div>
 <div id="legend"><div class="crown">👑</div><div class="lg">Legend</div><div class="name"></div><div class="line"></div></div>
 <!-- np-card removed: song box is its own Studio source (nowplaying.html) -->
@@ -447,4 +456,56 @@ if (!TEST && !TESTREPLY) {
 </script>
 <script src="xmas-snowcaps.js?v=7"></script>
 <script src="xmas-theme.js"></script>
+
+<script>
+/* Featured Album cover pop-in. Shows 15s every 12 min when /api/status theme is album.
+   ?albumart=0 forces off. ?albumart=1 or ?albumarttest=1 forces on (test shows in 1s). */
+(function(){
+  try {
+    const q = new URLSearchParams(location.search);
+    if (q.get('albumart') === '0') return;
+    const el = document.getElementById('albumart');
+    if (!el) return;
+    const SHOW_MS = Math.max(4000, Math.min(60000, (+q.get('albumshow') || 15) * 1000));
+    const EVERY_MS = Math.max(30000, Math.min(60*60*1000, (+q.get('albumevery') || 12) * 60000));
+    const FIRST_MS = q.has('albumarttest') ? 1000 : 25000;
+    let hideTimer = null, visible = false;
+
+    function blocked(){
+      const t = document.getElementById('showtitle');
+      const l = document.getElementById('legend');
+      if (l && l.classList.contains('on')) return true;
+      if (t && t.classList.contains('on') && !t.classList.contains('mini')) return true;
+      return false;
+    }
+    function hide(){
+      if (!visible) return;
+      visible = false;
+      el.classList.remove('vis');
+      setTimeout(()=>el.classList.remove('on'), 700);
+    }
+    function show(){
+      if (blocked()) return false;
+      visible = true;
+      el.classList.add('on');
+      requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.add('vis')));
+      clearTimeout(hideTimer);
+      hideTimer = setTimeout(hide, SHOW_MS);
+      return true;
+    }
+    function tick(){
+      if (!show()) setTimeout(tick, 20000);
+    }
+    setInterval(function(){ if (visible && blocked()) hide(); }, 500);
+
+    function start(){
+      setTimeout(function run(){ tick(); setTimeout(run, EVERY_MS); }, FIRST_MS);
+    }
+    const force = q.get('albumart') === '1' || q.has('albumarttest');
+    if (force) { start(); return; }
+    const api = (window.OasisBus && OasisBus.api) ? OasisBus.api : (path => fetch('https://bob.oasisradio.live'+path, {cache:'no-store'}).then(r=>r.json()));
+    api('/api/status').then(s => { if (s && s.theme === 'album') start(); }).catch(()=>{});
+  } catch (e) {}
+})();
+</script>
 </body></html>
