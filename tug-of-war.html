@@ -1,0 +1,456 @@
+<!doctype html>
+<html lang="en">
+<head>
+<script src="sse-shim.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Oasis Radio · Christmas Tug of War</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@400;700&family=Outfit:wght@500;700;800;900&display=swap" rel="stylesheet">
+<!-- PREVIEW overlay. Portrait 1080x1920 stage, scales to the browser source; background is transparent.
+     ?test=1   simulated chat / likes / gifts with fake names (ignores Bob)      ?v=N   cache-buster
+     ?pos=top|middle|bottom|<px>   vertical position of the game block (default middle)   ?scale=0.8  size of the block
+     ?bg=dark  dark preview backdrop (never use in Studio)     ?reset=1  clears ONLY this game's own tally + team list
+     ?power=1.5 pull strength multiplier     ?sound=0 mute     ?debug=1 shows the connection dot
+     Reads from Bob's /events stream. Chat joins / pulls need {type:'chat', user, nickname, comment}; likes need
+     {type:'like', user, nickname, count}; gifts use the existing {type:'gift_drop', user, display, diamonds, count}. -->
+<style>
+  :root { --red:#e0182f; --gold:#ffd54a; --green:#13a85a; --silver:#dfe9f3; --pink:#ff2bd6; --cyan:#00f0ff; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html, body { width:100%; height:100%; overflow:hidden; background:transparent; }
+  body { font-family:'Outfit',system-ui,sans-serif; color:#fff; -webkit-font-smoothing:antialiased; }
+  body.dark { background:linear-gradient(180deg,#1b0f3a 0%,#0b2a24 55%,#2a0a18 100%); }
+  #stage { position:absolute; left:0; top:0; width:1080px; height:1920px; transform-origin:0 0; overflow:hidden; }
+  #game { position:absolute; left:0; top:0; width:1080px; height:1260px; transform-origin:50% 0; }
+  #fx { position:absolute; left:0; top:0; width:1080px; height:1920px; pointer-events:none; z-index:30; }
+
+  /* ---- header ---- */
+  #head { position:absolute; left:0; right:0; top:0; text-align:center; }
+  #brand { font:800 26px/1 'Outfit'; letter-spacing:.34em; color:var(--cyan); text-shadow:0 0 10px var(--cyan),0 2px 0 #000; }
+  #title { font:700 112px/.95 'Mountains of Christmas',serif; margin-top:6px;
+    background:linear-gradient(90deg,#fff,#ffd54a,#ff4d5e,#fff,#4fe39a,#ffd54a); background-size:220% auto;
+    -webkit-background-clip:text; background-clip:text; color:transparent; animation:shine 6s linear infinite;
+    filter:drop-shadow(0 0 14px rgba(255,43,214,.75)) drop-shadow(0 4px 4px rgba(0,0,0,.8)); }
+  @keyframes shine { to { background-position:220% center; } }
+  #how { display:inline-block; margin-top:14px; padding:10px 26px; border-radius:18px; font:800 30px/1.2 'Outfit'; color:#fff;
+    background:rgba(20,5,50,.72); box-shadow:0 0 0 2px var(--pink),0 0 18px rgba(255,43,214,.6); }
+  #how .s { color:#ff6b78; } #how .e { color:#5dffa5; }
+  #how b { color:var(--gold); }
+  #tally { margin-top:12px; font:800 30px/1 'Outfit'; letter-spacing:.08em; color:var(--gold); text-shadow:0 2px 0 #000,0 0 10px rgba(255,213,74,.6); }
+  #tally i { font-style:normal; padding:0 12px; }
+  #tally .s { color:#ff6b78; } #tally .e { color:#5dffa5; }
+
+  /* ---- arena ---- */
+  #arena { position:absolute; left:0; top:300px; width:1080px; height:420px; }
+  .zone { position:absolute; top:110px; height:250px; width:200px; border-radius:26px; opacity:.9; }
+  #zS { left:6px; background:linear-gradient(90deg,rgba(224,24,47,.78),rgba(224,24,47,.12)); box-shadow:0 0 26px rgba(255,60,80,.6) inset; }
+  #zE { right:6px; background:linear-gradient(270deg,rgba(19,168,90,.78),rgba(19,168,90,.12)); box-shadow:0 0 26px rgba(70,255,150,.55) inset; }
+  .post { position:absolute; top:70px; width:16px; height:330px; border-radius:8px;
+    background:repeating-linear-gradient(45deg,#fff 0 16px,var(--c) 16px 32px); box-shadow:0 0 16px var(--c),0 0 30px var(--c); }
+  #pS { left:208px; --c:#ff2b45; } #pE { right:208px; --c:#19e07a; }
+  .postlbl { position:absolute; top:372px; width:230px; text-align:center; font:700 34px/1 'Mountains of Christmas',serif; text-shadow:0 2px 0 #000; }
+  #lS { left:94px; color:#ff8f9b; } #lE { right:94px; color:#8affbd; }
+  #mid { position:absolute; left:539px; top:96px; width:2px; height:290px; background:repeating-linear-gradient(180deg,rgba(255,255,255,.75) 0 10px,transparent 10px 20px); }
+  #rope { position:absolute; left:120px; right:120px; top:226px; height:30px; border-radius:15px;
+    background:repeating-linear-gradient(115deg,#f4e3b0 0 9px,#b88a3e 9px 18px,#fff2cf 18px 24px);
+    background-size:auto; box-shadow:0 0 0 3px #3a2410, 0 0 22px rgba(255,213,74,.85), 0 6px 0 rgba(0,0,0,.35); }
+  #ropeGlow { position:absolute; left:120px; right:120px; top:236px; height:10px; border-radius:6px; background:rgba(255,255,255,.35); filter:blur(5px); }
+  .fig { position:absolute; top:96px; font-size:190px; line-height:1; filter:drop-shadow(0 8px 6px rgba(0,0,0,.6)); transform-origin:50% 90%; will-change:transform; }
+  #fS { left:-4px; } #fE { right:-4px; }
+  #fS .pw, #fE .pw { position:absolute; left:0; right:0; bottom:-42px; text-align:center; font:900 24px/1 'Outfit'; letter-spacing:.14em; }
+  #fS .pw { color:#ff7d8b; text-shadow:0 0 10px #e0182f,0 2px 0 #000; } #fE .pw { color:#7bffb4; text-shadow:0 0 10px #13a85a,0 2px 0 #000; }
+  #marker { position:absolute; top:150px; left:540px; width:100px; margin-left:-50px; height:190px; will-change:transform; }
+  #marker svg { display:block; filter:drop-shadow(0 0 14px rgba(255,213,74,.9)); }
+  #marker .tag { position:absolute; left:50%; top:154px; transform:translateX(-50%); font:900 20px/1 'Outfit'; letter-spacing:.2em; color:#fff;
+    background:rgba(0,0,0,.6); padding:4px 10px; border-radius:8px; white-space:nowrap; }
+  #meter { position:absolute; left:210px; right:210px; top:394px; height:16px; border-radius:9px; overflow:hidden; background:rgba(0,0,0,.55);
+    box-shadow:0 0 0 2px rgba(255,255,255,.5); }
+  #meter i { position:absolute; left:0; top:0; bottom:0; width:50%; background:linear-gradient(90deg,#ff2b45,#ffb347); transition:width .25s; }
+  #meter b { position:absolute; right:0; top:0; bottom:0; width:50%; background:linear-gradient(270deg,#19e07a,#dff6ff); transition:width .25s; }
+  #pops { position:absolute; left:0; top:0; width:1080px; height:420px; pointer-events:none; }
+  .pop { z-index:5; position:absolute; padding:8px 18px; border-radius:16px; font:800 30px/1 'Outfit'; white-space:nowrap; animation:pop 1.5s ease-out forwards;
+    transform:translateX(-50%); text-shadow:0 2px 0 rgba(0,0,0,.6); }
+  .pop.S { background:linear-gradient(180deg,#ff4a5e,#a30c22); color:#fff6d6; box-shadow:0 0 16px #ff3b4f; }
+  .pop.E { background:linear-gradient(180deg,#22c26b,#0a6a3a); color:#eafff2; box-shadow:0 0 16px #2dff94; }
+  .pop.big { font-size:42px; padding:12px 24px; }
+  .pop.join { background:rgba(15,5,45,.85); box-shadow:0 0 0 2px var(--c),0 0 16px var(--c); font-size:26px; }
+  @keyframes pop { 0% { opacity:0; transform:translate(-50%,16px) scale(.7); } 12% { opacity:1; transform:translate(-50%,0) scale(1.12); } 25% { transform:translate(-50%,0) scale(1); }
+    80% { opacity:1; } 100% { opacity:0; transform:translate(-50%,-70px) scale(1); } }
+
+  /* ---- scoreboards ---- */
+  #boards { position:absolute; left:40px; right:40px; top:760px; height:480px; display:flex; gap:28px; }
+  .board { flex:1; border-radius:26px; padding:18px 22px 14px; background:rgba(14,4,40,.78); }
+  #bS { box-shadow:0 0 0 3px #ff2b45,0 0 24px rgba(255,43,69,.7),0 0 0 6px rgba(255,213,74,.4); background:linear-gradient(170deg,rgba(120,8,28,.82),rgba(14,4,40,.82)); }
+  #bE { box-shadow:0 0 0 3px #19e07a,0 0 24px rgba(25,224,122,.6),0 0 0 6px rgba(223,233,243,.4); background:linear-gradient(170deg,rgba(6,90,50,.82),rgba(14,4,40,.82)); }
+  .board h2 { font:700 50px/1 'Mountains of Christmas',serif; text-align:center; text-shadow:0 3px 0 #000; }
+  #bS h2 { color:var(--gold); text-shadow:0 0 12px #e0182f,0 3px 0 #000; } #bE h2 { color:var(--silver); text-shadow:0 0 12px #13a85a,0 3px 0 #000; }
+  .score { text-align:center; font:900 76px/1 'Outfit'; margin-top:6px; text-shadow:0 0 16px currentColor,0 4px 0 rgba(0,0,0,.6); transition:transform .15s; }
+  #bS .score { color:#ff7d8b; } #bE .score { color:#7bffb4; }
+  .score.bump { transform:scale(1.14); }
+  .meta { text-align:center; font:700 22px/1 'Outfit'; color:#d9cdf2; letter-spacing:.1em; margin-top:4px; }
+  .top { margin-top:12px; font:800 18px/1 'Outfit'; letter-spacing:.2em; color:var(--cyan); text-align:center; }
+  ol.list { list-style:none; margin-top:6px; }
+  ol.list li { display:flex; align-items:center; gap:10px; height:46px; padding:0 12px; margin-top:5px; border-radius:12px; background:rgba(255,255,255,.08);
+    font:800 26px/1 'Outfit'; }
+  ol.list li .n { width:30px; color:var(--gold); } ol.list li .nm { flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  ol.list li .pt { color:#fff; font-variant-numeric:tabular-nums; }
+  ol.list li.empty { opacity:.45; font-weight:600; font-size:22px; justify-content:center; }
+
+  /* ---- banner + countdown ---- */
+  #banner { position:absolute; left:20px; right:20px; top:250px; height:560px; display:none; z-index:20; text-align:center; padding-top:70px; border-radius:40px; }
+  #banner.on { display:block; animation:ban .6s cubic-bezier(.2,1.4,.4,1); }
+  @keyframes ban { from { transform:scale(.3); opacity:0; } to { transform:none; opacity:1; } }
+  #banner.S { background:radial-gradient(ellipse at center,rgba(150,10,30,.98),rgba(40,4,16,.98)); box-shadow:0 0 0 5px var(--gold),0 0 70px #ff3b4f; }
+  #banner.E { background:radial-gradient(ellipse at center,rgba(8,110,60,.98),rgba(4,36,24,.98)); box-shadow:0 0 0 5px var(--silver),0 0 70px #2dff94; }
+  #bEmoji { font-size:150px; line-height:1; animation:bounce .8s ease-in-out infinite alternate; }
+  @keyframes bounce { to { transform:translateY(-18px) rotate(4deg); } }
+  #bWin { font:700 104px/1 'Mountains of Christmas',serif; color:var(--gold); text-shadow:0 0 18px #fff,0 5px 0 #000; margin-top:6px; }
+  #banner.E #bWin { color:var(--silver); }
+  #bMvp { margin-top:18px; font:800 40px/1.15 'Outfit'; color:#fff; text-shadow:0 2px 0 #000; }
+  #bMvp b { color:var(--gold); }
+  #bNext { margin-top:16px; font:800 30px/1 'Outfit'; letter-spacing:.12em; color:var(--cyan); text-shadow:0 0 10px var(--cyan); }
+  #count { position:absolute; left:0; right:0; top:330px; text-align:center; font:700 150px/1 'Mountains of Christmas',serif; color:#fff; z-index:19;
+    text-shadow:0 0 24px var(--pink),0 6px 0 #000; display:none; }
+  #count small { display:block; font:800 30px/1.1 'Outfit'; letter-spacing:.2em; color:var(--cyan); text-shadow:0 0 10px var(--cyan); }
+  #conn { position:absolute; right:6px; top:6px; width:12px; height:12px; border-radius:50%; background:#c33; z-index:40; display:none; }
+  #conn.ok { background:#3c6; } body.debug #conn { display:block; }
+  #testTag { position:absolute; left:50%; top:-40px; transform:translateX(-50%); padding:4px 16px; border-radius:10px; background:#ffe600; color:#000; font:900 22px/1 'Outfit'; letter-spacing:.14em; display:none; }
+  body.test #testTag { display:block; }
+</style>
+</head>
+<body>
+<div id="stage">
+ <div id="conn"></div>
+ <div id="game">
+  <div id="testTag">TEST MODE · FAKE VIEWERS</div>
+  <div id="head">
+    <div id="brand">OASIS RADIO · LIVE GAME</div>
+    <div id="title">Christmas Tug of War</div>
+    <div id="how">Type <span class="s">SANTA 🎅</span> or <span class="e">ELF 🧝</span> to join · then <b>chat, like &amp; gift</b> to PULL!</div>
+    <div id="tally"><span class="s">🎅 <span id="tS">0</span></span><i>ROUNDS WON</i><span class="e"><span id="tE">0</span> 🧝</span></div>
+  </div>
+
+  <div id="arena">
+    <div class="zone" id="zS"></div><div class="zone" id="zE"></div>
+    <div class="post" id="pS"></div><div class="post" id="pE"></div>
+    <div class="postlbl" id="lS">SANTA WINS</div><div class="postlbl" id="lE">ELF WINS</div>
+    <div id="mid"></div>
+    <div id="rope"></div><div id="ropeGlow"></div>
+    <div class="fig" id="fS">🎅<div class="pw" id="pwS"></div></div>
+    <div class="fig" id="fE">🧝<div class="pw" id="pwE"></div></div>
+    <div id="marker">
+      <svg width="100" height="150" viewBox="0 0 100 150">
+        <defs>
+          <radialGradient id="bg1" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#fff6c8"/><stop offset=".25" stop-color="#ffd54a"/><stop offset="1" stop-color="#b8610a"/></radialGradient>
+        </defs>
+        <rect x="46" y="0" width="8" height="48" fill="#ffd54a"/>
+        <rect x="34" y="36" width="32" height="18" rx="4" fill="#d9a21a" stroke="#6a4400" stroke-width="2"/>
+        <circle cx="50" cy="100" r="46" fill="url(#bg1)" stroke="#6a4400" stroke-width="3"/>
+        <path d="M50 66 L58 90 L84 92 L63 108 L71 134 L50 119 L29 134 L37 108 L16 92 L42 90 Z" fill="#e0182f" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/>
+      </svg>
+      <div class="tag">MARKER</div>
+    </div>
+    <div id="meter"><i id="mS"></i><b id="mE"></b></div>
+    <div id="pops"></div>
+  </div>
+
+  <div id="boards">
+    <div class="board" id="bS"><h2>Team Santa 🎅</h2><div class="score" id="sS">0</div><div class="meta" id="mtS">0 SANTAS</div>
+      <div class="top">TOP PULLERS</div><ol class="list" id="lstS"></ol></div>
+    <div class="board" id="bE"><h2>Team Elf 🧝</h2><div class="score" id="sE">0</div><div class="meta" id="mtE">0 ELVES</div>
+      <div class="top">TOP PULLERS</div><ol class="list" id="lstE"></ol></div>
+  </div>
+
+  <div id="banner"><div id="bEmoji"></div><div id="bWin"></div><div id="bMvp"></div><div id="bNext"></div></div>
+  <div id="count"><small>NEW ROUND IN</small><span id="cn">5</span></div>
+ </div>
+ <canvas id="fx" width="1080" height="1920"></canvas>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  const q = new URLSearchParams(location.search);
+  const TEST = q.get('test') === '1' || q.has('test') && q.get('test') !== '0';
+  const POWER = Math.max(0.1, +q.get('power') || 1) * (q.get('test') === '1' ? 1.6 : 1);
+  const SOUND = q.get('sound') !== '0';
+  const $ = id => document.getElementById(id);
+  if (q.get('bg') === 'dark') document.body.classList.add('dark');
+  if (TEST) document.body.classList.add('test');
+  if (q.get('debug') === '1') document.body.classList.add('debug');
+
+  // ---------- tuning ----------
+  const WIN_AT = 100;                 // rope position runs -100 (Santa line) .. +100 (Elf line)
+  const PULL_COMMENT = 2.2, PULL_LIKE = 0.35, PULL_GIFT_PER_DIAMOND = 0.12, GIFT_MAX = 45;
+  const COMMENT_GAP_MS = 2000, LIKE_GAP_MS = 1500, LIKE_MAX_COUNT = 15;
+  const WIN_SHOW_MS = 8000, COUNT_S = 5;
+  const KEY_TALLY = 'oasis_tug_tally_v1', KEY_TEAMS = 'oasis_tug_teams_v1';
+
+  // ---------- stage scaling + position ----------
+  const stage = $('stage'), game = $('game');
+  function fit() {
+    const s = Math.min(innerWidth / 1080, innerHeight / 1920);
+    stage.style.transform = 'scale(' + s + ')';
+    stage.style.left = Math.max(0, (innerWidth - 1080 * s) / 2) + 'px';
+    stage.style.top = Math.max(0, (innerHeight - 1920 * s) / 2) + 'px';
+  }
+  addEventListener('resize', fit); fit();
+  const BLOCK_H = 1260, SC = Math.min(1.3, Math.max(0.4, +q.get('scale') || 1));
+  (function () {
+    const p = q.get('pos') || 'middle'; let y = 330;
+    if (p === 'top') y = 70; else if (p === 'bottom') y = 1920 - BLOCK_H * SC - 200; else if (/^-?\d+$/.test(p)) y = +p;
+    game.style.top = y + 'px'; game.style.transform = 'scale(' + SC + ')';
+  })();
+
+  // ---------- own storage (only this game's keys) ----------
+  const store = { get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+                  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
+                  del(k) { try { localStorage.removeItem(k); } catch (e) {} } };
+  if (q.get('reset') === '1') { store.del(KEY_TALLY); store.del(KEY_TEAMS); }
+  const KT = TEST ? KEY_TALLY + '_test' : KEY_TALLY, KM = TEST ? KEY_TEAMS + '_test' : KEY_TEAMS;
+  if (q.get('reset') === '1') { store.del(KT); store.del(KM); }
+  let tally = store.get(KT, { S: 0, E: 0 });
+  let teams = store.get(KM, {});                    // uniqueId -> 'S' | 'E' (persists across rounds + reloads)
+
+  // ---------- round state ----------
+  let pos = 0, disp = 0;
+  let phase = 'play';                                // play | win | count
+  const R = { pts: { S: 0, E: 0 }, users: new Map() };   // users: id -> {id,name,team,pts,pulls}
+  const lastComment = new Map(), lastLike = new Map(), seenMsg = new Set(), streaks = new Map();
+  let tallyDirty = false;
+
+  const clip = (s, n) => { s = String(s == null ? '' : s).replace(/\s+/g, ' ').trim(); return s.length > n ? s.slice(0, n - 1) + '…' : s; };
+  const SANTA_RE = /(^|[^a-z0-9])santa(s|'s)?([^a-z0-9]|$)|🎅|🤶/i;
+  const ELF_RE = /(^|[^a-z0-9])(elf|elves)([^a-z0-9]|$)|🧝/i;
+  function teamFromText(t) { const s = SANTA_RE.test(t), e = ELF_RE.test(t); if (s && !e) return 'S'; if (e && !s) return 'E'; return null; }
+
+  // ---------- audio (tiny, optional) ----------
+  let AC = null;
+  function beep(f, d, type, vol) { if (!SOUND) return; try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); const o = AC.createOscillator(), g = AC.createGain();
+    o.type = type || 'triangle'; o.frequency.value = f; g.gain.value = vol || 0.04; o.connect(g); g.connect(AC.destination); o.start(); g.gain.exponentialRampToValueAtTime(0.0001, AC.currentTime + d); o.stop(AC.currentTime + d); } catch (e) {} }
+
+  // ---------- helpers ----------
+  function userRec(id, name, team) {
+    let u = R.users.get(id);
+    if (!u) { u = { id, name: clip(name || id, 16), team, pts: 0, pulls: 0 }; R.users.set(id, u); }
+    if (name) u.name = clip(name, 16); u.team = team; return u;
+  }
+  function ropeX() { return 540 + (disp / WIN_AT) * 330; }       // marker centre between the two posts (210 .. 870)
+  function pop(text, team, big, x) {
+    const el = document.createElement('div'); el.className = 'pop ' + team + (big ? ' big' : '');
+    el.textContent = text; const jitter = (Math.random() - .5) * 120;
+    el.style.left = (x != null ? x : (team === 'S' ? 330 : 750) + jitter) + 'px'; el.style.top = (30 + Math.random() * 40) + 'px';
+    $('pops').appendChild(el); setTimeout(() => el.remove(), 1600);
+    while ($('pops').children.length > 8) $('pops').firstChild.remove();
+  }
+  function joinPop(name, team) {
+    const el = document.createElement('div'); el.className = 'pop join'; el.style.setProperty('--c', team === 'S' ? '#ff3b4f' : '#2dff94');
+    el.textContent = (team === 'S' ? '🎅 ' : '🧝 ') + clip(name, 14) + ' joined ' + (team === 'S' ? 'SANTA' : 'ELF') + '!';
+    el.style.left = (team === 'S' ? 300 : 780) + 'px'; el.style.top = (330 + Math.random() * 30) + 'px';
+    $('pops').appendChild(el); setTimeout(() => el.remove(), 1600);
+  }
+  function lean(team) { const f = $(team === 'S' ? 'fS' : 'fE'); f.animate([{ transform: 'rotate(0)' }, { transform: 'rotate(' + (team === 'S' ? -9 : 9) + 'deg) translateX(' + (team === 'S' ? -10 : 10) + 'px)' }, { transform: 'rotate(0)' }], { duration: 260, easing: 'ease-out' }); }
+
+  // ---------- the pull ----------
+  function pull(team, amount, u, label, big) {
+    if (phase !== 'play') return;
+    const a = amount * POWER;
+    pos += (team === 'S' ? -a : a);
+    pos = Math.max(-WIN_AT, Math.min(WIN_AT, pos));
+    R.pts[team] += a;
+    if (u) { u.pts += a; u.pulls++; }
+    lean(team);
+    if (u && (big || Math.random() < 0.55 || amount >= 1)) pop((label || '') + clip(u.name, 14), team, big);
+    renderBoards(); bump(team);
+    if (Math.abs(pos) >= WIN_AT) win(pos < 0 ? 'S' : 'E');
+  }
+  function bump(team) { const s = $(team === 'S' ? 'sS' : 'sE'); s.classList.add('bump'); setTimeout(() => s.classList.remove('bump'), 140); }
+
+  // ---------- event handling (Bob's /events shapes) ----------
+  function ident(d) { return String(d.uniqueId || d.user || d.userId || d.id || '').replace(/^@/, '').trim().toLowerCase(); }
+  function nameOf(d, id) { return d.nickname || d.display || d.name || id; }
+  function onChat(d) {
+    const id = ident(d); if (!id || /^(oasisradiolive|oasisradiobot)$/.test(id)) return;
+    const text = String(d.comment || d.text || d.msg || d.message || d.content || '');
+    const mid = d.msgId || d.mid; if (mid) { if (seenMsg.has(mid)) return; seenMsg.add(mid); if (seenMsg.size > 5000) seenMsg.clear(); }
+    const kw = teamFromText(text), now = Date.now(), name = nameOf(d, id);
+    if (kw) {
+      const was = teams[id]; teams[id] = kw; store.set(KM, teams);
+      userRec(id, name, kw);
+      if (was !== kw) { joinPop(name, kw); beep(kw === 'S' ? 660 : 880, .18); }
+      lastComment.set(id, now);                      // the joining comment itself is not a pull
+      renderBoards(); return;
+    }
+    const team = teams[id]; if (!team) return;
+    if (now - (lastComment.get(id) || 0) < COMMENT_GAP_MS) return;
+    lastComment.set(id, now);
+    pull(team, PULL_COMMENT, userRec(id, name, team), '');
+  }
+  function onLike(d) {
+    const id = ident(d), team = teams[id]; if (!id || !team) return;
+    const now = Date.now(); if (now - (lastLike.get(id) || 0) < LIKE_GAP_MS) return; lastLike.set(id, now);
+    const n = Math.max(1, Math.min(LIKE_MAX_COUNT, Number(d.count || d.likeCount || 1) || 1));
+    pull(team, PULL_LIKE * Math.sqrt(n), userRec(id, nameOf(d, id), team), '❤ ');
+  }
+  function giftPull(id, name, diamonds, count, gname) {
+    const team = teams[id];
+    if (!team) { if (phase === 'play') { pop('🎁 ' + clip(name, 12) + ': type SANTA or ELF!', Math.random() < .5 ? 'S' : 'E', false, 540); } return; }
+    const amt = Math.min(GIFT_MAX, Math.max(1.5, diamonds * count * PULL_GIFT_PER_DIAMOND));
+    beep(team === 'S' ? 520 : 780, .35, 'sawtooth', .05);
+    pull(team, amt, userRec(id, name, team), '🎁 BIG YANK! ', true);
+    fireBurst(team, 40);
+  }
+  function onGiftDrop(d) {           // Bob already turns streaks into per-gift deltas (count) and de-dupes by message id
+    const id = ident(d); if (!id) return;
+    giftPull(id, nameOf(d, id), Number(d.diamonds) || 1, Math.max(1, Number(d.count) || 1), d.giftName);
+  }
+  function onRawGift(d) {            // fallback if Bob ever forwards raw TikTok gift events: count only the streak delta
+    const id = ident(d); if (!id) return;
+    const mid = d.msgId; if (mid) { if (seenMsg.has(mid)) return; seenMsg.add(mid); }
+    const rc = Math.max(1, Number(d.repeatCount) || 1), per = Number(d.diamondCount || d.diamonds || (d.giftDetails && d.giftDetails.diamondCount) || 1) || 1;
+    let n = rc; const streakable = (d.giftType === 1);
+    if (streakable) { const key = id + '|' + (d.groupId || d.giftId || d.giftName); const prev = streaks.get(key) || 0; n = Math.max(0, rc - prev);
+      if (d.repeatEnd) streaks.delete(key); else streaks.set(key, Math.max(prev, rc)); if (streaks.size > 2000) streaks.clear(); }
+    if (n) giftPull(id, nameOf(d, id), per, n, d.giftName);
+  }
+  function handle(d) {
+    if (!d || !d.type) return;
+    if (d.type === 'chat' || d.type === 'comment' || d.type === 'message' || d.type === 'tiktok-chat') onChat(d);
+    else if (d.type === 'like') onLike(d);
+    else if (d.type === 'gift_drop') onGiftDrop(d);
+    else if (d.type === 'gift') onRawGift(d);
+  }
+
+  // ---------- win / reset ----------
+  function top(team, n) { return [...R.users.values()].filter(u => u.team === team && u.pts > 0).sort((a, b) => b.pts - a.pts).slice(0, n); }
+  function win(team) {
+    phase = 'win'; tally[team]++; store.set(KT, tally); renderTally();
+    const mvp = top(team, 1)[0];
+    const b = $('banner'); b.className = 'on ' + team;
+    $('bEmoji').textContent = team === 'S' ? '🎅' : '🧝';
+    $('bWin').textContent = 'TEAM ' + (team === 'S' ? 'SANTA' : 'ELF') + ' WINS!';
+    $('bMvp').innerHTML = mvp ? 'Top puller: <b></b> · ' + Math.round(mvp.pts) + ' pull power' : 'What a pull!';
+    if (mvp) b.querySelector('#bMvp b').textContent = mvp.name;
+    $('bNext').textContent = '';
+    confetti(team); beep(523, .2); setTimeout(() => beep(659, .2), 160); setTimeout(() => beep(784, .5), 320);
+    setTimeout(() => { b.className = ''; startCount(); }, WIN_SHOW_MS);
+  }
+  function startCount() {
+    phase = 'count'; let n = COUNT_S; $('count').style.display = 'block'; $('cn').textContent = n;
+    const t = setInterval(() => { n--; if (n <= 0) { clearInterval(t); $('count').style.display = 'none'; newRound(); } else { $('cn').textContent = n; beep(440, .1); } }, 1000);
+  }
+  function newRound() {
+    pos = 0; R.pts = { S: 0, E: 0 }; R.users.clear(); phase = 'play';
+    // everyone keeps their team, so they can pull again straight away
+    renderBoards(); beep(880, .25);
+  }
+
+  // ---------- rendering ----------
+  function renderTally() { $('tS').textContent = tally.S; $('tE').textContent = tally.E; }
+  function memberCount(t) { let n = 0; for (const k in teams) if (teams[k] === t) n++; return n; }
+  function list(el, team) {
+    const rows = top(team, 5); el.innerHTML = '';
+    if (!rows.length) { const li = document.createElement('li'); li.className = 'empty'; li.textContent = team === 'S' ? 'Type SANTA to join!' : 'Type ELF to join!'; el.appendChild(li); return; }
+    rows.forEach((u, i) => { const li = document.createElement('li'); const a = document.createElement('span'), b = document.createElement('span'), c = document.createElement('span');
+      a.className = 'n'; a.textContent = i + 1; b.className = 'nm'; b.textContent = u.name; c.className = 'pt'; c.textContent = Math.round(u.pts); li.append(a, b, c); el.appendChild(li); });
+  }
+  function renderBoards() {
+    $('sS').textContent = Math.round(R.pts.S); $('sE').textContent = Math.round(R.pts.E);
+    const ms = memberCount('S'), me = memberCount('E');
+    $('mtS').textContent = ms + (ms === 1 ? ' SANTA' : ' SANTAS'); $('mtE').textContent = me + (me === 1 ? ' ELF' : ' ELVES');
+    list($('lstS'), 'S'); list($('lstE'), 'E');
+  }
+  let t0 = performance.now();
+  function frame(t) {
+    const dt = Math.min(.1, (t - t0) / 1000); t0 = t;
+    disp += (pos - disp) * Math.min(1, dt * 7);
+    const x = (disp / WIN_AT) * 330;
+    $('marker').style.transform = 'translateX(' + x + 'px) rotate(' + Math.sin(t / 380) * 3 + 'deg)';
+    $('rope').style.backgroundPosition = (-disp * 3) + 'px 0';
+    const f1 = $('fS'), f2 = $('fE');
+    f1.style.translate = (disp * .3) + 'px 0'; f2.style.translate = (disp * .3) + 'px 0';
+    $('pwS').textContent = pos < -45 ? 'WINNING!' : ''; $('pwE').textContent = pos > 45 ? 'WINNING!' : '';
+    const pS = (WIN_AT - disp) / (2 * WIN_AT) * 100; $('mS').style.width = pS + '%'; $('mE').style.width = (100 - pS) + '%';
+    fxStep(dt);
+    requestAnimationFrame(frame);
+  }
+
+  // ---------- canvas fx: soft snow + win confetti ----------
+  const cv = $('fx'), cx = cv.getContext('2d'); const parts = [];
+  const snow = Array.from({ length: 50 }, () => ({ x: Math.random() * 1080, y: Math.random() * 1920, r: 2 + Math.random() * 4, v: 30 + Math.random() * 50, w: Math.random() * 6 }));
+  function confetti(team) {
+    const cols = team === 'S' ? ['#ff2b45', '#ffd54a', '#ffffff', '#ff8f9b'] : ['#19e07a', '#dff6ff', '#ffffff', '#7bffb4', '#ffd54a'];
+    for (let i = 0; i < 260; i++) parts.push({ x: 540 + (Math.random() - .5) * 300, y: game.offsetTop + 500, vx: (Math.random() - .5) * 1300, vy: -500 - Math.random() * 1100, g: 1400,
+      c: cols[i % cols.length], s: 8 + Math.random() * 12, r: Math.random() * 6, vr: (Math.random() - .5) * 14, life: 6 + Math.random() * 3 });
+    for (let i = 0; i < 90; i++) parts.push({ x: Math.random() * 1080, y: -20 - Math.random() * 400, vx: (Math.random() - .5) * 80, vy: 120 + Math.random() * 200, g: 40, c: '#fff', s: 5 + Math.random() * 7, r: 0, vr: 0, life: 8, snow: true });
+  }
+  function fireBurst(team, n) {
+    const cols = team === 'S' ? ['#ff2b45', '#ffd54a', '#fff'] : ['#19e07a', '#dff6ff', '#fff'];
+    for (let i = 0; i < n; i++) parts.push({ x: team === 'S' ? 150 : 930, y: game.offsetTop + 430, vx: (Math.random() - .5) * 700, vy: -300 - Math.random() * 600, g: 1200, c: cols[i % 3], s: 6 + Math.random() * 8, r: 0, vr: 8, life: 1.6 });
+  }
+  function fxStep(dt) {
+    cx.clearRect(0, 0, 1080, 1920);
+    cx.fillStyle = 'rgba(255,255,255,.75)';
+    for (const s of snow) { s.y += s.v * dt; s.x += Math.sin((s.y + s.w * 50) / 80) * 20 * dt; if (s.y > 1940) { s.y = -10; s.x = Math.random() * 1080; } cx.beginPath(); cx.arc(s.x, s.y, s.r, 0, 6.3); cx.fill(); }
+    for (let i = parts.length - 1; i >= 0; i--) { const p = parts[i]; p.life -= dt; if (p.life <= 0 || p.y > 2000) { parts.splice(i, 1); continue; }
+      p.vy += p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.r += p.vr * dt; cx.save(); cx.translate(p.x, p.y); cx.rotate(p.r); cx.globalAlpha = Math.min(1, p.life);
+      cx.fillStyle = p.c; if (p.snow) { cx.beginPath(); cx.arc(0, 0, p.s / 2, 0, 6.3); cx.fill(); } else cx.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2); cx.restore(); }
+  }
+
+  // ---------- test mode: fake viewers produce the same events Bob would send ----------
+  function testLoop() {
+    const NAMES = ['Mandy_D', 'RockinRob', 'JinglePaul', 'Tinsel Tina', 'DiscoDave', 'KarenXmas', 'NeonNige', 'Sparkle Sue', 'GrumpyFan1', 'Brenda UK', 'ElfOnShelf', 'Wham!Fan', 'Mariah_Mick', 'Lola 🎄'];
+    const users = NAMES.map((n, i) => ({ id: 'test_user_' + i, nick: n, bias: i % 2 ? 1 : -1 }));
+        const say = (u, comment) => handle({ type: 'chat', user: u.id, nickname: u.nick, comment });
+    // viewers join in the first seconds
+    users.forEach((u, i) => setTimeout(() => say(u, i % 3 === 0 ? 'SANTA 🎅' : i % 3 === 1 ? 'elf!' : (Math.random() < .5 ? 'Team Santa all the way' : '🧝 elf')), 500 + i * 650));
+    let mood = -1; setInterval(() => { mood = Math.random() < .75 ? -mood : mood; }, 22000);     // crowd mood swings so rounds are decided
+    setInterval(() => {                                   // chat pulls, favouring whichever side the mood is on
+      const u = users[Math.floor(Math.random() * users.length)];
+      if (Math.random() < (u.bias === mood ? .9 : .15)) say(u, ['merry christmas!', 'pull pull pull', 'come on!!', 'HO HO HO', '🎄🎄', 'love this song', 'go go go'][Math.floor(Math.random() * 7)]);
+    }, 240);
+    setInterval(() => { const u = users[Math.floor(Math.random() * users.length)]; handle({ type: 'like', user: u.id, nickname: u.nick, count: 1 + Math.floor(Math.random() * 12) }); }, 420);
+    setInterval(() => { const u = users[Math.floor(Math.random() * users.length)]; const big = Math.random() < .25;
+      handle({ type: 'gift_drop', user: u.id, display: u.nick, giftName: big ? 'Galaxy' : 'Rose', diamonds: big ? 100 : 1, count: big ? 1 : 1 + Math.floor(Math.random() * 6) }); }, 7000);
+    // a non-member gifter, to show the hint
+    setTimeout(() => handle({ type: 'gift_drop', user: 'lurker_9', display: 'NewViewer', giftName: 'Rose', diamonds: 1, count: 1 }), 9000);
+  }
+
+  // ---------- live feed: same SSE reader as the reindeer race / hangman ----------
+  let BOX = 'https://bob.oasisradio.live';
+  const HDR = { 'ngrok-skip-browser-warning': '1' };
+  const bq = q.get('box'); if (bq && /^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(bq)) BOX = bq;
+  const PATH = q.get('channel') === 'test' ? '/events?channel=test' : '/events';
+  let ctrl = null, lastData = Date.now(), running = false;
+  async function run() {
+    if (TEST || running) return; running = true; lastData = Date.now(); ctrl = new AbortController();
+    try {
+      const r = await fetch(BOX + PATH, { headers: Object.assign({ Accept: 'text/event-stream' }, HDR), cache: 'no-store', signal: ctrl.signal });
+      if (!r.ok || !r.body) throw new Error('status ' + r.status);
+      $('conn').classList.add('ok');
+      const rd = r.body.getReader(), dec = new TextDecoder(); let buf = '';
+      for (;;) {
+        const { value, done } = await rd.read(); if (done) break;
+        lastData = Date.now(); buf += dec.decode(value, { stream: true }).replace(/\r/g, '');
+        let i;
+        while ((i = buf.indexOf('\n\n')) >= 0) {
+          const chunk = buf.slice(0, i); buf = buf.slice(i + 2);
+          const data = chunk.split('\n').filter(l => l.startsWith('data:')).map(l => l.slice(5).replace(/^ /, '')).join('\n');
+          if (data) { try { handle(JSON.parse(data)); } catch (e) {} }
+        }
+      }
+    } catch (e) {}
+    $('conn').classList.remove('ok'); try { ctrl.abort(); } catch (e) {}
+    running = false; setTimeout(run, 3000);
+  }
+  setInterval(() => { if (running && Date.now() - lastData > 45000) { try { ctrl.abort(); } catch (e) {} } }, 10000);
+
+  window.__tug = { handle, get pos() { return pos; }, set pos(v) { pos = v; }, get tally() { return tally; }, teams, R };
+  // rebuild the board names for returning team members is not possible (names unknown) - they re-appear when they next pull
+  renderTally(); renderBoards(); requestAnimationFrame(frame);
+  if (TEST) testLoop(); else run();
+})();
+</script>
+</body>
+</html>
