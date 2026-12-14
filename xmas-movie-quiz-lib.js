@@ -34,10 +34,10 @@
     {"n":18,"song":"Where Are You Christmas?","artist":"Faith Hill","film":"How the Grinch Stole Christmas","year":2000,"fact":""},
     {"n":19,"song":"A Holly Jolly Christmas","artist":"Burl Ives","film":"Rudolph the Red-Nosed Reindeer","year":1964,"fact":""},
     {"n":20,"song":"Hot Chocolate","artist":"Tom Hanks","film":"The Polar Express","year":2004,"fact":""},
-    {"n":21,"song":"What's This?","artist":"Danny Elfman","film":"The Nightmare Before Christmas","year":1993,"fact":"Sung by Jack Skellington, whose singing voice is Danny Elfman."},
+    {"n":21,"song":"Christmas (Baby Please Come Home)","artist":"Darlene Love","film":"Gremlins","year":1984,"fact":"Darlene Love's 1963 Phil Spector classic is on the soundtrack of Joe Dante's festive creature comedy."},
     {"n":22,"song":"Linus and Lucy","artist":"Vince Guaraldi Trio","film":"A Charlie Brown Christmas","year":1965,"fact":""},
-    {"n":23,"song":"Run Rudolph Run","artist":"Chuck Berry","film":"Home Alone","year":1990,"fact":""},
-    {"n":24,"song":"White Christmas","artist":"Bing Crosby, Danny Kaye, Peggy Lee & Trudy Stevens","film":"White Christmas","year":1954,"fact":""},
+    {"n":23,"song":"All Alone on Christmas","artist":"Darlene Love","film":"Home Alone 2: Lost in New York","year":1992,"fact":"Written by Steven Van Zandt for Home Alone 2, with members of Bruce Springsteen's E Street Band playing on it."},
+    {"n":24,"song":"Mele Kalikimaka (Merry Christmas)","artist":"Bing Crosby & The Andrews Sisters","film":"National Lampoon's Christmas Vacation","year":1989,"fact":"It plays while Clark Griswold daydreams about the swimming pool he'll build with his Christmas bonus."},
     {"n":25,"song":"One More Sleep 'til Christmas","artist":"Kermit the Frog","film":"The Muppet Christmas Carol","year":1992,"fact":""},
     {"n":26,"song":"Happy Holiday","artist":"Bing Crosby","film":"Holiday Inn","year":1942,"fact":"\"White Christmas\" was first introduced in Holiday Inn (1942)."},
     {"n":27,"song":"Last Christmas","artist":"Wham!","film":"Last Christmas","year":2019,"fact":""},
@@ -67,7 +67,10 @@
     'Holiday Inn': ['holiday inn'],
     'Last Christmas': ['last christmas'],
     'Klaus': ['klaus'],
-    'Nativity!': ['nativity']
+    'Nativity!': ['nativity'],
+    'Gremlins': ['gremlins', 'gremlin'],
+    'Home Alone 2: Lost in New York': ['home alone 2', 'home alone two', 'home alone 2 lost in new york', 'home alone lost in new york', 'home alone ii'],
+    "National Lampoon's Christmas Vacation": ['national lampoons christmas vacation', 'christmas vacation', 'national lampoon christmas vacation', 'lampoons christmas vacation', 'griswold christmas', 'griswolds christmas vacation']
   };
 
   function norm(s) {
