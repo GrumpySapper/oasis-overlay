@@ -102,6 +102,7 @@
   #albumart{position:fixed;left:2.2vw;bottom:22vh;z-index:8;pointer-events:none;width:min(28vh,21vw);display:none;opacity:0;transform:translateX(-28px) scale(.94);transition:opacity .65s ease,transform .65s cubic-bezier(.2,1.2,.4,1)}
   #albumart.on{display:block}
   #albumart.vis{opacity:1;transform:none}
+  #albumart,#albumart.on{display:none!important} /* 16 Dec 2026: built-in cover off (ELO removed); cover is separate album-cover.html */
   #albumart img{width:100%;height:auto;display:block;border-radius:12px;box-shadow:0 0 0 3px #ffd740,0 0 22px rgba(170,60,255,.9),0 12px 28px rgba(0,0,0,.55)}
   #albumart .aa-lbl{margin-top:1vh;font-weight:800;font-size:min(1.7vh,1.35vw);letter-spacing:.14em;text-transform:uppercase;color:#ffd740;text-shadow:0 0 8px rgba(170,60,255,.95),0 2px 4px rgba(0,0,0,.85)}
   #albumart .aa-cap{font-weight:800;font-size:min(2.15vh,1.65vw);color:#fff;line-height:1.15;text-shadow:0 0 8px rgba(170,60,255,.95),0 2px 4px rgba(0,0,0,.85)}
@@ -458,6 +459,8 @@ if (!TEST && !TESTREPLY) {
 <script src="xmas-theme.js"></script>
 
 <script>
+/* DISABLED 16 Dec 2026: built-in Featured Album cover pop-in off; the cover is its own movable Link source (album-cover.html). Remove the next line to re-enable. */
+if (false)
 /* Featured Album cover pop-in. Shows 15s every 12 min when /api/status theme is album.
    ?albumart=0 forces off. ?albumart=1 or ?albumarttest=1 forces on (test shows in 1s). */
 (function(){
