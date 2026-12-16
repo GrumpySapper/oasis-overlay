@@ -1,0 +1,60 @@
+<!doctype html>
+<html><head>
+<script src="sse-shim.js"></script><meta charset="utf-8"><title>Oasis Radio - Featured Album Cover</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;800&display=swap" rel="stylesheet">
+<style>
+  html,body{margin:0;padding:0;background:transparent;overflow:hidden;font-family:Montserrat,'Segoe UI',Arial,sans-serif}
+  body.preview{background:linear-gradient(135deg,#1b1b2f,#3a3a5a);min-height:100vh}
+  /* Tight layout: cover + label + caption sit at the top-left and fill the Link source.
+     Size/position the source in LIVE Studio. Padding leaves room for the glow. */
+  #albumart{position:absolute;left:0;top:0;width:100%;box-sizing:border-box;padding:3.5%;pointer-events:none;
+    opacity:0;transform:translateX(-6%) scale(.94);transition:opacity .65s ease,transform .65s cubic-bezier(.2,1.2,.4,1)}
+  #albumart.vis{opacity:1;transform:none}
+  #albumart img{width:100%;height:auto;aspect-ratio:1/1;object-fit:cover;display:block;border-radius:4%;
+    box-shadow:0 0 0 3px #ffd740,0 0 22px rgba(170,60,255,.9),0 12px 28px rgba(0,0,0,.55)}
+  #albumart .aa-lbl{margin-top:3.5%;font-weight:800;font-size:5.6vw;letter-spacing:.14em;text-transform:uppercase;color:#ffd740;text-shadow:0 0 8px rgba(170,60,255,.95),0 2px 4px rgba(0,0,0,.85)}
+  #albumart .aa-cap{font-weight:800;font-size:7.2vw;color:#fff;line-height:1.15;text-shadow:0 0 8px rgba(170,60,255,.95),0 2px 4px rgba(0,0,0,.85)}
+</style></head>
+<body>
+<div id="albumart"><img src="posters/no-jacket-required-1985.jpg" alt="Phil Collins – No Jacket Required (1985)"><div class="aa-lbl">Featured Album Wednesday</div><div class="aa-cap">Phil Collins – No Jacket Required (1985)</div></div>
+<script>
+/* Featured Album cover pop-in (separate, movable Link source). Shows 15s every 12 min, first after 25s,
+   only when Bob /api/status theme is "album". ?albumart=0 forces off. ?albumart=1 or
+   ?albumarttest=1 forces on (test shows in 1s). ?bg=1 adds a dark preview background.
+   ?albumhold=1 keeps the test cover on screen (screenshots). */
+(function(){
+  try {
+    const q = new URLSearchParams(location.search);
+    if (q.get('bg') === '1') document.body.classList.add('preview');
+    if (q.get('albumart') === '0') return;
+    const el = document.getElementById('albumart');
+    if (!el) return;
+    const SHOW_MS = Math.max(4000, Math.min(60000, (+q.get('albumshow') || 15) * 1000));
+    const EVERY_MS = Math.max(30000, Math.min(60*60*1000, (+q.get('albumevery') || 12) * 60000));
+    const FIRST_MS = q.has('albumarttest') ? 1000 : 25000;
+    const HOLD = q.has('albumarttest') && q.get('albumhold') === '1';
+    let hideTimer = null, visible = false;
+    function hide(){
+      if (!visible) return;
+      visible = false;
+      el.classList.remove('vis');
+    }
+    function show(){
+      visible = true;
+      requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.add('vis')));
+      clearTimeout(hideTimer);
+      if (!HOLD) hideTimer = setTimeout(hide, SHOW_MS);
+      return true;
+    }
+    function start(){
+      setTimeout(function run(){ show(); setTimeout(run, EVERY_MS); }, FIRST_MS);
+    }
+    const force = q.get('albumart') === '1' || q.has('albumarttest');
+    if (force) { start(); return; }
+    const api = (window.OasisBus && OasisBus.api) ? OasisBus.api : (path => fetch('https://bob.oasisradio.live'+path, {cache:'no-store'}).then(r=>r.json()));
+    api('/api/status').then(s => { if (s && s.theme === 'album') start(); }).catch(()=>{});
+  } catch (e) {}
+})();
+</script>
+</body></html>
