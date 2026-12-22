@@ -151,7 +151,7 @@
   </div>
   <canvas id="fx" width="1080" height="1920"></canvas>
 </div>
-<script src="tv-theme-quiz-lib.js?v=1"></script>
+<script src="tv-theme-quiz-lib.js?v=2"></script>
 <script>
 (function () {
   const Q = window.OasisXmasQuiz;
@@ -288,7 +288,7 @@
       sim(1, ['Holly Hannah', 'Jingle Jess', 'Neon Nina', 'Tinsel Tom']);
       sim(2, ['Jingle Jess', 'Holly Hannah', 'Cassette Kev']);
       sim(3, ['Neon Nina', 'Jingle Jess', 'Snowball Sam', 'Figgy Phil', 'Holly Hannah']);
-      const n = Math.max(4, Math.min(30, parseInt(q.get('q') || '7', 10) || 7));
+      const n = Math.max(4, Math.min(40, parseInt(q.get('q') || '7', 10) || 7));
       act({ type: 'jump', n: n });
       ['Mistletoe Mike', 'Jingle Jess', 'Holly Hannah', 'Rudolph Rita', 'Neon Nina', 'Sprout Sue'].forEach(function (nm) { act({ type: 'chat', user: nm.toLowerCase(), name: nm, text: Q.aliasesFor(Q.track(n).film).slice(-1)[0] }); });
       if (SHOT === 'reveal') act({ type: 'reveal' });
@@ -297,7 +297,7 @@
       return;
     }
     const wait = function (ms) { return new Promise(function (r) { T.push(setTimeout(r, ms)); }); };
-    const startQ = Math.max(1, Math.min(30, parseInt(q.get('q') || '1', 10) || 1));
+    const startQ = Math.max(1, Math.min(40, parseInt(q.get('q') || '1', 10) || 1));
     (async function loop() {
       for (;;) {
         state = Q.emptyState(); act({ type: 'idle' });
@@ -318,7 +318,7 @@
           act({ type: 'reveal' });
           await wait(6500);
           if (k === 2) { act({ type: 'leaderboard' }); await wait(5500); }
-          if (k < 5) act({ type: state.n >= 30 ? 'jump' : 'next', n: 1 });
+          if (k < 5) act({ type: state.n >= 40 ? 'jump' : 'next', n: 1 });
         }
         act({ type: 'end' });
         await wait(11000);

@@ -24,22 +24,6 @@
       },
       {
           "n": 2,
-          "song": "I'll Be There for You (Theme from Friends)",
-          "artist": "The Rembrandts",
-          "film": "Friends",
-          "year": 1994,
-          "fact": ""
-      },
-      {
-          "n": 3,
-          "song": "Theme from Cheers (Where Everybody Knows Your Name)",
-          "artist": "Gary Portnoy",
-          "film": "Cheers",
-          "year": 1982,
-          "fact": ""
-      },
-      {
-          "n": 4,
           "song": "Somewhere In Mexico / Original Theme (From The A-Team)",
           "artist": "Mike Post & Pete Carpenter",
           "film": "The A-Team",
@@ -47,63 +31,7 @@
           "fact": ""
       },
       {
-          "n": 5,
-          "song": "Main Title (from Knight Rider)",
-          "artist": "Stu Phillips",
-          "film": "Knight Rider",
-          "year": 1982,
-          "fact": ""
-      },
-      {
-          "n": 6,
-          "song": "Miami Vice Theme",
-          "artist": "Jan Hammer",
-          "film": "Miami Vice",
-          "year": 1984,
-          "fact": ""
-      },
-      {
-          "n": 7,
-          "song": "Dallas (Theme)",
-          "artist": "TV Themes",
-          "film": "Dallas",
-          "year": 1978,
-          "fact": ""
-      },
-      {
-          "n": 8,
-          "song": "Fawlty Towers (Theme)",
-          "artist": "Release",
-          "film": "Fawlty Towers",
-          "year": 1975,
-          "fact": ""
-      },
-      {
-          "n": 9,
-          "song": "Doctor Who Opening Credits",
-          "artist": "Ron Grainer",
-          "film": "Doctor Who",
-          "year": 1963,
-          "fact": ""
-      },
-      {
-          "n": 10,
-          "song": "Yo Home to Bel-Air (Extended Version)",
-          "artist": "DJ Jazzy Jeff & The Fresh Prince",
-          "film": "The Fresh Prince of Bel-Air",
-          "year": 1990,
-          "fact": ""
-      },
-      {
-          "n": 11,
-          "song": "EastEnders Theme (1985 Recording)",
-          "artist": "Simon May",
-          "film": "EastEnders",
-          "year": 1985,
-          "fact": ""
-      },
-      {
-          "n": 12,
+          "n": 3,
           "song": "Coronation Street (Theme)",
           "artist": "Eric Spear",
           "film": "Coronation Street",
@@ -111,55 +39,79 @@
           "fact": ""
       },
       {
-          "n": 13,
-          "song": "I Could Be so Good for You",
-          "artist": "Dennis Waterman",
-          "film": "Minder",
-          "year": 1979,
+          "n": 4,
+          "song": "I'll Be There for You (Theme from Friends)",
+          "artist": "The Rembrandts",
+          "film": "Friends",
+          "year": 1994,
           "fact": ""
       },
       {
-          "n": 14,
-          "song": "Theme from Airwolf",
-          "artist": "Airwolf",
-          "film": "Airwolf",
+          "n": 5,
+          "song": "Doctor Who Opening Credits",
+          "artist": "Ron Grainer",
+          "film": "Doctor Who",
+          "year": 1963,
+          "fact": ""
+      },
+      {
+          "n": 6,
+          "song": "On The Buses",
+          "artist": "Release",
+          "film": "On the Buses",
+          "year": 1969,
+          "fact": ""
+      },
+      {
+          "n": 7,
+          "song": "Miami Vice Theme",
+          "artist": "Jan Hammer",
+          "film": "Miami Vice",
           "year": 1984,
           "fact": ""
       },
       {
-          "n": 15,
-          "song": "Theme from Magnum, P.I.",
-          "artist": "Mike Post",
-          "film": "Magnum, P.I.",
-          "year": 1980,
+          "n": 8,
+          "song": "EastEnders Theme (1985 Recording)",
+          "artist": "Simon May",
+          "film": "EastEnders",
+          "year": 1985,
           "fact": ""
       },
       {
-          "n": 16,
-          "song": "Theme From The X Files",
-          "artist": "Mark Snow",
-          "film": "The X-Files",
-          "year": 1993,
+          "n": 9,
+          "song": "Theme from Cheers (Where Everybody Knows Your Name)",
+          "artist": "Gary Portnoy",
+          "film": "Cheers",
+          "year": 1982,
           "fact": ""
       },
       {
-          "n": 17,
-          "song": "Twin Peaks Theme (Instrumental)",
-          "artist": "Angelo Badalamenti",
-          "film": "Twin Peaks",
-          "year": 1990,
+          "n": 10,
+          "song": "Main Title (from Knight Rider)",
+          "artist": "Stu Phillips",
+          "film": "Knight Rider",
+          "year": 1982,
           "fact": ""
       },
       {
-          "n": 18,
-          "song": "Red Dwarf (Theme)",
-          "artist": "Mark Lambert",
-          "film": "Red Dwarf",
-          "year": 1988,
+          "n": 11,
+          "song": "Old Ned (Theme from Steptoe and Son)",
+          "artist": "Ron Grainer",
+          "film": "Steptoe and Son",
+          "year": 1962,
           "fact": ""
       },
       {
-          "n": 19,
+          "n": 12,
+          "song": "Dallas (Theme)",
+          "artist": "TV Themes",
+          "film": "Dallas",
+          "year": 1978,
+          "fact": ""
+      },
+      {
+          "n": 13,
           "song": "Blackadder Went Forth",
           "artist": "Howard Goodall",
           "film": "Blackadder",
@@ -167,7 +119,23 @@
           "fact": ""
       },
       {
-          "n": 20,
+          "n": 14,
+          "song": "I Could Be so Good for You",
+          "artist": "Dennis Waterman",
+          "film": "Minder",
+          "year": 1979,
+          "fact": ""
+      },
+      {
+          "n": 15,
+          "song": "George & Mildred (Theme from George & Mildred)",
+          "artist": "Johnny Hawksworth",
+          "film": "George and Mildred",
+          "year": 1976,
+          "fact": ""
+      },
+      {
+          "n": 16,
           "song": "Hawaii Five-O",
           "artist": "The Ventures",
           "film": "Hawaii Five-O",
@@ -175,47 +143,7 @@
           "fact": ""
       },
       {
-          "n": 21,
-          "song": "Starsky and Hutch (TV Series Theme)",
-          "artist": "Andrew Davidson",
-          "film": "Starsky & Hutch",
-          "year": 1975,
-          "fact": ""
-      },
-      {
-          "n": 22,
-          "song": "The Professionals (Theme)",
-          "artist": "Laurie Johnson",
-          "film": "The Professionals",
-          "year": 1977,
-          "fact": ""
-      },
-      {
-          "n": 23,
-          "song": "Theme from Hill Street Blues",
-          "artist": "Mike Post",
-          "film": "Hill Street Blues",
-          "year": 1981,
-          "fact": ""
-      },
-      {
-          "n": 24,
-          "song": "Thank You for Being a Friend (From The Golden Girls)",
-          "artist": "Andrew Gold",
-          "film": "The Golden Girls",
-          "year": 1985,
-          "fact": ""
-      },
-      {
-          "n": 25,
-          "song": "Theme from Baywatch",
-          "artist": "The Soundtrack Specials",
-          "film": "Baywatch",
-          "year": 1989,
-          "fact": ""
-      },
-      {
-          "n": 26,
+          "n": 17,
           "song": "The Neighbours Theme",
           "artist": "Barry Crocker",
           "film": "Neighbours",
@@ -223,23 +151,87 @@
           "fact": ""
       },
       {
+          "n": 18,
+          "song": "Porridge - The Main Title Theme",
+          "artist": "TV Themes",
+          "film": "Porridge",
+          "year": 1974,
+          "fact": ""
+      },
+      {
+          "n": 19,
+          "song": "Theme From The X Files",
+          "artist": "Mark Snow",
+          "film": "The X-Files",
+          "year": 1993,
+          "fact": ""
+      },
+      {
+          "n": 20,
+          "song": "Fawlty Towers (Theme)",
+          "artist": "Release",
+          "film": "Fawlty Towers",
+          "year": 1975,
+          "fact": ""
+      },
+      {
+          "n": 21,
+          "song": "Theme from Magnum, P.I.",
+          "artist": "Mike Post",
+          "film": "Magnum, P.I.",
+          "year": 1980,
+          "fact": ""
+      },
+      {
+          "n": 22,
+          "song": "Red Dwarf (Theme)",
+          "artist": "Mark Lambert",
+          "film": "Red Dwarf",
+          "year": 1988,
+          "fact": ""
+      },
+      {
+          "n": 23,
+          "song": "Up To Date (Theme from Man About The House)",
+          "artist": "Johnny Hawksworth",
+          "film": "Man About the House",
+          "year": 1973,
+          "fact": ""
+      },
+      {
+          "n": 24,
+          "song": "The Professionals (Theme)",
+          "artist": "Laurie Johnson",
+          "film": "The Professionals",
+          "year": 1977,
+          "fact": ""
+      },
+      {
+          "n": 25,
+          "song": "Thank You for Being a Friend (From The Golden Girls)",
+          "artist": "Andrew Gold",
+          "film": "The Golden Girls",
+          "year": 1985,
+          "fact": ""
+      },
+      {
+          "n": 26,
+          "song": "Twin Peaks Theme (Instrumental)",
+          "artist": "Angelo Badalamenti",
+          "film": "Twin Peaks",
+          "year": 1990,
+          "fact": ""
+      },
+      {
           "n": 27,
-          "song": "Inspector Morse Theme (Full Version)",
-          "artist": "Barrington Pheloung",
-          "film": "Inspector Morse",
-          "year": 1987,
+          "song": "Who Do You Think You Are Kidding Mr Hitler? (From Dad's Army)",
+          "artist": "Bud Flanagan",
+          "film": "Dad's Army",
+          "year": 1968,
           "fact": ""
       },
       {
           "n": 28,
-          "song": "Theme (From Dynasty)",
-          "artist": "City of Prague Philharmonic Orchestra",
-          "film": "Dynasty",
-          "year": 1981,
-          "fact": ""
-      },
-      {
-          "n": 29,
           "song": "Theme to the Bill",
           "artist": "Andy Pask",
           "film": "The Bill",
@@ -247,16 +239,104 @@
           "fact": ""
       },
       {
+          "n": 29,
+          "song": "Yo Home to Bel-Air (Extended Version)",
+          "artist": "DJ Jazzy Jeff & The Fresh Prince",
+          "film": "The Fresh Prince of Bel-Air",
+          "year": 1990,
+          "fact": ""
+      },
+      {
           "n": 30,
+          "song": "Theme from Hill Street Blues",
+          "artist": "Mike Post",
+          "film": "Hill Street Blues",
+          "year": 1981,
+          "fact": ""
+      },
+      {
+          "n": 31,
+          "song": "Theme (From Allo 'Allo!)",
+          "artist": "London Music Works",
+          "film": "'Allo 'Allo!",
+          "year": 1982,
+          "fact": ""
+      },
+      {
+          "n": 32,
+          "song": "Theme (From Dynasty)",
+          "artist": "City of Prague Philharmonic Orchestra",
+          "film": "Dynasty",
+          "year": 1981,
+          "fact": ""
+      },
+      {
+          "n": 33,
+          "song": "The Rag Trade (Theme)",
+          "artist": "Joan Brown",
+          "film": "The Rag Trade",
+          "year": 1961,
+          "fact": ""
+      },
+      {
+          "n": 34,
+          "song": "Starsky and Hutch (TV Series Theme)",
+          "artist": "Andrew Davidson",
+          "film": "Starsky & Hutch",
+          "year": 1975,
+          "fact": ""
+      },
+      {
+          "n": 35,
+          "song": "Tv Theme Mind Your Language",
+          "artist": "tvtestcard",
+          "film": "Mind Your Language",
+          "year": 1977,
+          "fact": ""
+      },
+      {
+          "n": 36,
+          "song": "Inspector Morse Theme (Full Version)",
+          "artist": "Barrington Pheloung",
+          "film": "Inspector Morse",
+          "year": 1987,
+          "fact": ""
+      },
+      {
+          "n": 37,
+          "song": "Theme from Baywatch",
+          "artist": "The Soundtrack Specials",
+          "film": "Baywatch",
+          "year": 1989,
+          "fact": ""
+      },
+      {
+          "n": 38,
           "song": "On the Inside",
           "artist": "Lynne Hamilton",
           "film": "Prisoner: Cell Block H",
           "year": 1979,
           "fact": ""
+      },
+      {
+          "n": 39,
+          "song": "Some Mothers Do 'ave 'em Theme",
+          "artist": "TV Theme Tune Factory",
+          "film": "Some Mothers Do 'Ave 'Em",
+          "year": 1973,
+          "fact": ""
+      },
+      {
+          "n": 40,
+          "song": "Theme from Airwolf",
+          "artist": "Airwolf",
+          "film": "Airwolf",
+          "year": 1984,
+          "fact": ""
       }
   ];
 
-  // Accepted answers per film (normalised by norm(); "the"/"a" are dropped, so "The Grinch" = "grinch").
+  // Accepted answers per TV show (normalised by norm(); "the" is dropped, so "The Bill" = "bill").
   // Accepted answers per TV show (normalised by norm(); "the" is dropped, so "The Bill" = "bill").
   const FILM_ALIASES = {
       "Only Fools and Horses": [
@@ -267,59 +347,10 @@
           "only fools horses",
           "only fool and horses"
       ],
-      "Friends": [
-          "friends",
-          "friend",
-          "ill be there for you"
-      ],
-      "Cheers": [
-          "cheers",
-          "where everybody knows your name"
-      ],
       "The A-Team": [
           "a team",
           "ateam",
           "a-team"
-      ],
-      "Knight Rider": [
-          "knight rider",
-          "knightrider",
-          "night rider"
-      ],
-      "Miami Vice": [
-          "miami vice",
-          "miami vices"
-      ],
-      "Dallas": [
-          "dallas"
-      ],
-      "Fawlty Towers": [
-          "fawlty towers",
-          "fawlty",
-          "faulty towers",
-          "faulty",
-          "fortytowers",
-          "fawlty tower"
-      ],
-      "Doctor Who": [
-          "doctor who",
-          "dr who",
-          "doctorwho"
-      ],
-      "The Fresh Prince of Bel-Air": [
-          "fresh prince of bel air",
-          "fresh prince",
-          "bel air",
-          "belair",
-          "fresh prince of belair",
-          "yo home to bel air"
-      ],
-      "EastEnders": [
-          "eastenders",
-          "eastenders",
-          "east enders",
-          "eastender",
-          "east ender"
       ],
       "Coronation Street": [
           "coronation street",
@@ -328,42 +359,66 @@
           "corry",
           "coronationstreet"
       ],
-      "Minder": [
-          "minder",
-          "i could be so good for you"
+      "Friends": [
+          "friends",
+          "friend",
+          "ill be there for you"
       ],
-      "Airwolf": [
-          "airwolf",
-          "air wolf"
+      "Doctor Who": [
+          "doctor who",
+          "dr who",
+          "doctorwho"
       ],
-      "Magnum, P.I.": [
-          "magnum pi",
-          "magnum",
-          "magnum p i",
-          "magnum pie",
-          "magnum p.i"
+      "On the Buses": [
+          "on the buses",
+          "on the bus",
+          "on buses",
+          "buses"
       ],
-      "The X-Files": [
-          "x files",
-          "xfiles",
-          "x file",
-          "x file",
-          "x-files"
+      "Miami Vice": [
+          "miami vice",
+          "miami vices"
       ],
-      "Twin Peaks": [
-          "twin peaks",
-          "twinpeaks",
-          "twin peak"
+      "EastEnders": [
+          "eastenders",
+          "eastenders",
+          "east enders",
+          "eastender",
+          "east ender"
       ],
-      "Red Dwarf": [
-          "red dwarf",
-          "reddwarf",
-          "red dwarfs"
+      "Cheers": [
+          "cheers",
+          "where everybody knows your name"
+      ],
+      "Knight Rider": [
+          "knight rider",
+          "knightrider",
+          "night rider"
+      ],
+      "Steptoe and Son": [
+          "steptoe and son",
+          "steptoe & son",
+          "steptoe",
+          "steptoes",
+          "steptoe son"
+      ],
+      "Dallas": [
+          "dallas"
       ],
       "Blackadder": [
           "blackadder",
           "black adder",
           "blackadder goes forth"
+      ],
+      "Minder": [
+          "minder",
+          "i could be so good for you"
+      ],
+      "George and Mildred": [
+          "george and mildred",
+          "george n mildred",
+          "george & mildred",
+          "george mildred"
       ],
       "Hawaii Five-O": [
           "hawaii five o",
@@ -376,12 +431,45 @@
           "hawaii5o",
           "hawaii five"
       ],
-      "Starsky & Hutch": [
-          "starsky and hutch",
-          "starsky hutch",
-          "starsky",
-          "starsky & hutch",
-          "starksy and hutch"
+      "Neighbours": [
+          "neighbours",
+          "neighbors",
+          "neighbour"
+      ],
+      "Porridge": [
+          "porridge"
+      ],
+      "The X-Files": [
+          "x files",
+          "xfiles",
+          "x file",
+          "x file",
+          "x-files"
+      ],
+      "Fawlty Towers": [
+          "fawlty towers",
+          "fawlty",
+          "faulty towers",
+          "faulty",
+          "fortytowers",
+          "fawlty tower"
+      ],
+      "Magnum, P.I.": [
+          "magnum pi",
+          "magnum",
+          "magnum p i",
+          "magnum pie",
+          "magnum p.i"
+      ],
+      "Red Dwarf": [
+          "red dwarf",
+          "reddwarf",
+          "red dwarfs"
+      ],
+      "Man About the House": [
+          "man about the house",
+          "man about house",
+          "man about the houses"
       ],
       "The Professionals": [
           "professionals",
@@ -389,37 +477,75 @@
           "the professionals ci5",
           "ci5"
       ],
-      "Hill Street Blues": [
-          "hill street blues",
-          "hill street",
-          "hillstreet blues"
-      ],
       "The Golden Girls": [
           "golden girls",
           "golden girl",
           "thank you for being a friend"
       ],
-      "Baywatch": [
-          "baywatch",
-          "bay watch"
+      "Twin Peaks": [
+          "twin peaks",
+          "twinpeaks",
+          "twin peak"
       ],
-      "Neighbours": [
-          "neighbours",
-          "neighbors",
-          "neighbour"
+      "Dad's Army": [
+          "dads army",
+          "dad's army",
+          "dad army",
+          "who do you think you are kidding mr hitler"
+      ],
+      "The Bill": [
+          "bill",
+          "the bill"
+      ],
+      "The Fresh Prince of Bel-Air": [
+          "fresh prince of bel air",
+          "fresh prince",
+          "bel air",
+          "belair",
+          "fresh prince of belair",
+          "yo home to bel air"
+      ],
+      "Hill Street Blues": [
+          "hill street blues",
+          "hill street",
+          "hillstreet blues"
+      ],
+      "'Allo 'Allo!": [
+          "allo allo",
+          "allo allo!",
+          "alloallo",
+          "hello hello",
+          "allo"
+      ],
+      "Dynasty": [
+          "dynasty",
+          "dynasty"
+      ],
+      "The Rag Trade": [
+          "rag trade",
+          "the rag trade",
+          "ragtrade"
+      ],
+      "Starsky & Hutch": [
+          "starsky and hutch",
+          "starsky hutch",
+          "starsky",
+          "starsky & hutch",
+          "starksy and hutch"
+      ],
+      "Mind Your Language": [
+          "mind your language",
+          "mind your langauge",
+          "mind ya language"
       ],
       "Inspector Morse": [
           "inspector morse",
           "morse",
           "inspector morris"
       ],
-      "Dynasty": [
-          "dynasty",
-          "dynasty"
-      ],
-      "The Bill": [
-          "bill",
-          "the bill"
+      "Baywatch": [
+          "baywatch",
+          "bay watch"
       ],
       "Prisoner: Cell Block H": [
           "prisoner cell block h",
@@ -428,6 +554,18 @@
           "prisoner cell block",
           "on the inside",
           "prisoner in cell block h"
+      ],
+      "Some Mothers Do 'Ave 'Em": [
+          "some mothers do ave em",
+          "some mothers do have em",
+          "some mothers",
+          "some mothers do have them",
+          "some mothers do ave them",
+          "frank spencer"
+      ],
+      "Airwolf": [
+          "airwolf",
+          "air wolf"
       ]
   };
 

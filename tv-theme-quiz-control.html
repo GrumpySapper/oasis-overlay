@@ -70,7 +70,7 @@
     </div>
     <div class="row"><button class="start" id="bStart">▶ Start quiz (song 1)</button><button class="next" id="bNext">⏭ Next question</button></div>
     <div class="row"><button class="reveal" id="bReveal">🎬 Reveal answer</button><button class="prev" id="bPrev">⏮ Previous</button></div>
-    <div class="jump"><input id="jumpN" type="number" min="1" max="30" placeholder="Jump to song # (1-30)"><button class="ghost" id="bJump" style="font-size:17px;padding:13px">Go to song</button></div>
+    <div class="jump"><input id="jumpN" type="number" min="1" max="40" placeholder="Jump to song # (1-40)"><button class="ghost" id="bJump" style="font-size:17px;padding:13px">Go to song</button></div>
     <div class="row"><button class="lb" id="bLb">🏆 Show leaderboard</button><button class="end" id="bEnd">👑 End quiz – crown winner</button></div>
     <div class="row"><button class="ghost" id="bIdle">"Coming up" screen</button><button class="ghost" id="bOverlay">Open overlay preview</button></div>
     <div class="msg" id="msg"></div>
@@ -92,7 +92,7 @@
     <div class="list" id="lb">No points yet</div>
   </div>
   <div class="card">
-    <div style="font-weight:800">All 30 songs <span class="small">(click one to jump there)</span></div>
+    <div style="font-weight:800">All 40 songs <span class="small">(click one to jump there)</span></div>
     <div id="all"></div>
   </div>
   <div class="card">
@@ -100,14 +100,14 @@
     <div class="small" style="margin-top:6px">Clears ONLY this quiz's points and answer lists. Races, gift jar, tree, hall of fame, votes and hangman are not touched.</div>
   </div>
   <div class="card small">
-    LIVE Studio layer: <code>https://grumpysapper.github.io/oasis-overlay/tv-theme-quiz.html?v=1</code> (transparent). Bump <code>?v=</code> to refresh.<br>
+    LIVE Studio layer: <code>https://grumpysapper.github.io/oasis-overlay/tv-theme-quiz.html?v=2</code> (transparent). Bump <code>?v=</code> to refresh.<br>
     Test without Bob: <a href="tv-theme-quiz.html?test=1&amp;bg=1" target="_blank" rel="noopener">overlay test mode</a>.
     <div style="margin-top:8px"><button class="ghost" id="bKey">Change key</button></div>
   </div>
 </div>
 </div>
 
-<script src="tv-theme-quiz-lib.js?v=1"></script>
+<script src="tv-theme-quiz-lib.js?v=2"></script>
 <script>
 (function () {
   const Q = window.OasisXmasQuiz;
@@ -197,7 +197,7 @@
   $('bNext').onclick = function () { act('next'); };
   $('bPrev').onclick = function () { act('prev'); };
   $('bReveal').onclick = function () { act('reveal'); };
-  $('bJump').onclick = function () { const n = parseInt($('jumpN').value, 10); if (!(n >= 1 && n <= 30)) { msg('Type a song number from 1 to 30', true); return; } act('jump', { n: n }); };
+  $('bJump').onclick = function () { const n = parseInt($('jumpN').value, 10); if (!(n >= 1 && n <= 40)) { msg('Type a song number from 1 to 40', true); return; } act('jump', { n: n }); };
   $('jumpN').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('bJump').click(); });
   $('bLb').onclick = function () { act('leaderboard'); };
   $('bEnd').onclick = function () { if (confirm('End the quiz and crown the winner on screen?')) act('end'); };
