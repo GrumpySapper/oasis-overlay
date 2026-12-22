@@ -45,8 +45,9 @@
 
   #qcard { width:100%; margin-top:18px; padding:26px 34px 28px; text-align:center; position:relative; }
   #np { font:800 24px/1 'Outfit'; letter-spacing:.22em; color:#9ff0b0; }
-  #song { font:900 62px/1.05 'Outfit'; margin-top:12px; text-shadow:0 3px 0 #5a0008, 0 0 18px rgba(255,255,255,.25); }
-  #artist { font:700 36px/1.2 'Outfit'; color:#ffe28a; margin-top:8px; }
+  #song { display:none; font:900 62px/1.05 'Outfit'; margin-top:12px; text-shadow:0 3px 0 #5a0008, 0 0 18px rgba(255,255,255,.25); }
+  #artist { display:none; font:700 36px/1.2 'Outfit'; color:#ffe28a; margin-top:8px; }
+  body.revealed #song, body.revealed #artist { display:block; }
   #ask { margin-top:20px; font:800 44px/1.15 'Outfit'; color:#fff; }
   #ask b { display:inline-block; margin-top:10px; font-size:34px; color:#fff; background:linear-gradient(180deg,#e0182f,#8b0016); padding:6px 20px; border-radius:14px; box-shadow:0 0 12px rgba(255,60,60,.6); }
   #pts { margin-top:14px; font:700 24px/1.2 'Outfit'; color:#cde8d4; }
@@ -226,16 +227,22 @@
     prog.className = phase === 'revealed' ? 'rev' : (phase === 'open' ? '' : 'idle');
     prog.textContent = phase === 'open' ? 'THEME ' + v.n + ' OF ' + v.total : phase === 'revealed' ? 'THEME ' + v.n + ' · THE ANSWER' : phase === 'leaderboard' ? 'THE NICE LIST' : phase === 'ended' ? 'FINAL RESULTS' : 'GET READY';
     $('np').textContent = '🎵 THEME ' + (v.n || '') + ' · NOW PLAYING';
-    $('song').textContent = v.song || '–';
-    $('artist').textContent = v.artist ? 'by ' + v.artist : '';
-    const len = (v.song || '').length;
-    $('song').style.fontSize = len > 34 ? '46px' : len > 24 ? '54px' : '62px';
     if (phase === 'revealed') {
+      $('song').textContent = v.song || '';
+      $('artist').textContent = v.artist ? 'by ' + v.artist : '';
+      const len = (v.song || '').length;
+      $('song').style.fontSize = len > 34 ? '46px' : len > 24 ? '54px' : '62px';
       $('film').textContent = v.film || '';
       $('film').style.fontSize = (v.film || '').length > 26 ? '72px' : '96px';
       $('year').textContent = v.year ? '(' + v.year + ')' : '';
       $('fact').textContent = v.fact || '';
       $('fact').style.display = v.fact ? '' : 'none';
+    } else {
+      $('song').textContent = '';
+      $('artist').textContent = '';
+      $('film').textContent = '';
+      $('year').textContent = '';
+      $('fact').textContent = '';
     }
     const c = v.correct || [];
     $('gotCount').textContent = c.length ? c.length + (c.length === 1 ? ' player' : ' players') : '';
