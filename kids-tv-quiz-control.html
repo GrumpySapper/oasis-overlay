@@ -45,16 +45,45 @@
   #all span.n { width:28px; color:var(--gold); font-weight:800; } #all span.f { margin-left:auto; color:#9ff0b0; text-align:right; }
   .tag { display:inline-block; padding:3px 10px; border-radius:999px; font-size:13px; font-weight:800; background:#244a38; }
   .tag.api { background:#0b6b3a; } .tag.local { background:#7a5a00; }
+  #playerCard { margin-bottom:14px; }
+  .pwrap { display:flex; gap:14px; align-items:flex-start; flex-wrap:wrap; }
+  .pbox { width:320px; max-width:100%; aspect-ratio:16/9; background:#000; border-radius:10px; overflow:hidden; flex:0 0 auto; }
+  .pbox iframe, .pbox #ytplayer { width:100%; height:100%; display:block; border:0; }
+  .pside { flex:1 1 260px; min-width:240px; }
+  .pbtns { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:8px; }
+  .pbtns button, .popen { font-size:17px; padding:11px 8px; }
+  .popen { display:block; text-align:center; font-weight:800; border-radius:12px; background:#244a38; color:#fff; text-decoration:none; }
+  .pauto { display:flex; align-items:center; gap:8px; font-size:15px; font-weight:800; color:#fff; margin-top:10px; cursor:pointer; }
+  .pauto input { width:20px; height:20px; }
+  .pwarn { margin-top:10px; padding:10px 12px; border-radius:10px; background:#5a4a00; border:2px solid #ffd54a; color:#fff3b0; font-weight:800; }
 </style>
 </head>
 <body>
 <h1>🧸 Kids TV Theme Tunes Quiz – control (Featured Album Wednesday)</h1>
-<div class="sub">Only for Grumpy. Play the Kids TV theme tunes playlist in order – <b>track n on the playlist = question n here</b>. Press <b>Next</b> as each song starts, then <b>Reveal</b> when you're ready. Bob scores the first right answers in TikTok chat. <span id="modeTag" class="tag">…</span></div>
+<div class="sub">Only for Grumpy. Play the Kids TV theme tunes playlist in order – <b>track n on the playlist = question n here</b>. Press <b>Next</b> as each song starts, then <b>Reveal</b> when you're ready. Bob scores the first right answers in TikTok chat. Full playlist: <a href="https://www.youtube.com/playlist?list=PLOoyjA1Wo8LI" target="_blank" rel="noopener">Kids TV Theme Tunes (30 tracks) ↗</a>. <span id="modeTag" class="tag">…</span></div>
 
 <div class="card" id="keyCard" hidden>
   <div style="font-weight:700;margin-bottom:6px">Enter the game key (same key as the vote, races and hangman – remembered on this computer).</div>
   <input id="key" type="password" autocomplete="off" placeholder="game key">
   <div class="row"><button class="start" id="saveKey">Save key</button><button class="ghost" id="cancelKey">Cancel</button></div>
+</div>
+
+<div class="card" id="playerCard">
+  <div class="pwrap">
+    <div class="pbox"><div id="ytplayer"></div></div>
+    <div class="pside">
+      <div style="font-weight:800">🎵 Theme player <span class="small" id="ytNow">No theme yet – press Start</span></div>
+      <div class="pbtns">
+        <button class="start" id="ytPlay">▶ Play Theme</button>
+        <button class="lb" id="ytPause">⏸ Pause / Resume</button>
+        <button class="prev" id="ytStop">⏹ Stop</button>
+        <a class="popen" id="ytOpen" href="https://www.youtube.com/playlist?list=PLOoyjA1Wo8LI" target="_blank" rel="noopener">Open on YouTube ↗</a>
+      </div>
+      <label class="pauto"><input type="checkbox" id="ytAuto" checked> Auto-play theme on Start / Next / Jump</label>
+      <div class="small">Stop = silence while you talk or before Reveal. If a theme won't play here, use <b>Open on YouTube ↗</b>.</div>
+    </div>
+  </div>
+  <div id="ytWarn" class="pwarn" hidden>⚠️ This video blocks embedding — click <a id="ytWarnLink" href="#" target="_blank" rel="noopener">Open on YouTube ↗</a></div>
 </div>
 
 <div class="grid">
@@ -101,6 +130,7 @@
   </div>
   <div class="card small">
     LIVE Studio layer: <code>https://grumpysapper.github.io/oasis-overlay/kids-tv-quiz.html?v=1</code> (transparent). Bump <code>?v=</code> to refresh.<br>
+    Full 30-track playlist: <a href="https://www.youtube.com/playlist?list=PLOoyjA1Wo8LI" target="_blank" rel="noopener">PLOoyjA1Wo8LI ↗</a><br>
     Test without Bob: <a href="kids-tv-quiz.html?test=1&amp;bg=1" target="_blank" rel="noopener">overlay test mode</a>.
     <div style="margin-top:8px"><button class="ghost" id="bKey">Change key</button></div>
   </div>
@@ -137,7 +167,7 @@
 
   (function buildAll() {
     $('all').innerHTML = Q.TRACKS.map(function (t) { return '<div data-n="' + t.n + '"><span class="n">' + t.n + '</span><span>' + esc(t.song) + ' – <i>' + esc(t.artist) + '</i></span><span class="f">' + esc(t.film) + '</span></div>'; }).join('');
-    $('all').addEventListener('click', function (e) { const d = e.target.closest('[data-n]'); if (!d) return; const n = +d.dataset.n; if (confirm('Put song ' + n + ' on screen?')) act('jump', { n: n }); });
+    $('all').addEventListener('click', function (e) { const d = e.target.closest('[data-n]'); if (!d) return; const n = +d.dataset.n; if (confirm('Put song ' + n + ' on screen?')) { cue('jump', { n: n }); act('jump', { n: n }); } });
   })();
 
   function render(v) {
@@ -160,6 +190,7 @@
     $('bPrev').disabled = !(v.n > 1);
     $('bReveal').disabled = v.phase !== 'open';
     Array.prototype.forEach.call($('all').children, function (d) { d.classList.toggle('cur', +d.dataset.n === v.n); });
+    if (window.__kidsPlayerSync) window.__kidsPlayerSync(v.n);
     $('bNext').textContent = v.n ? '⏭ Next question (song ' + Math.min(v.total, v.n + 1) + ')' : '⏭ Next question';
   }
 
@@ -193,11 +224,12 @@
     return r;
   }
 
-  $('bStart').onclick = function () { if (view.n && !confirm('Start again from song 1? (Scores are kept.)')) return; act('start'); };
-  $('bNext').onclick = function () { act('next'); };
-  $('bPrev').onclick = function () { act('prev'); };
+  function cue(type, extra) { try { if (window.__kidsPlayerCue) window.__kidsPlayerCue(type, extra); } catch (e) {} }
+  $('bStart').onclick = function () { if (view.n && !confirm('Start again from song 1? (Scores are kept.)')) return; cue('start'); act('start'); };
+  $('bNext').onclick = function () { cue('next'); act('next'); };
+  $('bPrev').onclick = function () { cue('prev'); act('prev'); };
   $('bReveal').onclick = function () { act('reveal'); };
-  $('bJump').onclick = function () { const n = parseInt($('jumpN').value, 10); if (!(n >= 1 && n <= 30)) { msg('Type a song number from 1 to 30', true); return; } act('jump', { n: n }); };
+  $('bJump').onclick = function () { const n = parseInt($('jumpN').value, 10); if (!(n >= 1 && n <= 30)) { msg('Type a song number from 1 to 30', true); return; } cue('jump', { n: n }); act('jump', { n: n }); };
   $('jumpN').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('bJump').click(); });
   $('bLb').onclick = function () { act('leaderboard'); };
   $('bEnd').onclick = function () { if (confirm('End the quiz and crown the winner on screen?')) act('end'); };
@@ -240,6 +272,95 @@
     if (mode !== 'api') return;
     fetch(BOX + '/api/xmasquiz/state', { headers: keyHdr(), cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (s) { if (s && s.phase) render(s); }).catch(function () {});
   }, 2000);
+
+  // ---------- built-in YouTube theme player (official IFrame Player API) ----------
+  (function () {
+    let player = null, ready = false, pending = null, curN = 0, paused = false;
+    const total = Q.TRACKS.length;
+    function trk(n) { const t = Q.track(n); return t && t.videoId ? t : null; }
+    function auto() { return $('ytAuto').checked; }
+    function warn(show) {
+      const t = trk(curN);
+      if (t) $('ytWarnLink').href = 'https://www.youtube.com/watch?v=' + t.videoId;
+      $('ytWarn').hidden = !show;
+    }
+    function showNow() {
+      const t = trk(curN);
+      $('ytNow').textContent = t ? '· Theme ' + curN + ' of ' + total + ': ' + t.song : 'No theme yet – press Start';
+      $('ytOpen').href = t ? 'https://www.youtube.com/watch?v=' + t.videoId : 'https://www.youtube.com/playlist?list=PLOoyjA1Wo8LI';
+    }
+    // Load track n. play=true starts it straight away (called inside Grumpy's click, so sound is allowed).
+    function load(n, play) {
+      const t = trk(n); if (!t) return;
+      curN = n; paused = false; showNow(); warn(false);
+      if (!ready) { pending = { n: n, play: play }; return; }
+      try { if (play) player.loadVideoById(t.videoId); else player.cueVideoById(t.videoId); } catch (e) {}
+    }
+    function targetN(type, extra) {
+      const n = view && view.n ? view.n : 0;
+      if (type === 'start') return 1;
+      if (type === 'next') { const x = n >= 1 ? n + 1 : 1; return x > total ? 0 : x; }
+      if (type === 'prev') return n > 1 ? n - 1 : 0;
+      if (type === 'jump') { const x = parseInt(extra && extra.n, 10); return (x >= 1 && x <= total) ? x : 0; }
+      return 0;
+    }
+    // Called synchronously from the button click so the browser treats playback as user-initiated.
+    window.__kidsPlayerCue = function (type, extra) {
+      const n = targetN(type, extra);
+      if (!n) return;
+      load(n, auto());
+    };
+    // Keep the "current theme" in step with whatever question is on screen (without starting playback).
+    window.__kidsPlayerSync = function (n) {
+      if (n >= 1 && n <= total && n !== curN && !pending) { curN = n; showNow(); }
+    };
+    $('ytPlay').onclick = function () {
+      let n = curN || (view && view.n) || 0;
+      if (!n) { msg('Press Start (or pick a song) first', true); return; }
+      load(n, true);
+    };
+    $('ytPause').onclick = function () {
+      if (!ready || !curN) return;
+      try {
+        const st = player.getPlayerState();
+        if (st === 1 || st === 3) { player.pauseVideo(); paused = true; }
+        else { player.playVideo(); paused = false; }
+      } catch (e) {}
+    };
+    $('ytStop').onclick = function () {
+      if (!ready) { pending = null; return; }
+      try { player.stopVideo(); } catch (e) {}
+      paused = false;
+    };
+    try { const saved = localStorage.getItem('kidsQuizAutoplay'); if (saved === '0') $('ytAuto').checked = false; } catch (e) {}
+    $('ytAuto').onchange = function () { try { localStorage.setItem('kidsQuizAutoplay', $('ytAuto').checked ? '1' : '0'); } catch (e) {} };
+
+    window.onYouTubeIframeAPIReady = function () {
+      player = new YT.Player('ytplayer', {
+        width: '100%', height: '100%',
+        playerVars: { playsinline: 1, rel: 0, modestbranding: 1, origin: location.origin },
+        events: {
+          onReady: function () {
+            ready = true;
+            if (pending) { const p = pending; pending = null; load(p.n, p.play); }
+          },
+          onError: function (e) {
+            const code = e && e.data;
+            warn(true);
+            if (!(code === 101 || code === 150 || code === 153)) $('ytWarn').childNodes[0].textContent = '⚠️ This theme could not play here (YouTube error ' + code + ') — click ';
+            else $('ytWarn').childNodes[0].textContent = '⚠️ This video blocks embedding — click ';
+          }
+        }
+      });
+    };
+    const tag = document.createElement('script');
+    tag.src = 'https://www.youtube.com/iframe_api';
+    tag.onerror = function () { warn(true); };
+    document.head.appendChild(tag);
+    if (view && view.n) { curN = view.n; }
+    showNow();
+  })();
+
 })();
 </script>
 </body>
