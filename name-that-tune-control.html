@@ -1,0 +1,417 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>80s Name That Tune – control</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Outfit:wght@600;800;900&display=swap" rel="stylesheet">
+<!-- Host control page. ?test=1 = local preview only (never talks to Bob); open name-that-tune.html?local=1&bg=1 in this same browser to watch it. -->
+<style>
+  :root { --cyan:#22e6ff; --gold:#ffc53d; --pink:#ff3fa4; }
+  * { box-sizing:border-box; }
+  body { margin:0 auto; max-width:1180px; font-family:'Outfit',system-ui,Segoe UI,sans-serif; background:#070b22; color:#fff; padding:16px 18px 48px;
+    background-image:radial-gradient(ellipse at 50% -10%, rgba(34,230,255,.18), transparent 50%), radial-gradient(ellipse at 100% 100%, rgba(255,63,164,.12), transparent 45%); }
+  h1 { font:400 36px/1.15 'Bungee','Outfit',sans-serif; margin:4px 0 4px; color:var(--gold); text-shadow:0 0 12px rgba(255,159,28,.7), 0 2px 0 #000; }
+  .sub { color:#c9d6ff; font-size:15px; margin-bottom:12px; line-height:1.45; }
+  .grid { display:grid; grid-template-columns:1.2fr 1fr; gap:14px; }
+  @media (max-width:860px) { .grid { grid-template-columns:1fr; } }
+  .card { background:linear-gradient(160deg,#0d1440,#160f3a); border:2px solid rgba(34,230,255,.65); border-radius:16px; padding:14px 16px; margin:0 0 14px; box-shadow:0 0 0 1px rgba(255,197,61,.22) inset; }
+  .phase { font-size:20px; font-weight:800; } .phase b { color:var(--gold); }
+  .q { font-size:24px; font-weight:800; margin-top:6px; }
+  button { font:inherit; font-weight:800; font-size:19px; border:0; border-radius:12px; padding:15px 10px; width:100%; color:#06101f; cursor:pointer; }
+  button:hover { filter:brightness(1.08); } button:active { transform:scale(.98); } button:disabled { opacity:.38; cursor:default; }
+  .row { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:10px; }
+  .row3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; margin-top:10px; }
+  .row4 { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-top:10px; }
+  @media (max-width:700px) { .row4 { grid-template-columns:1fr 1fr; } }
+  .big { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  @media (max-width:700px) { .big { grid-template-columns:1fr; } }
+  .big button { font-size:26px; padding:24px 10px; border-radius:16px; }
+  .c1 { background:var(--gold); } .c2 { background:var(--cyan); } .c3 { background:var(--pink); color:#fff; }
+  .start { background:#39ff14; } .next { background:#7cffb2; } .reveal { background:#ffe28a; } .prev { background:#cfd8dc; }
+  .lb { background:var(--gold); } .end { background:#ff9de2; } .ghost { background:#1d2a66; color:#fff; font-size:16px; padding:12px; }
+  .stop { background:#ff5c7a; color:#fff; }
+  .danger { background:#4a1020; color:#ffd0d6; font-size:15px; padding:11px; border:1px solid #ff6b7d; }
+  input { font:inherit; font-size:18px; padding:11px; border-radius:10px; border:2px solid #2f4a9a; background:#060a20; color:#fff; width:100%; }
+  .jump { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:10px; align-items:center; }
+  .msg { min-height:24px; color:var(--gold); font-weight:800; margin-top:10px; font-size:17px; }
+  .small { font-size:13px; color:#b9c6f0; line-height:1.5; }
+  .list { font-size:17px; line-height:1.55; }
+  .list b { color:var(--gold); }
+  a { color:var(--gold); } code { background:#060a20; padding:1px 5px; border-radius:6px; }
+  .tag { display:inline-block; padding:3px 10px; border-radius:999px; font-size:13px; font-weight:800; background:#1d2a66; }
+  .tag.api { background:#0b6b3a; } .tag.local { background:#7a5a00; }
+  .pwrap { display:flex; gap:14px; align-items:flex-start; flex-wrap:wrap; }
+  .pbox { width:360px; max-width:100%; aspect-ratio:16/9; background:#000; border-radius:10px; overflow:hidden; flex:0 0 auto; border:2px solid rgba(34,230,255,.5); }
+  .pbox iframe, .pbox #ytplayer { width:100%; height:100%; display:block; border:0; }
+  .pside { flex:1 1 280px; min-width:240px; }
+  #timer { font:900 30px/1.1 'Outfit'; margin-top:6px; color:var(--cyan); min-height:34px; }
+  #timer.playing { color:var(--gold); }
+  #bar { height:12px; border-radius:999px; background:#060a20; overflow:hidden; margin-top:8px; border:1px solid #2f4a9a; }
+  #bar i { display:block; height:100%; width:0; background:linear-gradient(90deg,var(--cyan),var(--gold),var(--pink)); }
+  .popen { display:block; text-align:center; font-weight:800; border-radius:12px; background:#1d2a66; color:#fff; text-decoration:none; padding:12px 8px; font-size:16px; }
+  .pwarn { margin-top:10px; padding:10px 12px; border-radius:10px; background:#5a4a00; border:2px solid #ffd54a; color:#fff3b0; font-weight:800; }
+  .cheat { border:2px dashed var(--gold); border-radius:12px; padding:10px 12px; background:#060a20; margin-top:8px; }
+  .cheat .song { font-size:26px; font-weight:900; color:var(--gold); }
+  .cheat ol { margin:8px 0 0 22px; line-height:1.45; font-size:16px; }
+  .cheat .acc { font-size:13px; color:#b9c6f0; margin-top:8px; }
+  #all { max-height:420px; overflow:auto; margin-top:8px; }
+  #all div { display:flex; gap:8px; padding:5px 6px; border-radius:8px; cursor:pointer; font-size:15px; }
+  #all div:hover { background:#16235c; } #all div.cur { background:#4a1a4a; }
+  #all span.n { width:28px; color:var(--gold); font-weight:800; } #all span.f { margin-left:auto; color:var(--cyan); }
+</style>
+</head>
+<body>
+<h1>🎵 80s NAME THAT TUNE – control</h1>
+<div class="sub">Only for the host. <b>Clue 1</b> is on screen when a tune opens. Press <b>1️⃣ Clue 1 + Play 2s</b> to play the first 2 seconds. Nobody right? <b>2️⃣ Clue 2 + Play 4s</b>, then <b>3️⃣ Clue 3 + Play 10s</b>. Each clip stops by itself. Press <b>✅ Reveal Answer</b> when you're ready – the song, artist and year stay hidden on the overlay until then. <span id="modeTag" class="tag">…</span></div>
+
+<div class="card" id="keyCard" hidden>
+  <div style="font-weight:700;margin-bottom:6px">Enter the game key (same key as the races, hangman and quizzes – remembered on this computer).</div>
+  <input id="key" type="password" autocomplete="off" placeholder="game key">
+  <div class="row"><button class="start" id="saveKey">Save key</button><button class="ghost" id="cancelKey">Cancel</button></div>
+</div>
+
+<div class="card">
+  <div class="big">
+    <button class="c1" id="bC1">1️⃣ Clue 1 + Play 2s</button>
+    <button class="c2" id="bC2">2️⃣ Clue 2 + Play 4s</button>
+    <button class="c3" id="bC3">3️⃣ Clue 3 + Play 10s</button>
+    <button class="reveal" id="bReveal">✅ Reveal Answer</button>
+  </div>
+  <div class="msg" id="msg"></div>
+</div>
+
+<div class="card" id="playerCard">
+  <div class="pwrap">
+    <div class="pbox"><div id="ytplayer"></div></div>
+    <div class="pside">
+      <div style="font-weight:800">🎧 Clip player <span class="small" id="ytNow">No tune yet – press Start Quiz</span></div>
+      <div id="timer">Ready</div>
+      <div id="bar"><i></i></div>
+      <div class="row3">
+        <button class="ghost" id="r2">Replay 2s</button>
+        <button class="ghost" id="r4">Replay 4s</button>
+        <button class="ghost" id="r10">Replay 10s</button>
+      </div>
+      <div class="row3">
+        <button class="ghost" id="rFull">▶ Play Full</button>
+        <button class="stop" id="rStop">⏹ Stop</button>
+        <a class="popen" id="ytOpen" href="https://www.youtube.com/" target="_blank" rel="noopener">Open on YouTube ↗</a>
+      </div>
+      <div class="small" style="margin-top:8px">Replay buttons only play sound – they don't change the clue on screen. If a clip won't play here, use <b>Open on YouTube ↗</b> and pause it yourself. Tip: click anywhere on this page once before the show so the browser allows sound.</div>
+    </div>
+  </div>
+  <div id="ytWarn" class="pwarn" hidden>⚠️ This clip could not play here — click <a id="ytWarnLink" href="#" target="_blank" rel="noopener">Open on YouTube ↗</a></div>
+</div>
+
+<div class="grid">
+<div>
+  <div class="card">
+    <div class="phase">Status: <b id="phase">–</b></div>
+    <div class="q" id="qline">No tune yet</div>
+    <div class="cheat" id="cheat">
+      <div class="small">🔒 HOST CHEAT SHEET (only on this page – never on the overlay)</div>
+      <div class="song" id="chSong">–</div>
+      <div id="chArtist"></div>
+      <ol id="chClues"></ol>
+      <div class="acc" id="chAcc"></div>
+    </div>
+    <div class="row"><button class="start" id="bStart">▶ Start Quiz (Tune 1)</button><button class="next" id="bNext">⏭ Next Tune</button></div>
+    <div class="row"><button class="prev" id="bPrev">⏮ Prev</button><button class="ghost" id="bOverlay">Open Overlay</button></div>
+    <div class="jump"><input id="jumpN" type="number" min="1" max="30" placeholder="Jump to # (1-30)"><button class="ghost" id="bJump" style="font-size:17px;padding:13px">Go to tune</button></div>
+    <div class="row"><button class="lb" id="bLb">🏆 Show Leaderboard</button><button class="end" id="bEnd">👑 End Quiz</button></div>
+    <div class="row"><button class="ghost" id="bIdle">"Coming up" screen</button><button class="ghost" id="bKey">Change key</button></div>
+  </div>
+  <div class="card">
+    <div style="font-weight:800">Got it right this tune</div>
+    <div class="list" id="correct">–</div>
+  </div>
+  <div class="card">
+    <div style="font-weight:800">Test Chat Answer</div>
+    <div class="small">Pretend to be a viewer (for testing off air). Points depend on the clue showing now: Clue 1 = 3, Clue 2 = 2, Clue 3 = 1. Press <b>Reset Scores</b> afterwards.</div>
+    <div class="row"><input id="tName" placeholder="viewer name" value="Test Viewer"><input id="tText" placeholder="song title, e.g. africa"></div>
+    <div class="row"><button class="ghost" id="bTest">Send test answer</button><div></div></div>
+  </div>
+</div>
+<div>
+  <div class="card">
+    <div style="font-weight:800">🏆 Leaderboard <span class="small" id="players"></span></div>
+    <div class="list" id="lb">No points yet</div>
+  </div>
+  <div class="card">
+    <div style="font-weight:800">All 30 tunes <span class="small">(host only – click one to jump)</span></div>
+    <div id="all"></div>
+  </div>
+  <div class="card">
+    <button class="danger" id="bReset">Reset Scores…</button>
+    <div class="small" style="margin-top:6px">Clears ONLY this quiz's points and answer lists. Races, gift jar, votes, hangman and other quizzes are not touched.</div>
+  </div>
+  <div class="card small">
+    Overlay: <code id="ovUrl">name-that-tune.html</code> (transparent). Add <code>&amp;bg=1</code> for the solid studio background.<br>
+    Local preview without Bob: <a href="name-that-tune.html?local=1&amp;bg=1" target="_blank" rel="noopener">overlay (local)</a>.
+  </div>
+</div>
+</div>
+
+<script src="name-that-tune-lib.js?v=1"></script>
+<script>
+(function () {
+  const Q = window.OasisNameThatTune;
+  const $ = function (id) { return document.getElementById(id); };
+  const qs = new URLSearchParams(location.search);
+  const TEST = qs.get('test') === '1';
+  let BOX = 'https://bob.oasisradio.live';
+  const HDR = { 'ngrok-skip-browser-warning': '1' };
+  const bq = qs.get('box');
+  if (bq && /^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(bq)) BOX = bq;
+  let KEY = '';
+  try { KEY = localStorage.getItem('marbleKey') || ''; } catch (e) {}
+  function keyHdr() { return KEY ? Object.assign({ 'x-key': KEY }, HDR) : HDR; }
+  let mode = 'local';
+  let state = Q.emptyState();
+  let view = Q.pub(state, true);
+  let bc = null;
+  try { bc = new BroadcastChannel(Q.CHANNEL); } catch (e) {}
+  function msg(s, bad) { $('msg').textContent = s || ''; $('msg').style.color = bad ? '#ff8a95' : ''; }
+  function showKey(v) { $('keyCard').hidden = !v; if (v) $('key').focus(); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' })[c]; }); }
+  $('ovUrl').textContent = location.origin + location.pathname.replace(/name-that-tune-control\.html$/, 'name-that-tune.html');
+
+  function publish() {
+    const pubState = Q.pub(state, false);   // overlay only ever receives the spoiler-free view
+    try { localStorage.setItem(Q.STORE, JSON.stringify(pubState)); } catch (e) {}
+    try { if (bc) bc.postMessage({ type: 'state', state: pubState, t: Date.now() }); } catch (e) {}
+  }
+  const NAMES = { idle: '"Coming up" screen', open: 'TUNE OPEN – chat answers count', revealed: 'Answer revealed (chat closed)', leaderboard: 'Leaderboard on screen', ended: 'Quiz ended – winner crowned' };
+
+  (function buildAll() {
+    $('all').innerHTML = Q.TRACKS.map(function (t) { return '<div data-n="' + t.n + '"><span class="n">' + t.n + '</span><span>' + esc(t.song) + ' – <i>' + esc(t.artist) + '</i></span><span class="f">' + t.year + '</span></div>'; }).join('');
+    $('all').addEventListener('click', function (e) { const d = e.target.closest('[data-n]'); if (!d) return; const n = +d.dataset.n; if (confirm('Put tune ' + n + ' on screen (Clue 1)?')) act('jump', { n: n }); });
+  })();
+
+  function render(v) {
+    view = v || view; v = view;
+    $('modeTag').className = 'tag ' + (mode === 'api' ? 'api' : 'local');
+    $('modeTag').textContent = mode === 'api' ? '✅ Linked to Bob' : (TEST ? '🧪 Test mode – local preview only' : 'Local preview (Bob\'s Name That Tune not reachable)');
+    const stage = v.clueStage || 1;
+    $('phase').textContent = (NAMES[v.phase] || v.phase) + (v.phase === 'open' ? ' · Clue ' + stage + ' (' + Q.CLIP_SEC[stage] + 's)' : '');
+    $('qline').textContent = v.n ? 'Tune ' + v.n + ' of ' + v.total : 'No tune yet – press Start Quiz (Tune 1)';
+    const t = v.n ? Q.track(v.n) : null;
+    const a = v.answer || (mode === 'local' && t ? { song: t.song, artist: t.artist, year: t.year, clues: t.clues, accepts: Q.aliasesFor(t) } : null);
+    if (a) {
+      $('chSong').textContent = a.song;
+      $('chArtist').textContent = 'by ' + a.artist + ' (' + a.year + ')';
+      $('chClues').innerHTML = a.clues.map(function (c, i) { return '<li' + (v.phase === 'open' && i + 1 === stage ? ' style="color:#ffc53d;font-weight:800"' : '') + '><b>Clue ' + (i + 1) + ' (' + Q.CLIP_SEC[i + 1] + 's):</b> ' + esc(c) + '</li>'; }).join('');
+      $('chAcc').textContent = 'Accepts: ' + a.accepts.join(' · ') + ' (any case, small typos OK, "… by artist" OK)';
+    } else {
+      $('chSong').textContent = v.n ? 'Hidden – save your game key to see it' : '–';
+      $('chArtist').textContent = ''; $('chClues').innerHTML = ''; $('chAcc').textContent = '';
+    }
+    const c = v.correct || [];
+    $('correct').innerHTML = c.length ? c.map(function (r, i) { return (i + 1) + '. ' + esc(r.name) + ' <span class="small">Clue ' + (r.stage || 1) + '</span> <b>+' + r.pts + '</b>'; }).join('<br>') : (v.phase === 'open' ? 'Nobody yet…' : '–');
+    const lb = v.leaderboard || [];
+    $('lb').innerHTML = lb.length ? lb.map(function (r, i) { return (i + 1) + '. ' + esc(r.name) + ' — <b>' + r.pts + '</b> pts <span class="small">(' + r.hits + ' right)</span>'; }).join('<br>') : 'No points yet';
+    $('players').textContent = v.players ? '· ' + v.players + ' player' + (v.players === 1 ? '' : 's') : '';
+    $('bNext').disabled = v.n >= v.total;
+    $('bPrev').disabled = !(v.n > 1);
+    $('bReveal').disabled = v.phase !== 'open';
+    Array.prototype.forEach.call($('all').children, function (d) { d.classList.toggle('cur', +d.dataset.n === v.n); });
+    if (window.__nttPlayerSync) window.__nttPlayerSync(v.n);
+  }
+
+  async function api(path, body) {
+    if (!KEY) { showKey(true); msg('Enter the game key first', true); return null; }
+    try {
+      const r = await fetch(BOX + '/api/ntt/' + path, { method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json', 'x-key': KEY }, HDR), body: JSON.stringify(body || {}) });
+      const j = await r.json().catch(function () { return {}; });
+      if (r.status === 403) { msg('Wrong key – enter it again', true); showKey(true); return { handled: true }; }
+      if (r.status === 404) return null;
+      if (j.state) render(j.state);
+      if (j.ok === false) msg('⚠️ ' + (j.error || j.reason || 'not possible right now'), true);
+      return Object.assign({ handled: true }, j);
+    } catch (e) { return null; }
+  }
+  function local(type, extra) {
+    const r = Q.apply(state, Object.assign({ type: type }, extra || {}), Date.now());
+    if (r && r.state) { state = r.state; publish(); render(Q.pub(state, true)); }
+    if (r && r.ok === false) msg('⚠️ ' + (r.reason || 'not possible'), true);
+    return r;
+  }
+  const OK = { start: '✅ Tune 1 on screen – Clue 1', clue1: '✅ Clue 1 on screen', clue2: '✅ Clue 2 on screen', clue3: '✅ Clue 3 on screen', next: '✅ Next tune on screen – Clue 1', prev: '✅ Back one tune – Clue 1', jump: '✅ Jumped – Clue 1', reveal: '✅ Answer revealed on the overlay', leaderboard: '✅ Leaderboard on screen', end: '✅ Winner crowned', idle: '✅ "Coming up" screen', reset: '✅ Scores reset' };
+  async function act(type, extra) {
+    if (type !== 'reveal') stopClip(true);
+    if (mode === 'api') {
+      const j = await api(type === 'reset' ? 'reset' : type, extra);
+      if (j && j.handled) { if (j.ok !== false) msg(OK[type] || '✅ Done'); return j; }
+      msg("Can't reach Bob's Name That Tune – switched to local preview", true); mode = 'local';
+    }
+    const r = local(type, extra);
+    if (r && r.ok !== false) msg((OK[type] || '✅ Done') + ' (local preview)');
+    return r;
+  }
+
+  $('bC1').onclick = async function () { const r = await act('clue1'); if (!r || r.ok !== false) playClip(2); };
+  $('bC2').onclick = async function () { const r = await act('clue2'); if (r && r.ok !== false) playClip(4); };
+  $('bC3').onclick = async function () { const r = await act('clue3'); if (r && r.ok !== false) playClip(10); };
+  $('bReveal').onclick = function () { stopClip(true); act('reveal'); };
+  $('bStart').onclick = function () { if (view.n && !confirm('Start again from tune 1? (Scores are kept.)')) return; act('start'); };
+  $('bNext').onclick = function () { act('next'); };
+  $('bPrev').onclick = function () { act('prev'); };
+  $('bJump').onclick = function () { const n = parseInt($('jumpN').value, 10); if (!(n >= 1 && n <= 30)) { msg('Type a tune number from 1 to 30', true); return; } act('jump', { n: n }); };
+  $('jumpN').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('bJump').click(); });
+  $('bLb').onclick = function () { act('leaderboard'); };
+  $('bEnd').onclick = function () { if (confirm('End the quiz and crown the winner on screen?')) act('end'); };
+  $('bIdle').onclick = function () { act('idle'); };
+  $('bReset').onclick = function () {
+    if (!confirm('Reset the Name That Tune scores? This clears ONLY this quiz\'s points.')) return;
+    const t = prompt('Type RESET to confirm');
+    if (String(t || '').trim().toUpperCase() !== 'RESET') { msg('Reset cancelled'); return; }
+    act('reset', { confirm: 'RESET' });
+  };
+  $('bTest').onclick = async function () {
+    const name = $('tName').value.trim() || 'Test Viewer', text = $('tText').value.trim();
+    if (!text) { msg('Type an answer to test', true); return; }
+    let r;
+    if (mode === 'api') { r = await api('test-chat', { name: name, text: text }); if (!r) { msg("Can't reach Bob", true); return; } }
+    else { r = Q.apply(state, { type: 'chat', user: name.toLowerCase(), name: name, text: text }, Date.now()); if (r.state) { state = r.state; publish(); render(Q.pub(state, true)); } }
+    msg(r.accepted ? '✅ Correct! +' + r.pts + ' for ' + name + ' (Clue ' + (r.stage || '?') + ')' : (r.reason === 'already' ? name + ' already scored on this tune' : r.reason === 'closed' ? 'Chat answers only count while a tune is open' : '❌ Not accepted (' + (r.reason || 'wrong') + ')'), !r.accepted);
+    $('tText').value = ''; $('tText').focus();
+  };
+  $('tText').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('bTest').click(); });
+  $('bOverlay').onclick = function () { window.open('name-that-tune.html?' + (mode === 'api' ? 'bg=1' : 'local=1&bg=1'), '_blank', 'noopener'); };
+  $('bKey').onclick = function () { showKey(true); };
+  $('cancelKey').onclick = function () { showKey(false); };
+  $('saveKey').onclick = function () { const k = $('key').value.trim(); if (!k) return; KEY = k; try { localStorage.setItem('marbleKey', k); } catch (e) {} $('key').value = ''; showKey(false); msg('✅ Key saved on this computer'); probe(); };
+
+  if (bc) bc.onmessage = function (e) { const d = e.data || {}; if (d.type === 'sync' && mode === 'local') publish(); };
+  try { const saved = JSON.parse(localStorage.getItem(Q.STORE) || 'null'); if (saved && saved.phase && saved.rounds) state = saved; } catch (e) {}
+  render(Q.pub(state, true));
+
+  async function probe() {
+    if (TEST) { render(); return; }
+    try {
+      const r = await fetch(BOX + '/api/ntt/state', { headers: keyHdr(), cache: 'no-store' });
+      if (r.ok) { const s = await r.json(); if (s && s.phase) { mode = 'api'; render(s); msg('✅ Linked to Bob'); if (!KEY) showKey(true); return; } }
+    } catch (e) {}
+    mode = 'local'; render();
+  }
+  probe();
+  setInterval(function () {
+    if (mode !== 'api') return;
+    fetch(BOX + '/api/ntt/state', { headers: keyHdr(), cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (s) { if (s && s.phase) render(s); }).catch(function () {});
+  }, 2000);
+
+  // ---------- built-in YouTube clip player with timed auto-stop ----------
+  let player = null, ready = false, curN = 0, loadedId = '', tick = null, clip = null, pendingPlay = null, fullMode = false;
+  function trk(n) { return n ? Q.track(n) : null; }
+  function setTimer(text, playing) { $('timer').textContent = text; $('timer').classList.toggle('playing', !!playing); }
+  function setBar(f) { $('bar').firstElementChild.style.width = Math.max(0, Math.min(1, f)) * 100 + '%'; }
+  function warn(show) { const t = trk(curN); if (t) $('ytWarnLink').href = 'https://www.youtube.com/watch?v=' + t.videoId; $('ytWarn').hidden = !show; }
+  function showNow() {
+    const t = trk(curN);
+    $('ytNow').textContent = t ? '· Tune ' + curN + ' of ' + Q.TRACKS.length + ': ' + t.song + ' – ' + t.artist : 'No tune yet – press Start Quiz';
+    $('ytOpen').href = t ? 'https://www.youtube.com/watch?v=' + t.videoId : 'https://www.youtube.com/';
+  }
+  window.__nttPlayerSync = function (n) {
+    n = n || 0;
+    if (n === curN) return;
+    curN = n; showNow(); warn(false);
+    stopClip(true);
+    const t = trk(n);
+    if (t && ready) { try { player.cueVideoById({ videoId: t.videoId, startSeconds: t.startSec || 0 }); loadedId = t.videoId; } catch (e) {} }
+  };
+  function stopTick() { if (tick) { clearInterval(tick); tick = null; } }
+  function stopClip(silent) {
+    stopTick(); clip = null; pendingPlay = null; fullMode = false;
+    if (ready) { try { player.pauseVideo(); } catch (e) {} }
+    if (!silent) setTimer('Stopped', false);
+    setBar(0);
+  }
+  function playClip(sec) {
+    const t = trk(curN || (view && view.n) || 0);
+    if (!t) { msg('Press Start Quiz (Tune 1) first', true); return; }
+    if (!curN) { curN = view.n; showNow(); }
+    if (!ready) { pendingPlay = sec; setTimer('Loading player…', true); return; }
+    stopTick(); fullMode = false;
+    const start = t.startSec || 0;
+    clip = { sec: sec, start: start, t0: null };
+    try {
+      if (loadedId !== t.videoId) { player.loadVideoById({ videoId: t.videoId, startSeconds: start }); loadedId = t.videoId; }
+      else { player.seekTo(start, true); player.playVideo(); }
+    } catch (e) {}
+    setTimer('Starting ' + sec.toFixed(1) + 's clip…', true); setBar(0);
+    tick = setInterval(checkClip, 40);
+  }
+  function checkClip() {
+    if (!clip || !ready) return;
+    let ct = 0, st = -1;
+    try { ct = player.getCurrentTime() || 0; st = player.getPlayerState(); } catch (e) { return; }
+    if (clip.t0 == null) {
+      if (st === 1 && ct >= clip.start - 0.05) clip.t0 = Math.max(clip.start, ct - 0.02);
+      return;
+    }
+    const played = ct - clip.start;
+    setBar(played / clip.sec);
+    const left = Math.max(0, clip.sec - played);
+    setTimer('Playing ' + clip.sec.toFixed(1) + 's clip… ' + left.toFixed(1) + 's left', true);
+    if (played >= clip.sec - 0.03) {
+      const s = clip.sec;
+      try { player.pauseVideo(); } catch (e) {}
+      stopTick(); clip = null;
+      setTimer('⏹ Stopped automatically after ' + s.toFixed(1) + 's', false); setBar(1);
+    }
+  }
+  $('r2').onclick = function () { playClip(2); };
+  $('r4').onclick = function () { playClip(4); };
+  $('r10').onclick = function () { playClip(10); };
+  $('rStop').onclick = function () { stopClip(false); };
+  $('rFull').onclick = function () {
+    const t = trk(curN || (view && view.n) || 0);
+    if (!t) { msg('Press Start Quiz (Tune 1) first', true); return; }
+    if (!ready) { pendingPlay = 'full'; return; }
+    stopTick(); clip = null; fullMode = true;
+    try {
+      if (loadedId !== t.videoId) { player.loadVideoById({ videoId: t.videoId, startSeconds: t.startSec || 0 }); loadedId = t.videoId; }
+      else { player.seekTo(t.startSec || 0, true); player.playVideo(); }
+    } catch (e) {}
+    setTimer('▶ Playing full song – press Stop', true); setBar(0);
+  };
+
+  window.onYouTubeIframeAPIReady = function () {
+    player = new YT.Player('ytplayer', {
+      width: '100%', height: '100%',
+      playerVars: { playsinline: 1, rel: 0, modestbranding: 1, origin: location.origin },
+      events: {
+        onReady: function () {
+          ready = true;
+          const t = trk(curN);
+          if (t) { try { player.cueVideoById({ videoId: t.videoId, startSeconds: t.startSec || 0 }); loadedId = t.videoId; } catch (e) {} }
+          if (pendingPlay != null) { const p = pendingPlay; pendingPlay = null; if (p === 'full') $('rFull').click(); else playClip(p); }
+        },
+        onStateChange: function (e) {
+          if (e.data === 0 && clip) { stopTick(); clip = null; setTimer('Clip finished (end of video)', false); }
+        },
+        onError: function (e) {
+          const code = e && e.data;
+          warn(true);
+          stopTick(); clip = null;
+          setTimer('⚠️ Could not play (YouTube error ' + code + ')', false);
+        }
+      }
+    });
+  };
+  const tag = document.createElement('script');
+  tag.src = 'https://www.youtube.com/iframe_api';
+  tag.onerror = function () { warn(true); };
+  document.head.appendChild(tag);
+  if (view && view.n) { curN = view.n; showNow(); }
+
+  window.__nttControl = { playClip: playClip, get clip() { return clip; }, get timer() { return $('timer').textContent; } };
+})();
+</script>
+</body>
+</html>
