@@ -197,7 +197,7 @@
   </div>
   <canvas id="fx" width="1080" height="1920"></canvas>
 </div>
-<script src="lyrics-quiz-lib.js?v=1"></script>
+<script src="lyrics-quiz-lib.js?v=2"></script>
 <script>
 (function () {
   const Q = window.OasisLyricsQuiz;
@@ -272,7 +272,7 @@
     const prog = $('prog');
     prog.className = revealed ? 'rev' : (phase === 'open' ? '' : 'idle');
     prog.textContent = phase === 'open' ? 'QUESTION ' + v.n + ' OF ' + v.total : revealed ? 'QUESTION ' + v.n + ' · THE ANSWER' : phase === 'leaderboard' ? 'LEADERBOARD' : phase === 'ended' ? 'FINAL RESULTS' : 'GET READY';
-    $('np').textContent = 'QUESTION ' + (v.n || '') + ' OF ' + (v.total || 10);
+    $('np').textContent = 'QUESTION ' + (v.n || '') + ' OF ' + (v.total || 30);
     $('round').textContent = v.partLabel || '';
     $('round').style.display = v.partLabel ? '' : 'none';
     const prompt = v.prompt || '';
@@ -368,7 +368,7 @@
           await wait(3000);
           act({ type: 'reveal' });
           await wait(6500);
-          if (n === 5) { act({ type: 'leaderboard' }); await wait(5500); }
+          if (n === 15) { act({ type: 'leaderboard' }); await wait(5500); }
         }
         act({ type: 'end' });
         await wait(11000);
