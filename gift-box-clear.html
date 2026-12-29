@@ -4,7 +4,7 @@
 <title>Oasis Radio Gifting Box (see-through preview)</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="data:,">
-<!-- oasis-overlay gift-box-clear v1 (preview of gift-box.html with a see-through glass box) -->
+<!-- oasis-overlay gift-box-clear v2 (preview of gift-box.html with a see-through glass box; Bob catches each gift and throws it in) -->
 <!-- Oasis Radio Gifting Box (year-round / New Year). TikTok LIVE Studio browser source, 1080x1920 (or 720x1280). Transparent background.
      Gifts fall as wrapped presents; Bob the Bot (studio look, headphones, no Santa hat) catches each one and drops it into the
      open Oasis Radio gifting box. Gifts stack up inside and peek over the rim; when the box is full, extra gifts pile on top and
@@ -39,6 +39,11 @@
   const bobImg = new Image();
   bobImg.referrerPolicy = 'no-referrer';
   bobImg.src = 'images/donate/bob-still.webp';
+  const rigImg = new Image();
+  rigImg.referrerPolicy = 'no-referrer';
+  rigImg.onerror = () => { rigImg._bad = true; };
+  rigImg.src = 'images/bob-giftbox-rig.webp';
+  const rigOk = () => rigImg.complete && !rigImg._bad && rigImg.naturalWidth;
   const logoImg = new Image();
   logoImg.referrerPolicy = 'no-referrer';
   logoImg.onerror = () => { logoImg._bad = true; };
@@ -120,18 +125,15 @@
     const ratio = (bobImg.naturalWidth && bobImg.naturalHeight) ? (bobImg.naturalWidth / bobImg.naturalHeight) : (432 / 708);
     return { h, w: h * ratio };
   }
-  function bobHands(b) {
-    const s = bobSize();
-    const P = b.pose || {};
-    const yBase = b.y - (b.hop || 0) - (b.bounce || 0) - (P.gaitHop || 0) - (P.idleBounce || 0);
-    const hold = lerp(0.50, 0.57, P.reach || 0);
-    const down = (P.crouch || 0) * s.h * 0.12;
-    return { x: b.x + b.facing * s.w * 0.04, y: yBase - s.h * hold + down };
+  function bobLane() {
+    // Bob's working strip left of the box (centres), keeping his body and the gift on screen.
+    const s = bobSize(), k = s.h / 708;
+    return { lo: Math.max(150 * k, 0), hi: Math.max(160 * k, scene.left - 95 * k) };
   }
   function bobHomeX() {
-    // Stand right beside the gifting box, on its left, overlapping its edge slightly.
-    const s = bobSize();
-    return clamp(scene.left - s.w * 0.30, s.w * 0.55, scene.left);
+    const s = bobSize(), k = s.h / 708, ln = bobLane();
+    // step a little clear of the overflow pile on his side when there is one
+    return clamp(scene.left - 200 * k, Math.min(ln.hi, ln.lo + 60 * k), ln.hi);
   }
 
   const placed = [];   // settled in the gifting box
@@ -165,7 +167,7 @@
   // row behind it, then the next layer up). Once the box is full, extra gifts heap over the rim and then spill over
   // the sides and tumble down the outside, coming to rest on the floor beside the box.
   const INSIDE_CAP = 12;
-  const HEAP_CAP = 4;          // gifts that sit heaped over the rim before the rest tumble down the sides
+  const HEAP_CAP = 8;          // gifts that sit heaped over the rim before the rest tumble down the sides
   function slotLayout(n) {
     if (!scene || n <= 0) return [];
     const vis = Math.min(n, MAX);
@@ -210,21 +212,20 @@
     // overflow
     const over = vis - inside;
     const heap = Math.min(over, HEAP_CAP);
-    const HEAP_POS = [[-0.27, 0], [0.0, -0.05], [0.27, 0.01], [-0.12, -0.10]];
+    const HEAP_POS = [[-0.27, 0], [0.0, -0.05], [0.27, 0.01], [-0.12, -0.10], [0.14, -0.12], [-0.22, -0.24], [0.22, -0.24], [0.0, -0.32]];
     for (let j = 0; j < heap; j++) {
       const kk = k + j;
       const [hx, hy] = HEAP_POS[j];
       slots.push({ i: kk, x: S.cx + hx * S.bw, y: S.rimY - S.bh * 0.12 + hy * S.bh, scale: 0.9, z: 10 + j * 0.01, inside: false, rot: ((kk * 7) % 5 - 2) * 0.08, front: false });
     }
-    // spilled down the outside: alternate right side, left side (left side is partly behind Bob)
+    // spilled down the outside: all on the right side, so Bob's catching strip on the left stays clear
     const spill = over - heap;
     const gw = m * 0.062 * 1.18;
     const SIDE = [
       // [side, outward offset in gift widths, stack level]
-      [1, 0.55, 0], [-1, 0.62, 0], [1, 1.45, 0], [-1, 1.55, 0],
-      [1, 0.95, 1], [-1, 1.05, 1], [1, 2.25, 0], [-1, 0.55, 1],
-      [1, 1.85, 1], [-1, 2.35, 0], [1, 0.60, 2], [-1, 1.45, 1],
-      [1, 2.70, 0], [-1, 1.9, 1]
+      [1, -0.15, 0], [1, -1.0, 0], [1, -0.55, 0.95], [1, -1.85, 0],
+      [1, -1.4, 0.95], [1, -0.4, 1.9], [1, -1.2, 1.9], [1, -2.25, 0.9],
+      [1, -0.8, 2.8], [1, -0.1, 1.0]
     ];
     for (let j = 0; j < spill; j++) {
       const kk = k + heap + j;
@@ -282,8 +283,21 @@
 
 
   function dropSpotX() {
-    // Bob stands at the left edge of the box to toss gifts in.
-    return scene.left - bobSize().w * 0.02;
+    const k = bobSize().h / 708;
+    return Math.max(bobLane().lo, scene.left - 200 * k);
+  }
+  // Exact resting spot for the gift being thrown (same maths as reflowSlots).
+  function targetFor(p) {
+    placed.push(Object.assign({}, p, { settled: false }));
+    const extra = placed.length > MAX ? placed.splice(0, placed.length - MAX) : [];
+    const keep = placed.slice(0, -1);
+    // run on shallow copies so live gifts (mid-tumble) are untouched
+    for (let i = 0; i < keep.length; i++) placed[i] = Object.assign({}, keep[i]);
+    reflowSlots();
+    const t = placed[placed.length - 1];
+    const slot = slotLayout(placed.length)[placed.length - 1];
+    placed.length = 0; extra.concat(keep).forEach(q => placed.push(q));
+    return { x: t.spill ? t.fromX : t.slotX, y: t.spill ? t.fromY : t.slotY, scale: t.slotScale, rot: t.spill ? 0 : (slot.rot || 0), inside: !!t.inside, spill: t.spill };
   }
   function landBurst(x, y) {
     const cols = ['#fff4c2', '#ffd24a', '#ffffff', '#ff8a3d', '#ff5fb0', '#5fe3ff'];
@@ -301,10 +315,13 @@
 
   // ---- queue / catch choreography ----
   function speedMul() {
-    const n = queue.length + (current ? 1 : 0);
-    if (n >= 10) return 2.05;
-    if (n >= 5) return 1.65;
-    if (n >= 2) return 1.3;
+    const n = queue.length + (current && current.present ? 1 : 0);
+    if (n > 25) return 7;
+    if (n > 15) return 5;
+    if (n > 10) return 3.6;
+    if (n > 7) return 2.7;
+    if (n > 5) return 2;
+    if (n > 2) return 1.35;
     return 1;
   }
 
@@ -319,58 +336,135 @@
   function drop(evt) { enqueue(evt); }
   window.__drop = drop;
 
+  // ---- arm rig (coordinates in the 432x708 sprite) ----
+  // A = active pose. hx,hy = centre of the held gift; grip 0 arms rest .. 1 hands on the gift; open = hands spread apart
+  const REST = { lean: 0, sq: 1, crouch: 0, hop: 0, head: 0, torso: 0, walk: 0, hx: 210, hy: 400, grip: 0, open: 0, roll: 0 };
+  const act = Object.assign({}, REST);
+  const RIG = {
+    L: { sx: 156, sy: 268, rx: 105, ry: 452, side: -1, u: [440, 0, 50, 148, 25, 25], f: [560, 0, 100, 204, 50, 23] },
+    R: { sx: 296, sy: 264, rx: 304, ry: 466, side: 1, u: [500, 0, 58, 156, 29, 29], f: [665, 0, 100, 208, 50, 27] }
+  };
+  function setPose(o) { Object.assign(act, o); }
+  function blend(a, b, t) { const r = {}; for (const k in a) r[k] = lerp(a[k], b[k] == null ? a[k] : b[k], t); return r; }
+  function seg(u, a, b) { return clamp((u - a) / (b - a), 0, 1); }
+  const easeOut3 = t => 1 - Math.pow(1 - t, 3);
+  const easeIn3 = t => t * t * t;
+  const snap = t => { const c = 2.6; return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2); };
+
+  // Body transform frames shared by drawing and hand placement. Each is [ox, oy, rot, sx, sy, tx, ty].
+  function rot2(x, y, a) { const c = Math.cos(a), s = Math.sin(a); return [x * c - y * s, x * s + y * c]; }
+  function bodyFrame() {
+    const s = bobSize(), P = bob.pose, sq = P.squash || 1;
+    const yOff = (bob.hop || 0) + (bob.bounce || 0) + (P.gaitHop || 0) + (P.idleBounce || 0);
+    const hipY0 = -s.h * (1 - 500 / 708), hipY = hipY0 * (1 - (P.crouch || 0) * 0.38);
+    return { s, k: s.h / 708, x: bob.x, y: scene.ground - yOff, rot: P.lean || 0, sx: (1 + (1 - sq) * 0.6), sy: sq, hipY0, hipY, tr: (P.lookUp || 0) * -0.12 };
+  }
+  function torsoToWorld(px, py) {
+    const F = bodyFrame();
+    let [x, y] = rot2((px - 216) * F.k, (py - 708) * F.k - F.hipY0, F.tr);
+    y += F.hipY;
+    [x, y] = rot2(x * F.sx, y * F.sy, F.rot);
+    return { x: F.x + x, y: F.y + y };
+  }
+  function applyAct() {
+    const P = bob.pose, s = bobSize();
+    P.lean = act.lean; P.squash = act.sq; P.crouch = act.crouch; P.headTilt = act.head; P.lookUp = -act.torso / 0.12;
+    P.walkOn = act.walk; P.gaitHop = 0; P.idleBounce = 0; P.breathe = 0;
+    bob.hop = act.hop * s.h; bob.bounce = 0; bob.facing = 1;
+  }
+  function readPose() {
+    const P = bob.pose, s = bobSize();
+    if (keepAct) return;
+    Object.assign(act, REST, { lean: P.lean || 0, sq: P.squash || 1, crouch: P.crouch || 0, head: P.headTilt || 0, torso: -(P.lookUp || 0) * 0.12, hop: ((bob.hop || 0) + (P.gaitHop || 0) + (P.idleBounce || 0)) / s.h, walk: P.walkOn || 0 });
+  }
+
+  const puffs = [], rings = [];
+  let trail = [];
+  function puff(x, y, n, dir, power) {
+    const k = bobSize().h / 450;
+    for (let i = 0; i < n; i++) {
+      const d = dir || (i % 2 ? 1 : -1);
+      puffs.push({ x: x + (Math.random() - 0.5) * 50 * k, y, vx: d * (0.04 + Math.random() * 0.1) * k * (power || 1), vy: -(0.01 + Math.random() * 0.04) * k, r: (7 + Math.random() * 7) * k, life: 1 });
+    }
+  }
+  function updateFx(dt) {
+    for (let i = puffs.length - 1; i >= 0; i--) { const f = puffs[i]; f.x += f.vx * dt; f.y += f.vy * dt; f.vx *= 0.95; f.life -= dt / 480; if (f.life <= 0) puffs.splice(i, 1); }
+    for (let i = rings.length - 1; i >= 0; i--) { rings[i].t += dt / 320; if (rings[i].t >= 1) rings.splice(i, 1); }
+    for (const t of trail) t.age += dt;
+    trail = trail.filter(t => t.age < 260);
+  }
+  function drawFx() {
+    ctx.save();
+    for (const f of puffs) { ctx.fillStyle = 'rgba(235,235,240,' + (0.5 * f.life).toFixed(3) + ')'; ctx.beginPath(); ctx.arc(f.x, f.y, f.r * (1.7 - 0.7 * f.life), 0, Math.PI * 2); ctx.fill(); }
+    ctx.restore();
+  }
+  function drawFxFront() {
+    ctx.save();
+    for (const r of rings) {
+      const e = easeOut3(r.t), R0 = r.r * (0.6 + 0.9 * e);
+      ctx.strokeStyle = 'rgba(255,244,200,' + (1 - r.t).toFixed(3) + ')'; ctx.lineCap = 'round'; ctx.lineWidth = Math.max(2, r.r * 0.12 * (1 - r.t));
+      for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2; ctx.beginPath(); ctx.moveTo(r.x + Math.cos(a) * R0, r.y + Math.sin(a) * R0); ctx.lineTo(r.x + Math.cos(a) * (R0 + r.r * 0.35), r.y + Math.sin(a) * (R0 + r.r * 0.35)); ctx.stroke(); }
+    }
+    ctx.restore();
+  }
+
+  function go(phase) { const c = current; c.phase = phase; bob.phase = phase; c.t = 0; c.from = Object.assign({}, act); c.x0 = bob.x; c.steps = 0; }
+
   function startNext() {
     if (current || !queue.length || !scene) return;
+    readPose();
     const ev = queue.shift();
     const present = makePresent(ev);
-    const bs = bobSize();
-    const home = bobHomeX();
-    const catchLo = home - bs.w * 0.10;
-    const catchHi = Math.min(scene.left - 18, home + bs.w * 0.32);
-    const catchX = lerp(catchLo, Math.max(catchLo + 8, catchHi), Math.random());
-    const catchY = scene.ground - bs.h * 0.62;
-    present.x = catchX + (Math.random() - 0.5) * 36;
-    present.y = -present.h - 10;
-    present.rot = (Math.random() - 0.5) * 0.4;
-    current = {
-      present, phase: 'fall', t: 0,
-      catchX, catchY,
-      fallX0: present.x, fallY0: present.y,
-      bobX0: bob.x, bobY0: scene.ground,
-      spin: (Math.random() - 0.5) * 1.2
-    };
+    const bs = bobSize(), k = bs.h / 708, ln = bobLane();
+    // keep big gifts hand-sized while he carries them
+    present.hold = Math.min(1.3, (bs.h * 0.27) / present.w);
+    if (present.w * present.hold < bs.h * 0.25) present.hold = bs.h * 0.25 / present.w;
+    const span = ln.hi - ln.lo, travel = Math.min(span, 250 * k);
+    const mid = (ln.lo + ln.hi) / 2;
+    let dir = bob.x > mid ? -1 : 1;
+    // prefer catching out to the left so the carry back toward the box is visible
+    if (bob.x - (ln.lo + 85 * k) > 80 * k) dir = -1; else dir = 1;
+    let cx = clamp(bob.x + dir * travel, Math.min(ln.hi, ln.lo + 85 * k), ln.hi);
+    if (Math.abs(cx - bob.x) < 20 * k) { cx = clamp(ln.lo + span * (0.2 + 0.2 * Math.random()), ln.lo, ln.hi); dir = Math.sign(cx - bob.x) || -1; }
+    const halfH = present.h * present.hold / k / 2;
+    present.half = { w: present.w * present.hold / k / 2, h: halfH };
+    current = { present, phase: 'fall', t: 0, rig: true, dir, cx, catchPose: null };
+    go('fall');
+    // the pose he will be in at the moment of the catch
+    const cp = Object.assign({}, REST, { lean: dir * 0.07, torso: dir * 0.04, sq: 1.06, hop: 0.06, head: dir * 0.25, hx: 222 + dir * 15, hy: 105 - halfH * 0.85, grip: 1, open: 0 });
+    current.catchPose = cp;
+    // where that puts the gift in the world
+    const saved = { x: bob.x, hop: bob.hop, bounce: bob.bounce, pose: Object.assign({}, bob.pose) };
+    bob.x = cx; const keep = Object.assign({}, act); setPose(cp); applyAct();
+    const w = torsoToWorld(cp.hx, cp.hy);
+    setPose(keep); bob.x = saved.x; bob.hop = saved.hop; bob.bounce = saved.bounce; Object.assign(bob.pose, saved.pose);
+    current.goal = w;
+    current.from0 = { x: clamp(w.x + dir * 110 * k + (Math.random() - 0.5) * 60 * k, 70 * k, W * 0.6), y: Math.max(present.h, w.y - bs.h * 1.9) };
+    present.x = current.from0.x; present.y = current.from0.y; present.alpha = 0; present.flying = true; present.scale = present.hold;
     endIdleAct();
-    bob.facing = catchX >= bob.x ? 1 : -1;
-    bob.phase = 'run';
+    applyAct();
+    bob.phase = 'fall';
   }
 
   function settleGift() {
     const p = current.present;
-    const slot = current.slot || nextSlotPreview();
-    p.x = slot.x; p.y = slot.y; p.scale = slot.scale; p.rot = slot.rot || 0;
-    p.settled = true;
-    landBurst(slot.x, slot.y - p.h * slot.scale * 0.3); p.hidden = false; p.alpha = 1;
+    const t = current.tgt || targetFor(p);
+    p.x = t.x; p.y = t.y; p.scale = t.scale; p.rot = t.rot;
+    p.settled = true; p.flying = false; p.sq = 0; p.born = Date.now();
+    landBurst(t.x, t.y - p.h * t.scale * 0.3); p.hidden = false; p.alpha = 1;
     placed.push(p);
-    if (placed.length > MAX) {
-      const extra = placed.length - MAX;
-      placed.splice(0, extra);
-    }
+    if (placed.length > MAX) placed.splice(0, placed.length - MAX);
     reflowSlots();
+    if (!p.spill) p.boing = 0;
     save();
   }
   function finishPlace() {
     settleGift();
-    // Streaks stay snappy: if more gifts are waiting, start the next catch straight away.
-    // After the last gift in a burst, cheer then walk home so the loop reads clearly.
-    if (queue.length) {
-      current = null;
-      bob.phase = 'run';
-      startNext();
-    } else {
-      current = { phase: 'cheer', t: 0, present: null };
-      bob.phase = 'cheer';
-    }
+    if (queue.length) { go('recover'); current.present = null; current.quick = true; }
+    else { go('home'); current.present = null; }
   }
+  function startFrom(keepRig) { keepAct = keepRig; startNext(); keepAct = false; }
+  let keepAct = false;
 
   function easePose(key, target, k) {
     bob.pose[key] = lerp(bob.pose[key] || 0, target, k);
@@ -464,7 +558,7 @@
       } else {
         targetX = scene.left - bobSize().w * 0.05;
       }
-      targetX = clamp(targetX, bobHomeX() - bobSize().w * 0.08, scene.left + bobSize().w * 0.05);
+      targetX = clamp(targetX, bobHomeX() - bobSize().w * 0.08, Math.max(bobHomeX(), dropSpotX()));
       bob.idleNudge = { p: gift, targetX, home: bobHomeX() };
     }
   }
@@ -612,147 +706,182 @@
     }
   }
 
+  function holdGift(p) {
+    const w = torsoToWorld(act.hx, act.hy);
+    p.x = w.x; p.y = w.y; p.rot = act.lean + act.torso + act.roll;
+  }
+  // walking steps between x0 and x1
+  function walk(c, x1, e, amp, steps) {
+    bob.x = lerp(c.x0, x1, e);
+    const ph = e * steps * Math.PI;
+    bob.walkT = ph;
+    c.stepHop = Math.abs(Math.sin(ph)) * 0.045 * amp * (e > 0 && e < 1 ? 1 : 0);
+    const st = Math.floor(e * steps);
+    if (st > c.steps) { c.steps = st; puff(bob.x, scene.ground, 2, -Math.sign(x1 - c.x0) || 0, 0.8); }
+    return Math.sin(Math.min(1, e) * Math.PI);
+  }
+  function flightPoint(F, t) {
+    return { x: lerp(F.x0, F.x1, t), y: F.apex + F.g * (t - F.ta) * (t - F.ta) };
+  }
   function updateAnim(dt) {
     if (!scene) return;
-    const spd = speedMul();
-    updateSparkles(dt);
+    updateSparkles(dt); updateFx(dt);
     tickPom(dt);
     const now = performance.now();
-    bob.pose.gaitHop = gaitHopNow();
+    for (const p of placed) if (p.boing != null) { p.boing += dt / 380; p.sq = Math.sin(p.boing * Math.PI * 2.5) * (1 - p.boing) * 0.22; if (p.boing >= 1) { p.boing = null; p.sq = 0; } }
 
     if (!current) {
+      bob.pose.gaitHop = gaitHopNow();
       startNext();
       if (!current) tickIdle(dt, now);
       return;
     }
-
     const c = current, p = c.present;
+    const spd = speedMul();
     c.t += dt * spd;
-    bob.pose.breathe = 0;
-    // Keep a little bounce even mid-catch so he never freezes, but stay out of the way of the hop.
-    bob.pose.idleBounce = Math.abs(Math.sin(now / 300)) * bobSize().h * 0.010;
-    easePose('hatTilt', 0, 0.2);
+    const cx0 = 215;
 
     if (c.phase === 'fall') {
-      // Gift falls; Bob looks up and shuffles underneath it, then hops to meet it.
-      const dur = 920;
-      const u = clamp(c.t / dur, 0, 1);
-      p.x = lerp(c.fallX0, c.catchX, u);
-      p.y = lerp(c.fallY0, c.catchY, easeIn(u));
-      p.rot += c.spin * dt * 0.003;
-      moveBobTowards(c.catchX, dt, 1.05);
-      easePose('lookUp', easeOut(clamp((u - 0.1) / 0.5, 0, 1)), 0.2);
-      easePose('reach', easeOut(clamp((u - 0.55) / 0.4, 0, 1)), 0.2);
-      easePose('headTilt', 0, 0.2);
-      easePose('crouch', 0, 0.2);
-      easePose('squash', 1, 0.15);
-      const jmp = clamp((u - 0.62) / 0.38, 0, 1);
-      bob.hop = Math.sin(jmp * Math.PI * 0.9) * Math.min(42, H * 0.026);
-      bob.bounce = 0;
-      if (u >= 1) { c.phase = 'catch'; c.t = 0; bob.phase = 'catch'; spawnCatchBurst(c.catchX, c.catchY); }
-    } else if (c.phase === 'catch') {
-      const dur = 340;
-      const u = clamp(c.t / dur, 0, 1);
-      easePose('lookUp', 1 - easeIn(u) * 0.5, 0.3);
-      easePose('reach', 1, 0.35);
-      easePose('walkOn', 0, 0.25);
-      easePose('lean', 0, 0.2);
-      // Squash on impact, then a little pop.
-      const sq = u < 0.45 ? lerp(1, 0.84, easeOut(u / 0.45)) : lerp(0.84, 1.06, easeOut((u - 0.45) / 0.3));
-      bob.pose.squash = u < 0.75 ? sq : lerp(sq, 1, (u - 0.75) / 0.25);
-      bob.bounce = -16 * Math.sin(u * Math.PI);
-      bob.hop = lerp(bob.hop, Math.min(22, H * 0.012), 0.2);
-      const hands = bobHands(bob);
-      p.x = lerp(c.catchX, hands.x, easeOut(Math.min(1, u * 1.6)));
-      p.y = lerp(c.catchY, hands.y, easeOut(Math.min(1, u * 1.6)));
-      p.rot = lerp(p.rot, 0, 0.3);
+      const u = clamp(c.t / 900, 0, 1), cp = c.catchPose, d = c.dir;
+      // run to the spot
+      const run = easeInOut(seg(u, 0.06, 0.6));
+      const mv = walk(c, c.cx, run, 1, 3);
+      const ready = { lean: d * 0.14, torso: d * 0.05, sq: 1, crouch: 0.15, hop: 0, head: d * 0.45, walk: 1, hx: 225 + d * 15, hy: 140, grip: 0.7, open: 15, roll: 0 };
+      const dip = Object.assign({}, ready, { lean: d * 0.06, sq: 0.9, crouch: 0.55, walk: 0, hy: 140, grip: 0.85, open: 15 });
+      let pose;
+      if (c.from.grip < 0.05) { c.from.hx = ready.hx; c.from.hy = ready.hy; c.from.open = ready.open; }
+      if (u < 0.55) { pose = blend(c.from, ready, easeInOut(seg(u, 0, 0.4))); pose.hop += c.stepHop; pose.sq += 0.03 * Math.sin(run * Math.PI * 6); }
+      else if (u < 0.72) { pose = blend(ready, dip, easeInOut(seg(u, 0.55, 0.72))); if (u < 0.6) pose.hop += c.stepHop * (1 - seg(u, 0.55, 0.6)); }
+      else { pose = blend(dip, cp, easeOut3(seg(u, 0.72, 1))); }
+      setPose(pose); applyAct();
+      // gift falls with gravity, drifting in from the side
+      const f = seg(u, 0.08, 1);
+      p.alpha = seg(u, 0, 0.12);
+      p.scale = p.hold * (0.5 + 0.5 * easeOutBack(seg(u, 0, 0.18)));
+      p.x = lerp(c.from0.x, c.goal.x, f);
+      p.y = lerp(c.from0.y, c.goal.y, 0.25 * f + 0.75 * f * f);
+      const endRot = cp.lean + cp.torso;
+      p.rot = endRot + (1 - f) * Math.PI * 1.5 * -d;
+      if (f > 0) trail.push({ x: p.x, y: p.y, r: p.w * p.scale * 0.35, age: 0, col: p.wrap.paper });
       if (u >= 1) {
-        c.phase = 'carry'; c.t = 0; bob.phase = 'carry';
-        c.slot = nextSlotPreview();
-        c.bobX0 = bob.x; c.bobY0 = scene.ground;
-        bob.facing = c.slot.x >= bob.x ? 1 : -1;
+        trail = [];
+        spawnCatchBurst(p.x, p.y); rings.push({ x: p.x, y: p.y, r: p.w * p.scale * 0.55, t: 0 });
+        go('catch');
+      }
+    } else if (c.phase === 'catch') {
+      const u = clamp(c.t / 400, 0, 1), d = c.dir;
+      const chest = Object.assign({}, REST, { lean: d * 0.02, hx: cx0 + d * 30, hy: 345, grip: 1 });
+      const low = Object.assign({}, chest, { lean: d * 0.05, sq: 0.85, crouch: 0.6, head: -d * 0.35, hy: 385 });
+      let pose;
+      if (u < 0.4) {
+        const e = seg(u, 0, 0.4);
+        pose = blend(c.from, low, easeOut(e));
+        pose.hop = lerp(c.from.hop, 0, easeIn(seg(u, 0, 0.3)));
+        if (u > 0.28 && !c.landed) { c.landed = true; puff(bob.x, scene.ground, 6, 0, 1.2); }
+      } else {
+        const e = seg(u, 0.4, 1);
+        pose = blend(low, chest, snap(e));
+        pose.hop = Math.sin(e * Math.PI) * 0.025;
+      }
+      pose.grip = 1;
+      setPose(pose); applyAct(); holdGift(p);
+      p.sq = 0.25 * Math.sin(seg(u, 0, 0.7) * Math.PI * 2) * (1 - seg(u, 0, 0.7));
+      if (u >= 1) {
+        p.sq = 0; c.tgt = targetFor(p);
+        go('carry');
       }
     } else if (c.phase === 'carry') {
-      const dur = 880;
-      const u = clamp(c.t / dur, 0, 1);
-      const s = bobSize();
-      const destX = dropSpotX();
-      moveBobTowards(destX, dt, 1.2);
-      easePose('reach', 1, 0.2);           // gift held up while jogging
-      easePose('lookUp', 0, 0.12);
-      easePose('squash', 1, 0.15);
-      easePose('crouch', 0, 0.2);
-      bob.hop = lerp(bob.hop, 0, 0.2);
-      bob.bounce = lerp(bob.bounce, 0, 0.25);
-      const hands = bobHands(bob);
-      p.x = hands.x;
-      p.y = hands.y - Math.sin(bob.walkT) * 4;
-      p.rot = Math.sin(bob.walkT) * 0.08;
-      if (u >= 1 || Math.abs(bob.x - destX) <= 4 && u > 0.55) {
-        c.phase = 'place'; c.t = 0; bob.phase = 'place'; c.tossX0 = null; c.placeX0 = p.x; c.placeY0 = p.y;
-        c.slot = c.slot || nextSlotPreview();
-      }
-    } else if (c.phase === 'place') {
-      const dur = 560;
-      const u = clamp(c.t / dur, 0, 1);
-      easePose('walkOn', 0, 0.25);
-      easePose('lookUp', 0.25 * (1 - u), 0.2);
-      bob.facing = 1;
-      // Wind up, then toss the gift over the rim into the box.
-      if (u < 0.28) {
-        const w = easeOut(u / 0.28);
-        easePose('crouch', 0.35 * w, 0.35);
-        easePose('reach', 1, 0.25);
-        bob.pose.lean = lerp(bob.pose.lean || 0, -0.10 * w, 0.3);
-        const hands = bobHands(bob);
-        p.x = hands.x; p.y = hands.y;
-      } else {
-        const v = (u - 0.28) / 0.72;
-        easePose('crouch', 0, 0.2);
-        easePose('reach', 1 - easeIn(clamp(v / 0.35, 0, 1)) * 0.8, 0.25);
-        bob.pose.lean = lerp(bob.pose.lean || 0, 0.16 * Math.sin(Math.min(1, v * 1.6) * Math.PI), 0.3);
-        if (c.tossX0 == null) { const hands = bobHands(bob); c.tossX0 = hands.x; c.tossY0 = hands.y; c.slot = nextSlotPreview(); }
-        const e = easeOut(v);
-        p.x = lerp(c.tossX0, c.slot.x, e);
-        const arc = Math.min(H * 0.09, 120) * Math.sin(v * Math.PI);
-        p.y = lerp(c.tossY0, c.slot.y, easeIn(v)) - arc;
-        p.scale = lerp(1, c.slot.scale, v);
-        p.rot = Math.sin(v * Math.PI * 2) * 0.35 * (1 - v);
-      }
-      bob.hop = lerp(bob.hop, 0, 0.3);
-      bob.bounce = lerp(bob.bounce, 0, 0.3);
-      if (u >= 1) { bob.pose.lean = 0; finishPlace(); }
-    } else if (c.phase === 'cheer') {
-      const dur = 520;
-      const u = clamp(c.t / dur, 0, 1);
-      easePose('crouch', 0, 0.18);
-      easePose('reach', 0, 0.2);
-      easePose('walkOn', 0, 0.2);
-      easePose('lookUp', 0, 0.2);
-      easePose('squash', 1, 0.2);
-      // Head tilt / little nod, hat pom already wiggling.
-      bob.pose.headTilt = Math.sin(u * Math.PI) * 0.85;
-      bob.hop = Math.sin(u * Math.PI) * 8;
-      bob.bounce = 0;
+      const u = clamp(c.t / 370, 0, 1);
+      const dest = dropSpotX();
+      const to = { lean: 0.07, torso: 0.04, sq: 1, crouch: 0, hop: 0, head: 0.45, walk: 0.9, hx: cx0 + 65, hy: 325, grip: 1, open: 0, roll: 0 };
+      const e = easeInOut(u);
+      const mv = walk(c, dest, e, Math.abs(dest - c.x0) > 10 ? 1 : 0.4, 2);
+      const pose = blend(c.from, to, easeOut3(seg(u, 0, 0.8)));
+      pose.hop = c.stepHop; pose.walk = 0.9 * Math.min(1, mv * 2);
+      pose.roll = Math.sin(e * Math.PI * 2) * 0.08;
+      pose.hy += Math.sin(e * Math.PI * 4) * 6;
+      setPose(pose); applyAct(); holdGift(p);
+      if (u >= 1) go('windup');
+    } else if (c.phase === 'windup') {
+      const u = clamp(c.t / 340, 0, 1);
+      // drop the gift low and back on the far side of his body, lean away, coil down
+      const coil = { lean: -0.2, torso: -0.14, sq: 0.86, crouch: 0.75, hop: 0, head: 0.2, walk: 0, hx: cx0 - 105, hy: 370, grip: 1, open: 0, roll: -0.35 };
+      const pose = blend(c.from, coil, easeInOut(seg(u, 0, 0.8)));
+      pose.hy += Math.sin(seg(u, 0, 0.8) * Math.PI) * 45;
+      pose.crouch += 0.08 * seg(u, 0.8, 1);
+      setPose(pose); applyAct(); holdGift(p);
+      if (u >= 1) { go('throw'); puff(bob.x - bobSize().w * 0.1, scene.ground, 5, -1, 1.4); }
+    } else if (c.phase === 'throw') {
+      const u = clamp(c.t / 190, 0, 1), e = easeIn(u) * 0.6 + u * 0.4;
+      const rel = { lean: 0.18, torso: 0.12, sq: 1.08, crouch: 0, hop: 0.05, head: 0.35, walk: 0, hx: cx0 + 170, hy: 140, grip: 1, open: 0, roll: 0.3 };
+      // swing the gift low through his body and up out toward the box (underarm lob)
+      const pose = blend(c.from, rel, e);
+      const bulge = Math.sin(e * Math.PI);
+      pose.hy += bulge * 80; pose.hx += bulge * 30;
+      bob.x = c.x0 + bulldoze(c, e);
+      setPose(pose); applyAct(); holdGift(p);
+      trail.push({ x: p.x, y: p.y, r: p.w * p.scale * 0.3, age: 60, col: '#fff1b0' });
       if (u >= 1) {
-        c.phase = 'home'; c.t = 0; bob.phase = 'home';
-        bob.pose.headTilt = 0;
+        const t = c.tgt, S = scene;
+        const clear = S.rimY - S.bh * (t.inside ? 0.75 : 1.0);
+        const apex = Math.max(p.h, Math.min(p.y - bobSize().h * 0.3, clear));
+        const a = Math.sqrt(Math.max(1, p.y - apex)), b = Math.sqrt(Math.max(1, t.y - apex));
+        const ta = a / (a + b);
+        c.F = { x0: p.x, x1: t.x, apex, ta, g: Math.max(1, p.y - apex) / (ta * ta), r0: p.rot, r1: t.rot + Math.PI * 4 };
+        rings.push({ x: p.x, y: p.y, r: p.w * p.scale * 0.35, t: 0.2 });
+        c.dur = clamp(560 + Math.abs(t.x - p.x) / S.bw * 260, 600, 800);
+        go('fly');
       }
+    } else if (c.phase === 'fly') {
+      const u = clamp(c.t / c.dur, 0, 1), F = c.F, t = c.tgt;
+      const q = flightPoint(F, u);
+      p.x = q.x; p.y = q.y; c.u = u;
+      p.rot = lerp(F.r0, F.r1, easeOut(u) * 0.5 + u * 0.5);
+      p.scale = lerp(p.hold, t.scale, easeInOut(u));
+      trail.push({ x: p.x, y: p.y, r: p.w * p.scale * 0.32, age: 0, col: p.wrap.paper });
+      // follow-through: snap past the release, hold the reach, then ease off
+      const thru = Object.assign({}, c.from, { lean: 0.27, torso: 0.18, hop: 0, sq: 0.97, crouch: 0.2, hx: cx0 + 175, hy: 130, open: 20, head: 0.6 });
+      const watch = Object.assign({}, REST, { lean: 0.08, torso: 0.04, head: 0.55, hx: cx0 + 175, hy: 130, grip: 0, open: 20, roll: 0.3 });
+      let pose = u < 0.35 ? blend(c.from, thru, easeOut3(seg(u, 0, 0.25))) : blend(thru, watch, easeInOut(seg(u, 0.4, 1)));
+      pose.grip = clamp(pose.grip, 0, 1);
+      setPose(pose); applyAct();
+      if (u >= 1) finishPlace();
+    } else if (c.phase === 'recover') {
+      const u = clamp(c.t / 160, 0, 1);
+      setPose(blend(c.from, REST, easeOut(u))); applyAct();
+      if (u >= 1) { current = null; bob.phase = 'idle'; startFrom(true); }
     } else if (c.phase === 'home') {
-      const home = bobHomeX();
-      const arrived = moveBobTowards(home, dt, 0.9);
-      easePose('headTilt', 0, 0.2);
-      easePose('reach', 0, 0.2);
-      easePose('crouch', 0, 0.2);
-      easePose('lookUp', 0, 0.2);
-      bob.hop = lerp(bob.hop, 0, 0.2);
-      if (arrived || c.t > 1800) {
-        current = null;
-        bob.phase = 'idle';
-        bob.x = arrived ? home : bob.x;
-        startNext();
-      }
+      const u = clamp(c.t / 750, 0, 1);
+      if (queue.length) { current = null; startFrom(true); return; }
+      const e = easeInOut(seg(u, 0.15, 1));
+      const mv = walk(c, bobHomeX(), e, 0.6, 2);
+      const pose = blend(c.from, REST, easeInOut(seg(u, 0, 0.6)));
+      pose.hop = lerp(c.from.hop, 0, seg(u, 0, 0.3)) + c.stepHop;
+      pose.walk = 0.7 * mv;
+      pose.lean -= 0.05 * mv;
+      setPose(pose); applyAct();
+      if (u >= 1) { current = null; bob.phase = 'idle'; bob.walkT = 0; endIdleAct(); bob.idleGap = 900; startNext(); }
     }
+  }
+  function bulldoze(c, e) { return e * bobSize().h * 0.04; }
+
+  function drawTrail() {
+    if (trail.length < 2) return;
+    ctx.save();
+    const a0 = trail[0], a1 = trail[trail.length - 1];
+    const ribbon = (wMul, col, al) => {
+      const L = [], Rr = [];
+      trail.forEach((b, i) => {
+        const n = trail[Math.min(trail.length - 1, i + 1)], o = trail[Math.max(0, i - 1)];
+        const dx = n.x - o.x, dy = n.y - o.y, d = Math.hypot(dx, dy) || 1, w = b.r * wMul * (1 - b.age / 260);
+        L.push([b.x - dy / d * w, b.y + dx / d * w]); Rr.unshift([b.x + dy / d * w, b.y - dx / d * w]);
+      });
+      const g = ctx.createLinearGradient(a0.x, a0.y, a1.x, a1.y);
+      g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(1, col);
+      ctx.globalAlpha = al * (1 - a1.age / 260); ctx.fillStyle = g; quad(L.concat(Rr)); ctx.fill();
+    };
+    ribbon(1.1, a1.col, 0.55); ribbon(0.35, '#fff6d8', 0.5);
+    ctx.restore();
   }
 
   // ---- drawing ----
@@ -968,42 +1097,49 @@
     ctx.strokeStyle = goldGrad(L, rim, bl, back); ctx.lineWidth = Math.max(3, bw * 0.012);
     ctx.beginPath(); ctx.moveTo(L, rim); ctx.lineTo(bl, back); ctx.moveTo(R, rim); ctx.lineTo(br, back); ctx.stroke();
 
-    // branding: logo + GIFT BOX
+    // branding: smaller logo tucked high under the lip, and the GIFT BOX label on a plaque on the gold lip,
+    // so the gifts inside stay visible
     const logoOk = logoImg.complete && !logoImg._bad && logoImg.naturalWidth;
-    const labelY = rim + bh * 0.80;
-    ctx.save();
-    const halo = ctx.createRadialGradient(S.cx, rim + bh * 0.5, bh * 0.05, S.cx, rim + bh * 0.5, bw * 0.36);
-    halo.addColorStop(0, 'rgba(8,12,36,0.42)'); halo.addColorStop(1, 'rgba(8,12,36,0)');
-    ctx.fillStyle = halo; ctx.fillRect(L, rim, bw, bh);
-    ctx.restore();
+    const plH = bh * 0.15, labelY = rim - lipH * 0.1;
     if (logoOk) {
-      const lh = bh * 0.56, lw = lh * (logoImg.naturalWidth / logoImg.naturalHeight);
+      const lh = bh * 0.37, lw = lh * (logoImg.naturalWidth / logoImg.naturalHeight);
       ctx.save();
-      ctx.shadowColor = 'rgba(255,170,60,0.55)'; ctx.shadowBlur = bw * 0.03;
-      ctx.drawImage(logoImg, S.cx - lw / 2, rim + bh * 0.10, lw, lh);
+      ctx.shadowColor = 'rgba(10,10,30,0.6)'; ctx.shadowBlur = bw * 0.015;
+      ctx.drawImage(logoImg, S.cx - lw / 2, labelY + plH / 2 + bh * 0.02, lw, lh);
       ctx.restore();
     } else {
       ctx.fillStyle = GOLD_LT; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.font = '900 ' + Math.round(bh * 0.34) + 'px ' + FONT;
-      ctx.fillText('OASIS RADIO', S.cx, rim + bh * 0.38);
+      ctx.font = '900 ' + Math.round(bh * 0.16) + 'px ' + FONT;
+      ctx.fillText('OASIS RADIO', S.cx, rim + bh * 0.22);
     }
+  }
+
+  function drawPlaque(t) {
+    const S = scene, bw = S.bw, bh = S.bh, lipH = Math.max(6, bh * 0.07);
+    const plH = bh * 0.15, labelY = S.rimY - lipH * 0.1;
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.font = '900 ' + Math.round(bh * 0.15) + 'px ' + FONT;
-    ctx.letterSpacing = '0px';
+    ctx.font = '900 ' + Math.round(bh * 0.105) + 'px ' + FONT;
+    ctx.letterSpacing = '1px';
     const txt = 'GIFT BOX';
-    ctx.lineWidth = Math.max(2, bh * 0.02); ctx.strokeStyle = 'rgba(5,8,24,0.85)';
-    ctx.strokeText(txt, S.cx, labelY);
-    ctx.fillStyle = goldGrad(S.cx - bw * 0.2, labelY - bh * 0.08, S.cx + bw * 0.2, labelY + bh * 0.08);
-    ctx.fillText(txt, S.cx, labelY);
+    const tw = ctx.measureText(txt).width, plW = tw + bh * 0.27;
+    ctx.save();
+    rr(S.cx - plW / 2, labelY - plH / 2, plW, plH, plH * 0.35);
+    const ng = ctx.createLinearGradient(0, labelY - plH / 2, 0, labelY + plH / 2);
+    ng.addColorStop(0, '#28346e'); ng.addColorStop(1, '#0c1230');
+    ctx.fillStyle = ng; ctx.fill();
+    ctx.lineWidth = Math.max(2, bw * 0.008); ctx.strokeStyle = goldGrad(S.cx - plW / 2, labelY - plH / 2, S.cx + plW / 2, labelY + plH / 2); ctx.stroke();
+    ctx.restore();
+    ctx.fillStyle = goldGrad(S.cx - bw * 0.2, labelY - bh * 0.06, S.cx + bw * 0.2, labelY + bh * 0.06);
+    ctx.fillText(txt, S.cx, labelY + bh * 0.006);
     ctx.letterSpacing = '0px';
-    // little gold stars either side of the label
-    const tw = ctx.measureText(txt).width;
     [-1, 1].forEach(sd => {
-      const sx = S.cx + sd * (tw / 2 + bw * 0.055);
-      starPath(sx, labelY, bh * 0.045, t * 0.6 * sd);
+      starPath(S.cx + sd * (tw / 2 + bh * 0.065), labelY, bh * 0.032, t * 0.6 * sd);
       ctx.fillStyle = GOLD_LT; ctx.fill();
     });
+  }
 
+  function drawBadge() {
+    const S = scene, bh = S.bh, rim = S.rimY, R = S.right;
     // gift counter badge on the top-right corner of the front wall
     if (placed.length > 0) {
       const n = placed.length;
@@ -1060,10 +1196,14 @@
     ctx.save();
     ctx.globalAlpha *= p.alpha;
     ctx.translate(p.x + (p.wobbleX || 0), p.y + (p.wobbleY || 0));
+    ctx.save();
+    if (p.sq) { ctx.translate(0, h / 2); ctx.scale(1 + p.sq * 0.6, 1 - p.sq); ctx.translate(0, -h / 2); }
     ctx.rotate((p.rot || 0) + (p.wobbleR || 0));
     // shadow
-    ctx.fillStyle = 'rgba(0,0,0,0.22)';
-    ctx.beginPath(); ctx.ellipse(0, h * 0.48, w * 0.48, h * 0.1, 0, 0, Math.PI * 2); ctx.fill();
+    if (!p.flying) {
+      ctx.fillStyle = 'rgba(0,0,0,0.22)';
+      ctx.beginPath(); ctx.ellipse(0, h * 0.48, w * 0.48, h * 0.1, 0, 0, Math.PI * 2); ctx.fill();
+    }
     // box
     const x = -w / 2, y = -h / 2, r = Math.max(3, w * 0.1);
     rr(x, y, w, h, r);
@@ -1095,6 +1235,7 @@
       const pad = ts * 0.12;
       ctx.drawImage(icon, tx + pad, ty + pad, ts - pad * 2, ts - pad * 2);
     }
+    ctx.restore();
     // name under the present (fades after a few seconds on settled gifts)
     if (NAMES && p.display && nameAlpha > 0.02) {
       const fs = Math.max(10, Math.min(16, w * 0.28));
@@ -1110,7 +1251,75 @@
   }
 
 
+  let frontArms = null, frontXf = null;
+  function drawSeg(pc, x0, y0, x1, y1, len, part) {
+    const k = bobSize().h / 708;
+    const d = Math.hypot(x1 - x0, y1 - y0);
+    ctx.save();
+    ctx.translate((x0 - 216) * k, (y0 - 708) * k);
+    ctx.rotate(Math.atan2(y1 - y0, x1 - x0) - Math.PI / 2);
+    ctx.scale(k, k * d / len);
+    const cut = pc[5] + 84;
+    if (part === 'hand') ctx.drawImage(rigImg, pc[0], pc[1] + cut, pc[2], pc[3] - cut, -pc[4], cut - pc[5], pc[2], pc[3] - cut);
+    else ctx.drawImage(rigImg, pc[0], pc[1], pc[2], pc[3], -pc[4], -pc[5], pc[2], pc[3]);
+    ctx.restore();
+  }
+  function solveArms() {
+    const p = current && current.present;
+    const hf = (p && p.half) || (current && current.hf) || { w: 80, h: 65 };
+    if (current) current.hf = hf;
+    return [RIG.L, RIG.R].map(R => {
+      // overhead the hands cup the bottom corners so the arms stay clear of his face
+      const hi = seg(225 - Math.abs(act.hx - 225), 120, 170) * seg(-act.hy, -220, -100);
+      const ox0 = R.side * (lerp(hf.w * 1.02, Math.max(hf.w * 1.15, 112), hi) + act.open), oy0 = hf.h * lerp(0.3, 0.95, hi);
+      let [ox, oy] = rot2(ox0, oy0, act.roll);
+      // off to one side, the far hand takes the near edge and the near hand supports from below
+      const far = clamp((act.hx - 225) * -R.side / 160 - 0.35, 0, 1) * (1 - hi);
+      const near = clamp((act.hx - 225) * R.side / 160 - 0.35, 0, 1) * (1 - hi);
+      ox = lerp(ox, R.side * hf.w * 0.95, far); oy = lerp(oy, hf.h * 0.1, far);
+      ox = lerp(ox, R.side * hf.w * 0.35, near); oy = lerp(oy, hf.h * 0.95, near);
+      let gxw = act.hx + ox, gyw = act.hy + oy;
+      // interpolating rest -> target in angle around the shoulder swings the arms outward instead of folding them in
+      const angOf = (x, y) => Math.atan2((x - R.sx) * R.side, y - R.sy);   // 0 down, +PI/2 outward
+      const a0 = angOf(R.rx, R.ry), d0 = Math.hypot(R.rx - R.sx, R.ry - R.sy);
+      let a1 = angOf(gxw, gyw); if (a1 < -1.9) a1 += Math.PI * 2;
+      let d1 = Math.hypot(gxw - R.sx, gyw - R.sy);
+      const g = clamp(act.grip, 0, 1);
+      const an = lerp(a0, a1, g), dist = lerp(d0, d1, g) + Math.sin(g * Math.PI) * 20;
+      const direct = g >= 1 || !(current && current.phase === 'fall') || a1 < 0.6;
+      let tx = direct ? lerp(R.rx, gxw, g) : R.sx + Math.sin(an) * R.side * dist, ty = direct ? lerp(R.ry, gyw, g) : R.sy + Math.cos(an) * dist;
+      if (direct && g < 1) tx += R.side * 30 * Math.sin(g * Math.PI);
+      let dx = tx - R.sx, dy = ty - R.sy, d = Math.max(1, Math.hypot(dx, dy));
+      let A = 100, B = 112;
+      const maxR = (A + B) * 0.97;
+      // a little cartoon stretch / foreshortening keeps the elbows natural
+      const st = d > maxR ? Math.min(1.45, d / maxR) : d < 170 ? Math.max(0.72, (d + 45) / (A + B)) : 1;
+      A *= st; B *= st;
+      const dd = clamp(d, 60, (A + B) * 0.995);
+      dx /= d; dy /= d;
+      const along = (A * A - B * B + dd * dd) / (2 * dd), off = Math.sqrt(Math.max(0, A * A - along * along));
+      // elbow points outward / down
+      const nx = -dy * R.side, ny = dx * R.side;
+      const bend = clamp((nx * R.side * 0.7 + ny) * 4, -1, 1);
+      const ex = R.sx + dx * along + nx * off * bend, ey = R.sy + dy * along + ny * off * bend;
+      const px = R.sx + dx * dd, py = R.sy + dy * dd;
+      return { R, sx: R.sx, sy: R.sy, ex, ey, px, py, upBack: (ex - R.sx) * R.side > -8 };
+    });
+  }
+  function drawArms(layer) {
+    if (!frontArms) return;
+    ctx.save(); ctx.setTransform(frontXf);
+    for (const a of frontArms) {
+      if (layer === 0) {
+        if (!a.upBack) drawSeg(a.R.u, a.sx, a.sy, a.ex, a.ey, 100);
+        drawSeg(a.R.f, a.ex, a.ey, a.px, a.py, 112);
+      } else if (act.grip > 0.8) drawSeg(a.R.f, a.ex, a.ey, a.px, a.py, 112, 'hand');
+    }
+    ctx.restore();
+  }
+
   function drawBob() {
+    frontArms = null;
     const s = bobSize();
     const P = bob.pose || {};
     const squash = P.squash || 1;
@@ -1122,8 +1331,8 @@
 
     ctx.translate(bob.x, scene.ground - yOff);
     ctx.rotate(P.lean || 0);
-    ctx.scale(bob.facing, 1);
-    ctx.scale(1 + (1 - squash) * 0.45, squash);
+    ctx.scale(1 + (1 - squash) * 0.6, squash);   // never mirrored, so his hoodie logo stays readable
+    const rigged = !!(current && current.rig && rigOk() && act.grip > 0.02);
 
     if (!(bobImg.complete && bobImg.naturalWidth)) {
       ctx.fillStyle = '#222';
@@ -1151,7 +1360,7 @@
 
     function part(sx, sy, sw, sh, dx, dy) {
       const dw = s.w * (sw / iw), dh = s.h * (sh / ih);
-      ctx.drawImage(bobImg, sx, sy, sw, sh, dx, dy, dw, dh);
+      ctx.drawImage(rigged && sy > 0 ? rigImg : bobImg, sx, sy, sw, sh, dx, dy, dw, dh);
     }
     function drawLeg(side) {
       const sx = side < 0 ? 0 : 216;
@@ -1175,7 +1384,11 @@
     ctx.translate(0, hipY);
     ctx.rotate((P.lookUp || 0) * -0.12);
     ctx.translate(0, -hipY0 + breathe);
-    part(0, 200, 432, 300, -s.w / 2, -s.h * (1 - 200 / 708));
+    if (rigged) {
+      frontArms = solveArms(); frontXf = ctx.getTransform();
+      frontArms.forEach(a => { if (a.upBack) drawSeg(a.R.u, a.sx, a.sy, a.ex, a.ey, 100); });
+      part(0, 200, 432, 300, -s.w / 2, -s.h * (1 - 200 / 708));
+    } else part(0, 200, 432, 300, -s.w / 2, -s.h * (1 - 200 / 708));
     ctx.restore();
 
     if (lRot <= rRot) drawLeg(1); else drawLeg(-1);
@@ -1238,33 +1451,38 @@
     });
   }
 
-  let drawPresentBehind = null;
   let last = performance.now();
   function frame(now) {
-    const dt = Math.min(33, now - last); last = now;
+    const dt = Math.max(0, Math.min(50, now - last)); last = now;
     if (scene) {
       updateAnim(dt);
       updateTumbles(dt);
+      for (const p of placed) p.flying = p.tumble != null && p.tumble < 1;
       ctx.clearRect(0, 0, W, H);
       const t = now / 1000;
+      const cp = current && current.present && !current.present.settled ? current.present : null;
+      const flying = cp && current.phase === 'fly';
+      const inside = flying && current.tgt.inside && current.u > current.F.ta && cp.x > scene.left + cp.w * 0.4;
       drawBoxBack(t);
       drawGlassShell(t);
       const settled = placed.filter(p => !p.hidden).sort((a, b) => (a.z || 0) - (b.z || 0) || a.y - b.y);
-      drawPresentBehind = null;
       const na = p => { const age = Date.now() - p.born; return age < 5000 ? 1 : age < 7500 ? 1 - (age - 5000) / 2500 : 0; };
       settled.filter(p => p.inside).forEach(p => drawPresent(p, na(p)));
-      if (drawPresentBehind) drawPresent(drawPresentBehind, 1);
+      // once over the top of the arc a gift for the inside drops in behind the front glass and lip
+      if (inside) { drawTrail(); drawPresent(cp, 0); }
       drawBoxFront(t);
       drawBoxIdleSparkles(t);
       settled.filter(p => !p.inside && !p.front).forEach(p => drawPresent(p, na(p)));
+      drawPlaque(t);
       settled.filter(p => !p.inside && p.front).forEach(p => drawPresent(p, na(p)));
+      drawFx();
       drawBob();
-      if (current && current.present && !current.present.settled) {
-        // a gift dropping into the glass box goes behind the front pane once it is below the rim
-        const cp = current.present;
-        if (current.phase === 'place' && cp.y > scene.rimY && current.slot && current.slot.inside) drawPresentBehind = cp;
-        else drawPresent(cp, 1);
-      }
+      drawFxFront();
+      if (!inside && cp && (flying || current.phase === 'fall')) drawTrail();
+      drawArms(0);
+      if (cp && !inside) drawPresent(cp, 0);
+      drawArms(1);
+      drawBadge();
       drawSparkles();
       drawFloatNames(Date.now());
     }
@@ -1323,13 +1541,24 @@
     ];
     const WHO = ['Rosie Test', 'Doughnut Donna', 'Big Spender', 'Hearty Hattie', 'Burst Barry', 'Disco Dave'];
     let k = 0;
-    const rate = Math.max(50, +(q.get('rate') || 1400));
+    // Default demo pacing leaves time to watch each catch and throw; every 6th is a burst of 8 to show the speed-up.
+    // ?pre=N starts with N gifts already in the box.
+    const pre = Math.min(MAX, +(q.get('pre') || 0));
+    for (let i = 0; i < pre; i++) {
+      const g = FAKE[i % FAKE.length];
+      const p = makePresent({ ...g, display: WHO[(i * 7) % WHO.length] });
+      p.settled = true; p.noTumble = true; p.born = 0; placed.push(p);
+    }
+    if (pre) { reflowSlots(); bob.x = bobHomeX(); }
+    const rate = q.get('rate') ? Math.max(50, +q.get('rate')) : 0;
     const tick = () => {
       if (q.get('n') && k >= +q.get('n')) return;
+      if (!rate && (current || queue.length)) { setTimeout(tick, 500); return; }
       const g = FAKE[k % FAKE.length];
-      drop({ ...g, display: WHO[k % WHO.length], count: k % 5 === 0 ? 3 : 1 });
+      const count = rate ? (k % 5 === 0 ? 3 : 1) : (k % 6 === 5 ? 8 : 1);
+      drop({ ...g, display: WHO[k % WHO.length], count });
       k++;
-      if (!(q.get('n') && k >= +q.get('n'))) setTimeout(tick, rate);
+      if (!(q.get('n') && k >= +q.get('n'))) setTimeout(tick, rate || 1500);
     };
     setTimeout(tick, 280);
     window.__giftBox = { demo: true, queue, placed, bob, get current() { return current; }, get idle() { return bob.idleName; }, homeX: bobHomeX, forceIdle };
