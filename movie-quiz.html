@@ -7,54 +7,49 @@
 <title>Oasis Radio · Movie Theme Tunes Quiz · Saturday Live and Dangerous</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@400;700&family=Outfit:wght@500;700;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700;800;900&display=swap" rel="stylesheet">
 <!-- Overlay layer for TikTok LIVE Studio. Portrait 1080x1920, scales to the layer, transparent background.
      ?test=1  self-running demo (simulated questions + chat answers, no Bob needed)
-     ?bg=1    dark festive backdrop (for previews)        ?q=N  test mode starts at song N
+     ?bg=1    dark backdrop (for previews)        ?q=N  test mode starts at song N
      ?test=1&shot=open|reveal|board|end  frozen still of one screen (for screenshots)
      ?local=1 follow the control page in this same browser only (preview without Bob) -->
 <style>
-  :root { --red:#c8102e; --green:#0b6b3a; --gold:#ffd54a; --cream:#fff6e0; --ice:#e8f4ff; }
+  :root { --red:#d4159f; --green:#0a7fa8; --gold:#ffd54a; --cream:#fff6e0; --ice:#e8f4ff; }
   * { box-sizing:border-box; margin:0; padding:0; }
   html, body { width:100%; height:100%; overflow:hidden; background:transparent; }
   body { font-family:'Outfit',system-ui,sans-serif; color:#fff; -webkit-font-smoothing:antialiased; }
   #stage { position:absolute; left:0; top:0; width:1080px; height:1920px; transform-origin:0 0; overflow:hidden; }
   #bg { position:absolute; inset:0; display:none;
     background: radial-gradient(ellipse at 50% 0%, rgba(255,213,74,.18), transparent 48%),
-      linear-gradient(180deg, #052013 0%, #0a3a24 38%, #14331f 62%, #3a0a14 100%); }
+      linear-gradient(180deg, #0b0a2a 0%, #1c1046 38%, #2a0f4f 62%, #101a3c 100%); }
   body.bg #bg { display:block; }
-  #snow { position:absolute; inset:0; pointer-events:none; z-index:1; }
-  #lights { position:absolute; left:0; right:0; top:0; height:70px; pointer-events:none; z-index:10; }
-  #lights i { position:absolute; top:22px; width:14px; height:20px; margin-left:-7px; border-radius:50% 50% 45% 45%; animation:twinkle 2.4s ease-in-out infinite; }
-  #lights i::before { content:''; position:absolute; left:3px; top:-6px; width:8px; height:7px; background:#2a332c; border-radius:2px; }
-  @keyframes twinkle { 0%,100%{opacity:1} 50%{opacity:.28} }
   #panel { position:absolute; left:40px; right:40px; top:70px; bottom:36px; display:flex; flex-direction:column; align-items:center; z-index:5; }
-  .glass { background:linear-gradient(160deg,rgba(90,6,18,.86),rgba(6,60,30,.86)); border-radius:30px;
+  .glass { background:linear-gradient(160deg,rgba(58,14,100,.88),rgba(8,30,80,.88)); border-radius:30px;
     border:4px solid rgba(255,213,74,.85); box-shadow:0 0 28px rgba(255,213,74,.35), 0 14px 40px rgba(0,0,0,.5); }
   #head { text-align:center; padding:14px 30px 16px; width:100%; }
   #brand { font:800 26px/1 'Outfit'; letter-spacing:.3em; color:var(--gold); text-shadow:0 2px 0 #000; }
-  #title { font:700 84px/0.95 'Mountains of Christmas',serif; margin-top:4px;
-    background:linear-gradient(90deg,#fff,#ffd54a,#ff4d5e,#fff,#ffd54a,#4fd17f); background-size:200% auto;
+  #title { font:900 62px/1.15 'Outfit',sans-serif; margin:10px 0 2px;
+    background:linear-gradient(90deg,#fff,#ffd54a,#ff6be0,#fff,#ffd54a,#5fe8ff); background-size:200% auto;
     -webkit-background-clip:text; background-clip:text; color:transparent; animation:shine 6s linear infinite;
-    filter:drop-shadow(0 0 10px rgba(255,60,60,.7)) drop-shadow(0 4px 3px rgba(0,0,0,.8)); }
+    filter:drop-shadow(0 0 10px rgba(255,60,220,.6)) drop-shadow(0 4px 3px rgba(0,0,0,.8)); }
   @keyframes shine { to { background-position:200% center; } }
   #prog { display:inline-block; margin-top:10px; padding:8px 24px; border-radius:999px; font:900 30px/1 'Outfit'; letter-spacing:.12em;
-    background:#e0182f; color:#fff; box-shadow:0 0 18px #ff3b4f; }
+    background:#c8169a; color:#fff; box-shadow:0 0 18px #ff3bd0; }
   #prog.rev { background:var(--gold); color:#3a1600; box-shadow:0 0 18px var(--gold); }
-  #prog.idle { background:#0b6b3a; box-shadow:0 0 14px rgba(40,200,110,.6); }
+  #prog.idle { background:#0a6f9c; box-shadow:0 0 14px rgba(40,190,255,.6); }
 
   #qcard { width:100%; margin-top:18px; padding:26px 34px 28px; text-align:center; position:relative; }
-  #np { font:800 24px/1 'Outfit'; letter-spacing:.22em; color:#9ff0b0; }
-  #song { display:none; font:900 62px/1.05 'Outfit'; margin-top:12px; text-shadow:0 3px 0 #5a0008, 0 0 18px rgba(255,255,255,.25); }
+  #np { font:800 24px/1 'Outfit'; letter-spacing:.22em; color:#8fe9ff; }
+  #song { display:none; font:900 62px/1.05 'Outfit'; margin-top:12px; text-shadow:0 3px 0 #2a005a, 0 0 18px rgba(255,255,255,.25); }
   #artist { display:none; font:700 36px/1.2 'Outfit'; color:#ffe28a; margin-top:8px; }
   body.revealed #song, body.revealed #artist { display:block; }
   #ask { margin-top:20px; font:800 44px/1.15 'Outfit'; color:#fff; }
-  #ask b { display:inline-block; margin-top:10px; font-size:34px; color:#fff; background:linear-gradient(180deg,#e0182f,#8b0016); padding:6px 20px; border-radius:14px; box-shadow:0 0 12px rgba(255,60,60,.6); }
-  #pts { margin-top:14px; font:700 24px/1.2 'Outfit'; color:#cde8d4; }
+  #ask b { display:inline-block; margin-top:10px; font-size:34px; color:#fff; background:linear-gradient(180deg,#d41ba8,#7a0b86); padding:6px 20px; border-radius:14px; box-shadow:0 0 12px rgba(255,60,220,.6); }
+  #pts { margin-top:14px; font:700 24px/1.2 'Outfit'; color:#cfdcf2; }
   #reveal { display:none; margin-top:18px; }
   #reveal .lbl { font:800 30px/1 'Outfit'; letter-spacing:.2em; color:var(--gold); }
-  #film { font:700 96px/0.98 'Mountains of Christmas',serif; margin:10px 0 4px; color:#fff;
-    text-shadow:0 0 10px #fff, 0 0 30px #ff3b4f, 0 0 50px #0fa04f, 0 4px 2px #000; }
+  #film { font:900 80px/1.05 'Outfit',sans-serif; overflow-wrap:break-word; margin:10px 0 4px; color:#fff;
+    text-shadow:0 0 10px #fff, 0 0 30px #ff3bd0, 0 0 50px #0fa0ff, 0 4px 2px #000; }
   #year { font:900 40px/1 'Outfit'; color:var(--gold); }
   #fact { margin-top:14px; font:600 30px/1.3 'Outfit'; color:#fff6e0; }
   body.revealed #ask, body.revealed #pts { display:none; }
@@ -63,12 +58,12 @@
 
   #got { width:100%; margin-top:16px; padding:16px 22px 18px; }
   #gotHead { display:flex; justify-content:space-between; align-items:center; font:800 26px/1 'Outfit'; letter-spacing:.16em; color:var(--gold); }
-  #gotHead span { letter-spacing:0; color:#9ff0b0; }
+  #gotHead span { letter-spacing:0; color:#8fe9ff; }
   #gotList { display:flex; flex-wrap:wrap; gap:10px; margin-top:12px; min-height:56px; }
   .who { display:flex; align-items:center; gap:10px; background:rgba(0,0,0,.4); border:2px solid rgba(255,255,255,.18); border-radius:14px;
     padding:8px 14px; font:800 30px/1.1 'Outfit'; max-width:100%; animation:pop .45s cubic-bezier(.2,1.5,.4,1); }
   .who .nm { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:420px; }
-  .who i { font-style:normal; font-size:24px; padding:3px 10px; border-radius:10px; background:#0b6b3a; color:#eafff0; }
+  .who i { font-style:normal; font-size:24px; padding:3px 10px; border-radius:10px; background:#0a6f9c; color:#eaf8ff; }
   .who.r1 { border-color:var(--gold); } .who.r1 i { background:var(--gold); color:#3a1600; }
   .who.r2 { border-color:#e8eef5; } .who.r2 i { background:#dfe7ef; color:#1b2633; }
   .who.r3 { border-color:#e3a36b; } .who.r3 i { background:#cd7f32; color:#fff; }
@@ -89,7 +84,7 @@
   body.screen #big { display:block; animation:pop .6s cubic-bezier(.2,1.5,.4,1); }
   body.screen #qcard, body.screen #got, body.screen #lb { display:none; }
   #bigTop { font:800 30px/1 'Outfit'; letter-spacing:.2em; color:var(--gold); }
-  #bigMain { font:700 92px/1 'Mountains of Christmas',serif; margin:16px 0 10px; text-shadow:0 0 10px #fff, 0 0 30px #ff3b4f, 0 0 50px #0fa04f, 0 4px 2px #000; word-break:break-word; }
+  #bigMain { font:900 76px/1.08 'Outfit',sans-serif; margin:16px 0 10px; text-shadow:0 0 10px #fff, 0 0 30px #ff3bd0, 0 0 50px #0fa0ff, 0 4px 2px #000; word-break:break-word; }
   #bigSub { font:800 36px/1.3 'Outfit'; color:#fff6e0; }
   #crown { font-size:120px; line-height:1; display:none; animation:bob 1.6s ease-in-out infinite; }
   @keyframes bob { 50% { transform:translateY(-12px) rotate(-4deg); } }
@@ -110,8 +105,6 @@
 <body>
 <div id="stage">
   <div id="bg"></div>
-  <canvas id="snow" width="1080" height="1920"></canvas>
-  <div id="lights"></div>
   <div id="demoTag">TEST MODE</div>
   <div id="conn" title="link"></div>
   <div id="panel">
@@ -134,7 +127,7 @@
       </div>
     </div>
     <div id="got" class="glass">
-      <div id="gotHead">🎁 GOT IT RIGHT <span id="gotCount"></span></div>
+      <div id="gotHead">✅ GOT IT RIGHT <span id="gotCount"></span></div>
       <div id="gotList"></div>
     </div>
     <div id="spacer"></div>
@@ -168,31 +161,10 @@
   addEventListener('resize', fit); fit();
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' })[c]; }); }
 
-  // garland lights
-  (function () {
-    const el = $('lights'), cols = ['#c8102e', '#ffd54a', '#0b6b3a', '#fff', '#3dc6ff'], n = 18;
-    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-    svg.setAttribute('viewBox', '0 0 1080 70'); svg.style.cssText = 'position:absolute;inset:0;width:100%;height:100%';
-    const p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); let d = 'M0 18';
-    for (let i = 1; i <= 20; i++) d += ' Q ' + (i * 54 - 27) + ' ' + (18 + (i % 2 ? 16 : 0)) + ' ' + (i * 54) + ' 18';
-    p.setAttribute('d', d); p.setAttribute('fill', 'none'); p.setAttribute('stroke', '#2a3a30'); p.setAttribute('stroke-width', '3');
-    svg.appendChild(p); el.appendChild(svg);
-    for (let i = 0; i < n; i++) { const u = (i + 0.5) / n, b = document.createElement('i'); b.style.left = (u * 100) + '%'; b.style.top = (14 + Math.abs(Math.sin(u * Math.PI * 4)) * 16) + 'px'; b.style.background = cols[i % cols.length]; b.style.animationDelay = (i * 0.13) + 's'; el.appendChild(b); }
-  })();
-  // snow
-  (function () {
-    const c = $('snow'), x = c.getContext('2d'), F = [];
-    for (let i = 0; i < 46; i++) F.push({ x: Math.random() * VW, y: Math.random() * VH, r: 0.8 + Math.random() * 2.6, v: 0.35 + Math.random() * 0.9, w: Math.random() * 6 });
-    let last = 0;
-    function tick(ms) { requestAnimationFrame(tick); if (ms - last < 33) return; last = ms; x.clearRect(0, 0, VW, VH); x.fillStyle = '#fff';
-      for (const f of F) { f.y += f.v * 1.6; f.w += 0.02; if (f.y > VH + 4) { f.y = -4; f.x = Math.random() * VW; } x.globalAlpha = 0.8; x.beginPath(); x.arc(f.x + Math.sin(f.w) * 10, f.y, f.r, 0, 7); x.fill(); }
-      x.globalAlpha = 1; }
-    requestAnimationFrame(tick);
-  })();
   // confetti
   const fx = $('fx').getContext('2d'); let bits = [], fxOn = false;
   function confetti(n) {
-    const cols = ['#ffd54a', '#c8102e', '#39ff14', '#fff', '#3dc6ff', '#ff2bd6'];
+    const cols = ['#ffd54a', '#ff8a00', '#39ff14', '#fff', '#3dc6ff', '#ff2bd6'];
     for (let i = 0; i < (n || 160); i++) bits.push({ x: Math.random() * VW, y: -20 - Math.random() * 400, vx: -2 + Math.random() * 4, vy: 3 + Math.random() * 5, r: Math.random() * 6.3, s: 8 + Math.random() * 10, c: cols[i % cols.length] });
     if (!fxOn) { fxOn = true; requestAnimationFrame(fxTick); }
   }
@@ -246,7 +218,7 @@
       const len = (v.song || '').length;
       $('song').style.fontSize = len > 34 ? '46px' : len > 24 ? '54px' : '62px';
       $('film').textContent = v.film || '';
-      $('film').style.fontSize = (v.film || '').length > 26 ? '72px' : '96px';
+      $('film').style.fontSize = (v.film || '').length > 26 ? '60px' : '80px';
       $('year').textContent = v.year ? '(' + v.year + ')' : '';
       $('fact').textContent = v.fact || '';
       $('fact').style.display = v.fact ? '' : 'none';
@@ -259,26 +231,26 @@
     else {
       const keep = (v.n === lastN) ? lastCount : 0;
       $('gotList').innerHTML = c.slice(0, MAX_NAMES).map(function (r, i) {
-        return '<div class="who r' + (i + 1) + '"' + (i < keep ? ' style="animation:none"' : '') + '><span>' + (MEDAL[i] || '🎄') + '</span><span class="nm">' + esc(r.name) + '</span><i>+' + r.pts + '</i></div>';
+        return '<div class="who r' + (i + 1) + '"' + (i < keep ? ' style="animation:none"' : '') + '><span>' + (MEDAL[i] || '⭐') + '</span><span class="nm">' + esc(r.name) + '</span><i>+' + r.pts + '</i></div>';
       }).join('') + (c.length > MAX_NAMES ? '<div class="more">+' + (c.length - MAX_NAMES) + ' more</div>' : '');
     }
     $('lbRows').innerHTML = lbRows(v.leaderboard, 5, false);
     const lb = v.leaderboard || [];
     if (phase === 'idle') {
-      $('bigTop').textContent = '🎄 COMING UP 🎄';
+      $('bigTop').textContent = '🎵 COMING UP 🎵';
       $('bigMain').textContent = 'Name that movie theme tune!';
-      $('bigSub').innerHTML = 'We play a famous movie theme tune –<br>first to type the right <b style="color:#ffd54a">movie</b> in chat wins the most points!<br><span style="font-size:28px;color:#cde8d4">1st 3 pts · 2nd 2 · 3rd 1 · everyone else 1</span>';
+      $('bigSub').innerHTML = 'We play a famous movie theme tune –<br>first to type the right <b style="color:#ffd54a">movie</b> in chat wins the most points!<br><span style="font-size:28px;color:#cfdcf2">1st 3 pts · 2nd 2 · 3rd 1 · everyone else 1</span>';
       $('bigRows').innerHTML = lb.length ? lbRows(lb, 5, true) : '';
     } else if (phase === 'leaderboard') {
       $('bigTop').textContent = '🏆 LEADERBOARD 🏆';
       $('bigMain').textContent = v.n ? 'After ' + v.n + ' of ' + v.total + ' songs' : 'Leaderboard';
-      $('bigMain').style.fontSize = '72px';
+      $('bigMain').style.fontSize = '62px';
       $('bigSub').textContent = v.players ? v.players + ' player' + (v.players === 1 ? '' : 's') + ' on the board' : '';
       $('bigRows').innerHTML = lbRows(lb, 10, true);
     } else if (phase === 'ended') {
       $('bigTop').textContent = '🎉 OUR QUIZ CHAMPION 🎉';
       $('bigMain').textContent = lb[0] ? lb[0].name : 'No winner this time!';
-      $('bigMain').style.fontSize = lb[0] && lb[0].name.length > 16 ? '70px' : '92px';
+      $('bigMain').style.fontSize = lb[0] && lb[0].name.length > 16 ? '60px' : '78px';
       $('bigSub').textContent = lb[0] ? lb[0].pts + ' points · ' + lb[0].hits + ' theme' + (lb[0].hits === 1 ? '' : 's') + ' right' : '';
       $('bigRows').innerHTML = lb.length > 1 ? lbRows(lb.slice(1), 4, false, 1) : '';
       if (lastPhase !== 'ended') confetti(260);
@@ -293,7 +265,7 @@
   function act(a) { const r = Q.apply(state, a, Date.now()); if (r && r.state) state = r.state; render(Q.pub(state, false)); return r; }
   if (TEST) {
     $('conn').classList.add('demo');
-    const FAKE = ['Holly Hannah', 'Snowball Sam', 'Jingle Jess', 'Mistletoe Mike', 'Neon Nina', 'Cassette Kev', 'Candy Cane Kim', 'Tinsel Tom', 'Rudolph Rita', 'Figgy Phil', 'Sprout Sue', 'Bauble Barry'];
+    const FAKE = ['Disco Hannah', 'Synth Sam', 'Jukebox Jess', 'Mixtape Mike', 'Neon Nina', 'Cassette Kev', 'Chart Kim', 'Telly Tom', 'Retro Rita', 'Funky Phil', 'Soul Sue', 'Bowie Barry'];
     const WRONG = ['jaws', 'rocky', 'titanic', 'ghostbusters', 'batman', 'top gun', 'grease', 'the sting'];
     const T = [];
     const SHOT = q.get('shot');
@@ -301,12 +273,12 @@
       document.body.classList.add('noanim');
       const now = Date.now();
       const sim = function (n, names) { act({ type: 'jump', n: n }); const f = Q.track(n).film; names.forEach(function (nm) { act({ type: 'chat', user: nm.toLowerCase(), name: nm, text: f }); }); act({ type: 'reveal' }); };
-      sim(1, ['Holly Hannah', 'Jingle Jess', 'Neon Nina', 'Tinsel Tom']);
-      sim(2, ['Jingle Jess', 'Holly Hannah', 'Cassette Kev']);
-      sim(3, ['Neon Nina', 'Jingle Jess', 'Snowball Sam', 'Figgy Phil', 'Holly Hannah']);
+      sim(1, ['Disco Hannah', 'Jukebox Jess', 'Neon Nina', 'Telly Tom']);
+      sim(2, ['Jukebox Jess', 'Disco Hannah', 'Cassette Kev']);
+      sim(3, ['Neon Nina', 'Jukebox Jess', 'Synth Sam', 'Funky Phil', 'Disco Hannah']);
       const n = Math.max(4, Math.min(30, parseInt(q.get('q') || '7', 10) || 7));
       act({ type: 'jump', n: n });
-      ['Mistletoe Mike', 'Jingle Jess', 'Holly Hannah', 'Rudolph Rita', 'Neon Nina', 'Sprout Sue'].forEach(function (nm) { act({ type: 'chat', user: nm.toLowerCase(), name: nm, text: Q.aliasesFor(Q.track(n).film).slice(-1)[0] }); });
+      ['Mixtape Mike', 'Jukebox Jess', 'Disco Hannah', 'Retro Rita', 'Neon Nina', 'Soul Sue'].forEach(function (nm) { act({ type: 'chat', user: nm.toLowerCase(), name: nm, text: Q.aliasesFor(Q.track(n).film).slice(-1)[0] }); });
       if (SHOT === 'reveal') act({ type: 'reveal' });
       else if (SHOT === 'board') act({ type: 'leaderboard' });
       else if (SHOT === 'end') act({ type: 'end' });

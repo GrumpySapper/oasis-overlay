@@ -1,7 +1,6 @@
 <!doctype html>
 <html><head>
 <script src="sse-shim.js"></script><meta charset="utf-8"><title>Oasis Radio Overlay</title>
-<!-- Snow cap on the show-title banner; rollback: overlay.pre-snow.html -->
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;800&display=swap" rel="stylesheet">
 <style>
@@ -92,12 +91,6 @@
   #showtitle.mini .tw{display:none}
   @keyframes twinkle{0%,100%{opacity:.15;transform:scale(.6) rotate(0)}50%{opacity:1;transform:scale(1.2) rotate(30deg)}}
 
-  /* snow cap on the small top show-title banner */
-  #showtitle .wrap{position:relative;overflow:visible}
-  #showtitle.mini .wrap{margin-top:4.6vh}
-  #showtitle .snowcap{display:none}
-  #showtitle.mini .snowcap{display:block}
-
   /* Featured Album cover: occasional pop-in on the left, face stays clear */
   #albumart{position:fixed;left:2.2vw;bottom:22vh;z-index:8;pointer-events:none;width:min(28vh,21vw);display:none;opacity:0;transform:translateX(-28px) scale(.94);transition:opacity .65s ease,transform .65s cubic-bezier(.2,1.2,.4,1)}
   #albumart.on{display:block}
@@ -108,7 +101,7 @@
   #albumart .aa-cap{font-weight:800;font-size:min(2.15vh,1.65vw);color:#fff;line-height:1.15;text-shadow:0 0 8px rgba(170,60,255,.95),0 2px 4px rgba(0,0,0,.85)}
 </style></head>
 <body>
-<div id="showtitle"><div class="wrap" data-snowcap><div class="st"></div><div class="ss"></div></div></div>
+<div id="showtitle"><div class="wrap"><div class="st"></div><div class="ss"></div></div></div>
 <div id="albumart"><img src="posters/elo-discovery-1979.jpg" alt="ELO – Discovery (1979)"><div class="aa-lbl">Featured Album Wednesday</div><div class="aa-cap">ELO – Discovery (1979)</div></div>
 <div id="stage"></div>
 <div id="legend"><div class="crown">👑</div><div class="lg">Legend</div><div class="name"></div><div class="line"></div></div>
@@ -455,7 +448,6 @@ if (!TEST && !TESTREPLY) {
   OasisBus.boxStream(CHANNEL ? '/events?channel=test' : '/events', d => push(d));
 }
 </script>
-<script src="xmas-snowcaps.js?v=7"></script>
 <script src="xmas-theme.js"></script>
 
 <script>
@@ -511,5 +503,5 @@ if (false)
   } catch (e) {}
 })();
 </script>
-<script src="likegoal.js?v=1"></script>
+<script src="likegoal.js?v=2"></script>
 </body></html>

@@ -8,7 +8,7 @@
   var q = new URLSearchParams(location.search);
   var STEP = Math.max(1000, +q.get('lgstep') || 50000);
   var TEST = q.has('testlikes');
-  var XMAS = q.has('lgxmas') ? q.get('lgxmas') !== '0' : (new Date().getMonth() === 11 || new Date().getMonth() === 0 && new Date().getDate() < 7);
+  var XMAS = q.get('lgxmas') === '1';   // 29 Dec 2026: Christmas look off by default (was automatic in December)
   var MUTE = q.get('lgmute') === '1';
   var POS = /^(tl|tr|bl|br)$/.test(q.get('lgpos') || '') ? q.get('lgpos') : 'tr';
   var CELEB_MS = 8000;
