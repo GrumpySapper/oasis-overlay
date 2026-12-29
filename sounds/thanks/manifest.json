@@ -1,98 +1,48 @@
 {
-  "replaceSynth": true,
-  "note": "Grumpy's own-voice Christmas thank-yous + Santa (stock TTS voice, not cloned), bells built in. Previous: manifest.pre-grumpyvoice-20261122.json",
   "clips": [
     {
-      "file": "xg-small-1.mp3",
-      "tier": "small"
-    },
-    {
-      "file": "xg-small-2.mp3",
-      "tier": "small"
-    },
-    {
-      "file": "xg-small-3.mp3",
-      "tier": "small"
-    },
-    {
-      "file": "xg-medium-1.mp3",
-      "tier": "medium"
-    },
-    {
-      "file": "xg-medium-2.mp3",
-      "tier": "medium"
-    },
-    {
-      "file": "xg-medium-3.mp3",
-      "tier": "medium"
-    },
-    {
-      "file": "xg-big-1.mp3",
-      "tier": "big"
-    },
-    {
-      "file": "xg-big-2.mp3",
-      "tier": "big"
-    },
-    {
-      "file": "xg-big-3.mp3",
-      "tier": "big"
-    },
-    {
-      "file": "xg-huge-1.mp3",
-      "tier": "huge"
-    },
-    {
-      "file": "xg-huge-2.mp3",
-      "tier": "huge"
-    },
-    {
-      "file": "xg-legend-1.mp3",
+      "file": "legend-announcer-1.mp3",
       "tier": "legend"
     },
     {
-      "file": "xg-legend-2.mp3",
+      "file": "legend-announcer-2.mp3",
       "tier": "legend"
     },
     {
-      "file": "xg-heartme-1.mp3",
-      "tier": "heartme"
+      "file": "legend-announcer-3.mp3",
+      "tier": "legend"
     },
     {
-      "file": "xg-heartme-2.mp3",
-      "tier": "heartme"
+      "file": "grumpy-austin-1.mp3",
+      "tier": "big"
     },
     {
-      "file": "xs-small-1.mp3",
-      "tier": "small"
+      "file": "grumpy-rik-1.mp3",
+      "tier": "big"
     },
     {
-      "file": "xs-small-2.mp3",
-      "tier": "small"
+      "file": "grumpy-rik-2.mp3",
+      "tier": "big"
     },
     {
-      "file": "xs-medium-1.mp3",
+      "file": "grumpy-rik-3.mp3",
       "tier": "medium"
     },
     {
-      "file": "xs-big-1.mp3",
-      "tier": "big"
-    },
-    {
-      "file": "xs-big-2.mp3",
-      "tier": "big"
-    },
-    {
-      "file": "xs-huge-1.mp3",
+      "file": "grumpy-hanks-1.mp3",
       "tier": "huge"
     },
     {
-      "file": "xs-legend-1.mp3",
-      "tier": "legend"
+      "file": "zany-dj-2.mp3",
+      "tier": "any"
     },
     {
-      "file": "xs-heartme-1.mp3",
-      "tier": "heartme"
+      "file": "grumpy-austin-1.mp3",
+      "tier": "any"
+    },
+    {
+      "file": "grumpy-hanks-1.mp3",
+      "tier": "any"
     }
   ]
 }
