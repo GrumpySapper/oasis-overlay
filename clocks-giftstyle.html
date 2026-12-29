@@ -1,0 +1,23 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Oasis Radio Clocks (Gift Box style preview)</title>
+<!-- PREVIEW ONLY: clocks.html restyled to match gift-box.html. Live clocks.html is unchanged.
+     Same three clocks, labels, DST-correct timekeeping and layout footprint as clocks.html.
+     Christmas snow caps removed. Shared look: giftstyle.css -->
+<link rel="stylesheet" href="giftstyle.css">
+<style>
+#bar{left:50%;top:42px;transform:translateX(-50%);display:flex;gap:28px;padding:12px 28px;border-radius:18px}
+#bar .gs-neon{inset:5px}
+.c{text-align:center;position:relative;z-index:2}
+.l{font-size:22px;letter-spacing:1px}
+.t{font-size:44px;line-height:1.1}
+.sep{align-self:center;position:relative;z-index:2;font-size:20px;margin:0 -14px}
+</style></head><body><div id="bar" class="gs-panel"><span class="gs-lip"></span><span class="gs-neon"></span><span class="gs-post l"></span><span class="gs-post r"></span></div><script>
+const z=[["America/New_York","USA EAST"],["Europe/London","UK"],["Asia/Dubai","UAE"]];
+const bar=document.getElementById('bar');
+z.forEach(([tz,n],i)=>{bar.innerHTML+=`<div class=c><div class="l gs-label" id=l${i}></div><div class="t gs-gold-text" id=t${i}></div></div>`;});
+function tick(){const d=new Date();z.forEach(([tz,n],i)=>{
+const ab=new Intl.DateTimeFormat('en-GB',{timeZone:tz,timeZoneName:'short'}).formatToParts(d).find(p=>p.type=='timeZoneName').value;
+const lab=tz=='America/New_York'?(ab.includes('-4')||ab=='EDT'?'EDT':'EST'):tz=='Europe/London'?(ab=='BST'||ab.includes('+1')?'BST':'GMT'):'UAE';
+document.getElementById('l'+i).textContent=(tz=='Asia/Dubai'?'🇦🇪 ':tz=='Europe/London'?'🇬🇧 ':'🇺🇸 ')+lab;
+document.getElementById('t'+i).textContent=d.toLocaleTimeString('en-GB',{timeZone:tz,hour:'2-digit',minute:'2-digit'});});}
+tick();setInterval(tick,1000);
+</script></body></html>

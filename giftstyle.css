@@ -1,0 +1,67 @@
+/* Oasis Radio – Gift Box overlay style, shared by the gift-style preview overlays.
+   Colours, gradients, frame and lettering copied from gift-box.html (commit f04cbd0):
+   navy panel #1b2557 -> #11183c -> #0a0e26, gold frame #fff1b0/#f6c453/#d99a2b,
+   sunset-neon trim #ff8a2a -> #ff4fa3 -> #9b5cff, gold corner posts, gold lip,
+   Trebuchet MS 900 gold lettering with a dark outline, gold stars. */
+:root{
+  --gs-gold:#f6c453; --gs-gold-lt:#fff1b0; --gs-gold-dk:#b8862a;
+  --gs-gold-grad:linear-gradient(135deg,#fff1b0 0%,#f6c453 35%,#d99a2b 70%,#fff1b0 100%);
+  --gs-gold-grad-v:linear-gradient(180deg,#fff1b0 0%,#f6c453 35%,#d99a2b 70%,#fff1b0 100%);
+  --gs-neon-grad:linear-gradient(90deg,#ff8a2a 0%,#ff4fa3 50%,#9b5cff 100%);
+  --gs-panel:linear-gradient(135deg,#1b2557 0%,#11183c 50%,#0a0e26 100%);
+  --gs-font:"Trebuchet MS","Segoe UI",Arial,sans-serif;
+}
+html,body{margin:0;background:transparent;overflow:hidden;font-family:var(--gs-font)}
+
+/* Panel = gift box front wall: navy gradient, gold frame, neon trim just inside, gold corner posts */
+.gs-panel{
+  position:absolute;box-sizing:border-box;border-radius:18px;
+  border:4px solid transparent;
+  background:var(--gs-panel) padding-box, var(--gs-gold-grad) border-box;
+  box-shadow:0 0 18px rgba(255,170,60,.45),0 6px 18px rgba(0,0,0,.35);
+  overflow:visible;
+}
+/* subtle sheen across the panel */
+.gs-panel::before{
+  content:"";position:absolute;inset:0;border-radius:14px;pointer-events:none;
+  background:linear-gradient(135deg,rgba(255,255,255,.10) 0%,rgba(255,255,255,0) 55%);
+}
+/* neon trim just inside the gold frame, gently pulsing like the gift box glow */
+.gs-neon{
+  position:absolute;pointer-events:none;border-radius:10px;padding:2.5px;
+  background:var(--gs-neon-grad);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+  -webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+  mask-composite:exclude;
+  filter:drop-shadow(0 0 5px rgba(255,110,160,.9));
+  animation:gs-pulse 2.86s ease-in-out infinite;
+}
+@keyframes gs-pulse{0%,100%{opacity:.6}50%{opacity:1}}
+/* gold corner posts */
+.gs-post{position:absolute;top:0;bottom:0;width:9px;background:var(--gs-gold-grad-v);opacity:.9;pointer-events:none}
+.gs-post.l{left:10px;border-radius:0 0 3px 3px}
+.gs-post.r{right:10px;border-radius:0 0 3px 3px}
+/* thick glowing gold lip along the top edge, like the gift box front rim */
+.gs-lip{
+  position:absolute;left:-6px;right:-6px;top:-7px;height:9px;border-radius:5px;pointer-events:none;
+  background:linear-gradient(90deg,#fff1b0 0%,#f6c453 35%,#d99a2b 70%,#fff1b0 100%);
+  box-shadow:0 0 0 1px rgba(90,55,10,.55),0 0 10px rgba(255,190,80,.55);
+}
+
+/* Gold lettering with dark outline, as on the "GIFT BOX" label */
+.gs-gold-text{
+  font-weight:900;
+  background:linear-gradient(180deg,#fff1b0 0%,#f6c453 45%,#e0a233 80%,#fff1b0 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  -webkit-text-fill-color:transparent;
+  -webkit-text-stroke:1.5px rgba(5,8,24,.85);
+  paint-order:stroke fill;
+  filter:drop-shadow(0 0 6px rgba(255,170,60,.55));
+}
+.gs-label{font-weight:900;color:var(--gs-gold-lt);text-shadow:0 0 6px rgba(255,170,60,.55),0 1px 0 rgba(5,8,24,.85)}
+
+/* little gold stars, like the ones either side of "GIFT BOX" */
+.gs-star{display:inline-block;color:var(--gs-gold-lt);-webkit-text-fill-color:var(--gs-gold-lt);font-weight:900;
+  text-shadow:0 0 6px rgba(255,170,60,.7);animation:gs-twinkle 2.4s ease-in-out infinite}
+.gs-star.b{animation-delay:-1.2s}
+@keyframes gs-twinkle{0%,100%{opacity:.65;transform:scale(.9) rotate(0deg)}50%{opacity:1;transform:scale(1.08) rotate(20deg)}}
