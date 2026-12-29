@@ -1,16 +1,24 @@
-<!doctype html><html><head><meta charset="utf-8"><title>Oasis Radio New Year Countdown</title>
+<!doctype html><html><head><meta charset="utf-8"><title>Oasis Radio New Year Countdown (Gift Box style preview)</title>
+<!-- PREVIEW ONLY: xmas-countdown.html (New Year 2027 countdown) restyled to match gift-box.html. Live xmas-countdown.html is unchanged.
+     Same countdown logic and end-message behaviour. Shared look: giftstyle.css -->
+<link rel="stylesheet" href="giftstyle.css">
 <style>
-html,body{margin:0;background:transparent;overflow:hidden;font-family:'Arial Black',Impact,sans-serif}
-#box{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;padding:22px 34px 18px;border-radius:22px;background:rgba(10,0,40,.78);border:4px solid #ff2bd6;box-shadow:0 0 22px #ff2bd6,inset 0 0 14px #00e5ff;overflow:visible}
-h1{margin:0 0 8px;font-size:40px;color:#fff;text-shadow:0 0 10px #ff2bd6,0 0 22px #ff2bd6}
-#row{display:flex;gap:18px;justify-content:center}
-.u{min-width:110px}.n{font-size:72px;color:#00ffb3;text-shadow:0 0 12px #00ffb3}
-.l{font-size:20px;color:#00e5ff;letter-spacing:2px}
-</style></head><body><div id="box"><h1>🎆 COUNTDOWN TO NEW YEAR 2027 🥂</h1><div id="row">
-<div class=u><div class=n id=d>0</div><div class=l>DAYS</div></div>
-<div class=u><div class=n id=h>0</div><div class=l>HOURS</div></div>
-<div class=u><div class=n id=m>0</div><div class=l>MINS</div></div>
-<div class=u><div class=n id=s>0</div><div class=l>SECS</div></div></div></div>
+#box{left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;padding:22px 34px 18px;border-radius:22px}
+#box .gs-neon{inset:7px;border-radius:13px}
+#box .gs-lip{height:11px;top:-8px;border-radius:6px}
+#box .gs-post{width:12px}
+#box .gs-post.l{left:14px}#box .gs-post.r{right:14px}
+h1{position:relative;z-index:2;margin:0 0 8px;font-size:40px;white-space:nowrap;font-weight:900}
+#ttl{font-weight:900;color:#f6c453;-webkit-text-stroke:1.5px rgba(5,8,24,.85);paint-order:stroke fill;text-shadow:0 0 10px rgba(255,170,60,.55),0 1px 0 #b8862a}
+h1 .gs-star{font-size:30px;margin:0 10px;vertical-align:middle}
+#row{position:relative;z-index:2;display:flex;gap:18px;justify-content:center}
+.u{min-width:110px}.n{font-size:72px;line-height:1.05}
+.l{font-size:20px;letter-spacing:2px}
+</style></head><body><div id="box" class="gs-panel"><span class="gs-lip"></span><span class="gs-neon"></span><span class="gs-post l"></span><span class="gs-post r"></span><h1><span id="ttl">🎆 COUNTDOWN TO NEW YEAR 2027 🥂</span></h1><div id="row">
+<div class=u><div class="n gs-gold-text" id=d>0</div><div class="l gs-label">DAYS</div></div>
+<div class=u><div class="n gs-gold-text" id=h>0</div><div class="l gs-label">HOURS</div></div>
+<div class=u><div class="n gs-gold-text" id=m>0</div><div class="l gs-label">MINS</div></div>
+<div class=u><div class="n gs-gold-text" id=s>0</div><div class="l gs-label">SECS</div></div></div></div>
 <script>
 // New Year midnight UK time (GMT, UTC+0)
 function target(){
@@ -24,7 +32,7 @@ const p=n=>String(n).padStart(2,'0');
 function tick(){
   const {t,yr}=target();
   const r=Math.max(0,t-Date.now());
-  document.querySelector('h1').textContent=r===0?`🎆 HAPPY NEW YEAR ${yr}! 🥂`:`🎆 COUNTDOWN TO NEW YEAR ${yr} 🥂`;
+  document.getElementById('ttl').textContent=r===0?`🎆 HAPPY NEW YEAR ${yr}! 🥂`:`🎆 COUNTDOWN TO NEW YEAR ${yr} 🥂`;
   const s=Math.floor(r/1000);
   d.textContent=Math.floor(s/86400);
   h.textContent=p(Math.floor(s%86400/3600));
