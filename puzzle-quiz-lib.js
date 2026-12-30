@@ -3,7 +3,7 @@
 // and Bob's server (copied there as puzzle-quiz-lib.js), so all three agree on puzzles, accepted answers and scoring.
 // Separate from the Lyrics Quiz and Name That Tune: own routes /api/puzzlequiz/*, own SSE event type "puzzlequiz", own state file.
 // Rounds 1-5  "SAY WHAT?!": a song or artist written as a SOUND-ALIKE or an ANAGRAM.
-// Rounds 6-10 "CRYPTIC CLUES": a punny clue that builds an artist or song from its parts.
+// Rounds 6-10 "CRYPTIC CLUES": the band or artist name described in plain words (Grumpy's style: 'regal lady' = Queen).
 // 10-round practice set for Featured Album Wednesday, 30 Dec 2026; later the Thursday Ladies Night game.
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory();
@@ -16,7 +16,7 @@
   const LATE = 1;
   const EXCLUDE = /^(oasisradiolive|oasisradiobot)$/i;
   const PART_LABEL = { 1: 'SAY WHAT?!', 2: 'CRYPTIC CLUES' };
-  const KIND_LABEL = { soundalike: 'SOUND-ALIKE · SAY IT OUT LOUD!', anagram: 'ANAGRAM · MUDDLE THE LETTERS!', cryptic: 'CRYPTIC CLUE · PIECE IT TOGETHER!' };
+  const KIND_LABEL = { soundalike: 'SOUND-ALIKE · SAY IT OUT LOUD!', anagram: 'ANAGRAM · MUDDLE THE LETTERS!', cryptic: 'CRYPTIC CLUE · THINK SIDEWAYS!' };
 
   const QUESTIONS = [
     { n: 1, part: 1, kind: 'soundalike', prompt: 'My Cull Jack Sun',
@@ -35,21 +35,21 @@
       answer: 'Blondie', artist: 'Blondie',
       accept: ['blondie', 'blondy', 'blondie band'] },
 
-    { n: 6, part: 2, kind: 'cryptic', prompt: 'A biblical king carrying a hunting knife',
-      answer: 'David Bowie', artist: 'David Bowie',
-      accept: ['david bowie', 'bowie', 'david bowy'] },
-    { n: 7, part: 2, kind: 'cryptic', prompt: 'A boy\'s name, plus the money in your wallet',
-      answer: 'Johnny Cash', artist: 'Johnny Cash',
-      accept: ['johnny cash', 'johnny', 'john cash'] },
-    { n: 8, part: 2, kind: 'cryptic', prompt: 'A male goat and a false god',
-      answer: 'Billy Idol', artist: 'Billy Idol',
-      accept: ['billy idol', 'billy idle', 'billy idoll'] },
-    { n: 9, part: 2, kind: 'cryptic', prompt: 'A steep rock face, and a king\'s name',
-      answer: 'Cliff Richard', artist: 'Cliff Richard',
-      accept: ['cliff richard', 'cliff richards', 'cliff'] },
-    { n: 10, part: 2, kind: 'cryptic', prompt: "England's patron saint and an archangel",
-      answer: 'George Michael', artist: 'George Michael',
-      accept: ['george michael', 'george micheal', 'georgie michael'] }
+    { n: 6, part: 2, kind: 'cryptic', prompt: 'Easily embarrassed',
+      answer: 'Simply Red', artist: 'Simply Red',
+      accept: ['simply red', 'simplyred', 'simply redd'] },
+    { n: 7, part: 2, kind: 'cryptic', prompt: 'Dancing in a Berlin prison',
+      answer: 'Spandau Ballet', artist: 'Spandau Ballet',
+      accept: ['spandau ballet', 'spandau', 'spandau ballett', 'spandau balley'] },
+    { n: 8, part: 2, kind: 'cryptic', prompt: "Dorothy's little dog",
+      answer: 'Toto', artist: 'Toto',
+      accept: ['toto', 'toto band'] },
+    { n: 9, part: 2, kind: 'cryptic', prompt: 'Champagne and orange juice for breakfast',
+      answer: 'Bucks Fizz', artist: 'Bucks Fizz',
+      accept: ['bucks fizz', 'buck fizz', 'bucks fiz', 'bucksfizz', "buck's fizz"] },
+    { n: 10, part: 2, kind: 'cryptic', prompt: 'In serious money trouble',
+      answer: 'Dire Straits', artist: 'Dire Straits',
+      accept: ['dire straits', 'dire straights', 'dire strait', 'dyer straits'] }
   ];
 
   function norm(s) {
