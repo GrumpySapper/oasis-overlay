@@ -1,0 +1,464 @@
+<!doctype html>
+<html lang="en">
+<head>
+<script src="sse-shim.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Oasis Radio · Puzzle Quiz</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Monoton&family=Righteous&family=Bungee&family=Outfit:wght@600;800;900&display=swap" rel="stylesheet">
+<!-- Puzzle Quiz overlay for TikTok LIVE Studio. Neon retro crossword board.
+     Portrait 1080x1920 by default; landscape windows switch to a 1920x1080 layout. Transparent background.
+     ?bg=1     solid dark navy crossword background (for previews)
+     ?test=1   self-running demo (no Bob needed)      ?q=N  demo starts at puzzle N
+     ?test=1&shot=open|reveal|board|end  frozen still of one screen (for screenshots)
+     ?local=1  follow the control page in this same browser only -->
+<style>
+  :root { --navy:#050b22; --navy2:#0a1740; --pink:#ff3fb4; --cyan:#22e6ff; --gold:#ffd24a; --ink:#06102c; --cream:#fff7dc; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html, body { width:100%; height:100%; overflow:hidden; background:transparent; }
+  body { font-family:'Outfit',system-ui,sans-serif; color:#fff; -webkit-font-smoothing:antialiased; }
+  #stage { position:absolute; left:0; top:0; width:1080px; height:1920px; transform-origin:0 0; overflow:hidden; }
+  body.land #stage { width:1920px; height:1080px; }
+
+  /* crossword grid: faint lines, plus a few darker "black" squares */
+  #bg, #gridfx { position:absolute; inset:0; pointer-events:none; }
+  #bg { display:none; background:
+      radial-gradient(ellipse 70% 45% at 50% 0%, rgba(255,63,180,.22), transparent 70%),
+      radial-gradient(ellipse 60% 40% at 100% 100%, rgba(34,230,255,.18), transparent 70%),
+      radial-gradient(ellipse 50% 35% at 0% 80%, rgba(255,210,74,.12), transparent 70%),
+      linear-gradient(180deg, #071033 0%, #050b22 55%, #08143a 100%); }
+  body.bg #bg { display:block; }
+  #gridfx { z-index:0; opacity:.9;
+    background-image:
+      linear-gradient(rgba(34,230,255,.10) 2px, transparent 2px),
+      linear-gradient(90deg, rgba(34,230,255,.10) 2px, transparent 2px),
+      linear-gradient(rgba(255,63,180,.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,63,180,.05) 1px, transparent 1px);
+    background-size: 72px 72px, 72px 72px, 72px 72px, 72px 72px; }
+  #gridfx::after { content:''; position:absolute; inset:0; opacity:.55;
+    background-image:
+      linear-gradient(90deg, transparent 0 72px, rgba(8,16,48,.0) 72px),
+      repeating-linear-gradient(0deg, transparent 0 70px, transparent 70px);
+    background-color: transparent; }
+  .blk { position:absolute; width:70px; height:70px; background:rgba(2,6,20,.55); border:1px solid rgba(255,210,74,.08); z-index:0; }
+
+  #frame { position:absolute; inset:18px; border:4px solid var(--pink); border-radius:28px; pointer-events:none; z-index:2;
+    box-shadow: 0 0 18px var(--pink), inset 0 0 18px rgba(255,63,180,.45), 0 0 0 10px rgba(5,11,34,.0), 0 0 0 14px var(--cyan);
+    }
+  #frame::after { content:''; position:absolute; inset:12px; border:3px solid var(--gold); border-radius:18px;
+    box-shadow: 0 0 14px rgba(255,210,74,.7), inset 0 0 12px rgba(255,210,74,.25); }
+
+  #panel { position:absolute; inset:46px 48px 42px; z-index:4; display:flex; flex-direction:column; align-items:center; gap:18px; }
+  body.land #panel { inset:36px 44px 32px; display:grid; grid-template-columns: 1.35fr .75fr; grid-template-rows:auto 1fr auto; gap:16px 28px; align-items:stretch; }
+
+  #top { display:flex; flex-direction:column; align-items:center; width:100%; }
+  body.land #top { grid-column:1 / -1; flex-direction:row; justify-content:center; gap:28px; }
+  #logo { height:168px; width:auto; mix-blend-mode:screen; filter:drop-shadow(0 0 12px rgba(255,63,180,.55)); }
+  body.land #logo { height:118px; }
+  #title { font:400 92px/0.95 'Monoton', 'Righteous', cursive; letter-spacing:.04em; color:#fff;
+    text-shadow: 0 0 6px #fff, 0 0 16px var(--pink), 0 0 34px var(--pink), 0 0 60px rgba(255,63,180,.7);
+    margin-top:4px; }
+  body.land #title { font-size:74px; margin:0; }
+  #subtitle { font:800 26px/1 'Outfit'; letter-spacing:.28em; color:var(--cyan); text-shadow:0 0 10px var(--cyan); margin-top:8px; }
+  body.land #subtitle { display:none; }
+
+  #board { width:100%; flex:1; display:flex; flex-direction:column; align-items:center; min-height:0; }
+  body.land #board { grid-column:1; grid-row:2; }
+  #meta { display:flex; align-items:center; justify-content:center; gap:16px; flex-wrap:wrap; width:100%; }
+  #roundNo { font:400 34px/1 'Bungee', sans-serif; color:var(--ink); background:var(--gold); padding:12px 22px; border-radius:12px;
+    box-shadow:0 0 16px rgba(255,210,74,.8), 4px 4px 0 #7a4b00; }
+  #badge { font:400 36px/1 'Bungee', sans-serif; padding:12px 22px; border-radius:12px; letter-spacing:.04em; }
+  #badge.say { color:#fff; background:rgba(255,63,180,.18); border:3px solid var(--pink); box-shadow:0 0 16px var(--pink), inset 0 0 12px rgba(255,63,180,.35); text-shadow:0 0 10px var(--pink); }
+  #badge.cry { color:#eaffff; background:rgba(34,230,255,.14); border:3px solid var(--cyan); box-shadow:0 0 16px var(--cyan), inset 0 0 12px rgba(34,230,255,.3); text-shadow:0 0 10px var(--cyan); }
+  #kind { margin-top:14px; font:800 30px/1.1 'Outfit'; letter-spacing:.12em; color:var(--gold); text-shadow:0 0 10px rgba(255,210,74,.8); text-align:center; }
+
+  #puzzleCard { width:100%; margin-top:18px; min-height:340px; flex:1; padding:36px 28px 32px; border-radius:22px;
+    background: linear-gradient(180deg, rgba(8,18,52,.88), rgba(5,11,34,.92));
+    border:4px solid var(--cyan); box-shadow:0 0 22px rgba(34,230,255,.55), inset 0 0 30px rgba(34,230,255,.12);
+    display:flex; flex-direction:column; align-items:center; justify-content:center; position:relative; }
+  body.land #puzzleCard { min-height:0; flex:1; }
+  #puzzleCard::before { content:''; position:absolute; inset:10px; border:2px dashed rgba(255,210,74,.45); border-radius:14px; pointer-events:none; }
+  #puzzle { display:flex; flex-wrap:wrap; justify-content:center; gap:10px 8px; max-width:100%; }
+  .pw { display:flex; gap:6px; }
+  .ch { display:inline-flex; align-items:center; justify-content:center; min-width:62px; height:86px; padding:0 4px;
+    font:400 64px/1 'Righteous', 'Bungee', sans-serif; color:#fff; text-transform:uppercase;
+    background:linear-gradient(180deg, #12245c, #0a163c); border:3px solid rgba(255,63,180,.85); border-radius:8px;
+    box-shadow:0 0 10px rgba(255,63,180,.45), inset 0 -6px 0 rgba(0,0,0,.25);
+    opacity:0; transform:translateY(10px) scale(.8); }
+  .ch.on { opacity:1; transform:none; animation:typein .18s ease-out; }
+  .ch.sp { background:transparent; border-color:transparent; box-shadow:none; min-width:22px; }
+  .ch.pun { font-size:52px; }
+  @keyframes typein { from { opacity:0; transform:translateY(-12px) scale(1.2); } to { opacity:1; transform:none; } }
+  #ask { margin-top:22px; font:800 34px/1.2 'Outfit'; color:var(--cream); text-align:center; }
+  #ask b { color:var(--gold); }
+  #pts { margin-top:8px; font:800 24px/1.2 'Outfit'; color:#b9f6ff; text-align:center; }
+
+  #reveal { width:100%; margin-top:18px; display:none; flex-direction:column; align-items:center; }
+  body.revealed #reveal { display:flex; }
+  body.revealed #ask, body.revealed #pts { display:none; }
+  #reveal .lbl { font:400 32px/1 'Bungee'; color:var(--pink); text-shadow:0 0 12px var(--pink); letter-spacing:.08em; margin-bottom:14px; }
+  #tiles { display:flex; flex-wrap:wrap; justify-content:center; gap:8px; perspective:900px; position:relative; }
+  .tile { width:78px; height:92px; display:flex; align-items:center; justify-content:center; position:relative;
+    font:400 62px/1 'Righteous', sans-serif; color:#3a2400; text-transform:uppercase;
+    background: linear-gradient(160deg, #fff1b0 0%, #ffd24a 42%, #e0a21a 100%);
+    border:3px solid #fff3c4; border-radius:8px;
+    box-shadow: 0 0 16px rgba(255,210,74,.85), inset 0 -8px 0 rgba(140,80,0,.28), 0 6px 0 #8a5a00;
+    transform:rotateY(90deg); opacity:0; }
+  .tile.on { animation:flip .55s cubic-bezier(.2,.8,.2,1) forwards; }
+  .tile.gap { width:28px; background:transparent; border:0; box-shadow:none; }
+  @keyframes flip { 0% { transform:rotateY(90deg); opacity:0; } 60% { transform:rotateY(-12deg); opacity:1; } 100% { transform:rotateY(0); opacity:1; } }
+  .spark { position:absolute; width:14px; height:14px; pointer-events:none; z-index:3;
+    background:radial-gradient(circle, #fff 0 20%, var(--gold) 35%, transparent 70%);
+    animation:spark .8s ease-out forwards; }
+  @keyframes spark { 0% { transform:scale(.2) rotate(0); opacity:1; } 100% { transform:scale(1.8) rotate(80deg) translateY(-26px); opacity:0; } }
+
+  #got { width:100%; padding:14px 18px; border-radius:16px; background:rgba(5,11,34,.72); border:3px solid rgba(255,63,180,.7); box-shadow:0 0 12px rgba(255,63,180,.35); }
+  body.land #got { grid-column:1; grid-row:3; }
+  #gotHead { font:800 26px/1 'Outfit'; letter-spacing:.08em; color:var(--pink); text-align:center; }
+  #gotList { display:flex; flex-wrap:wrap; justify-content:center; gap:8px; margin-top:10px; min-height:42px; }
+  .who { display:flex; align-items:center; gap:8px; background:rgba(255,255,255,.06); border:2px solid rgba(255,210,74,.45); border-radius:999px; padding:6px 14px; font:800 26px/1 'Outfit'; }
+  .who i { color:var(--gold); font-style:normal; }
+  .empty { font:800 24px 'Outfit'; color:#9fb4d8; }
+
+  #lb { width:100%; padding:16px 18px 18px; border-radius:18px; background:rgba(5,11,34,.78); border:3px solid var(--gold); box-shadow:0 0 16px rgba(255,210,74,.4); }
+  body.land #lb { grid-column:2; grid-row:2 / 4; align-self:stretch; }
+  #lbHead { font:400 36px/1 'Bungee'; color:var(--gold); text-align:center; text-shadow:0 0 12px rgba(255,210,74,.8); }
+  #lbRows { display:flex; flex-direction:column; gap:8px; margin-top:12px; }
+  .lbrow { display:flex; align-items:center; gap:12px; background:rgba(255,255,255,.05); border-radius:10px; padding:6px 12px 6px 6px; font:800 30px/1.1 'Outfit'; border-left:8px solid var(--cyan); }
+  .lbrow .pos { width:52px; height:46px; display:flex; align-items:center; justify-content:center; border-radius:8px; font:400 30px/1 'Bungee'; background:var(--cyan); color:#042033; }
+  .lbrow:nth-child(1) { border-left-color:var(--gold); } .lbrow:nth-child(1) .pos { background:var(--gold); color:#3a2400; }
+  .lbrow:nth-child(3) { border-left-color:var(--pink); } .lbrow:nth-child(3) .pos { background:var(--pink); color:#fff; }
+  .lbrow .nm { flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .lbrow .p { color:var(--gold); font-weight:900; }
+
+  #big { position:absolute; left:70px; right:70px; top:520px; z-index:6; text-align:center; padding:36px 32px 40px; display:none;
+    border-radius:24px; background:linear-gradient(180deg, rgba(8,18,52,.94), rgba(5,11,34,.96));
+    border:4px solid var(--pink); box-shadow:0 0 26px rgba(255,63,180,.55), inset 0 0 0 8px rgba(5,11,34,.4), inset 0 0 0 11px var(--gold); }
+  body.land #big { left:220px; right:220px; top:250px; }
+  body.screen #big { display:block; }
+  body.screen #board, body.screen #got, body.screen #lb { visibility:hidden; }
+  #bigTop { font:800 32px/1 'Outfit'; letter-spacing:.16em; color:var(--cyan); text-shadow:0 0 10px var(--cyan); }
+  #bigMain { font:400 84px/1.02 'Monoton', 'Righteous', cursive; margin:16px 0 12px; color:#fff;
+    text-shadow:0 0 8px #fff, 0 0 18px var(--pink), 0 0 36px var(--pink); word-break:break-word; }
+  #bigSub { font:800 36px/1.32 'Outfit'; color:var(--cream); }
+  #bigRows { display:flex; flex-direction:column; gap:10px; margin-top:22px; text-align:left; }
+  #bigRows .lbrow { font-size:36px; }
+
+  #conn { position:absolute; right:28px; top:28px; width:16px; height:16px; border-radius:50%; background:#5a2060; z-index:11; }
+  #conn.ok { background:#39ff14; box-shadow:0 0 10px #39ff14; }
+  #conn.demo { background:var(--gold); box-shadow:0 0 10px var(--gold); }
+  #demoTag { position:absolute; left:36px; top:32px; z-index:11; font:900 18px 'Outfit'; letter-spacing:.12em; background:var(--gold); color:#1a0840; padding:6px 12px; border-radius:8px; display:none; }
+  body.demo #demoTag { display:block; }
+  #fx { position:absolute; inset:0; z-index:12; pointer-events:none; }
+  body.noanim *, body.noanim *::before, body.noanim *::after { animation:none !important; transition:none !important; }
+  body.noanim .ch, body.noanim .tile { opacity:1 !important; transform:none !important; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="bg"></div>
+  <div id="gridfx"></div>
+  <div id="frame"></div>
+  <div id="demoTag">TEST MODE</div>
+  <div id="conn" title="link"></div>
+  <div id="panel">
+    <div id="top">
+      <img id="logo" src="images/oasis-logo-clean.png" alt="Oasis Radio">
+      <div>
+        <div id="title">PUZZLE QUIZ</div>
+        <div id="subtitle">CRACK THE BOARD · TYPE IT IN CHAT</div>
+      </div>
+    </div>
+    <div id="board">
+      <div id="meta">
+        <div id="roundNo">ROUND –</div>
+        <div id="badge" class="say">SAY WHAT?!</div>
+      </div>
+      <div id="kind"></div>
+      <div id="puzzleCard">
+        <div id="puzzle"></div>
+        <div id="ask"><b>Type your answer in chat!</b> First three get 3, 2, 1 points</div>
+        <div id="pts">Everyone else who gets it right scores 1 point</div>
+        <div id="reveal">
+          <div class="lbl">THE ANSWER IS…</div>
+          <div id="tiles"></div>
+        </div>
+      </div>
+    </div>
+    <div id="got">
+      <div id="gotHead">★ CRACKED IT <span id="gotCount"></span></div>
+      <div id="gotList"></div>
+    </div>
+    <div id="lb">
+      <div id="lbHead">TOP 5</div>
+      <div id="lbRows"></div>
+    </div>
+  </div>
+  <div id="big">
+    <div id="bigTop"></div>
+    <div id="bigMain"></div>
+    <div id="bigSub"></div>
+    <div id="bigRows"></div>
+  </div>
+  <canvas id="fx" width="1080" height="1920"></canvas>
+</div>
+<script src="puzzle-quiz-lib.js?v=1"></script>
+<script>
+(function () {
+  const Q = window.OasisPuzzleQuiz;
+  const q = new URLSearchParams(location.search);
+  const TEST = q.get('test') === '1';
+  const LOCAL = q.get('local') === '1';
+  if (q.get('bg') === '1') document.body.classList.add('bg');
+  if (TEST) document.body.classList.add('demo');
+  const $ = function (id) { return document.getElementById(id); };
+  const stage = $('stage');
+  let VW = 1080, VH = 1920;
+  function layout() {
+    const land = innerWidth / innerHeight > 1.2;
+    document.body.classList.toggle('land', land);
+    VW = land ? 1920 : 1080; VH = land ? 1080 : 1920;
+    $('fx').width = VW; $('fx').height = VH;
+    const s = Math.min(innerWidth / VW, innerHeight / VH);
+    stage.style.transform = 'translate(' + ((innerWidth - VW * s) / 2) + 'px,' + ((innerHeight - VH * s) / 2) + 'px) scale(' + s + ')';
+    sprinkle();
+  }
+  function sprinkle() {
+    const fx = $('gridfx');
+    fx.querySelectorAll('.blk').forEach(function (n) { n.remove(); });
+    const cols = Math.floor(VW / 72), rows = Math.floor(VH / 72);
+    const spots = [[1,2],[3,1],[cols-3,2],[cols-2,4],[2,rows-3],[cols-3,rows-2],[5,6],[cols-5,8],[1,Math.floor(rows/2)],[cols-2,Math.floor(rows/2)+2]];
+    spots.forEach(function (p) {
+      if (p[0] < 0 || p[1] < 0) return;
+      const d = document.createElement('div'); d.className = 'blk';
+      d.style.left = (p[0] * 72 + 1) + 'px'; d.style.top = (p[1] * 72 + 1) + 'px';
+      fx.appendChild(d);
+    });
+  }
+  addEventListener('resize', layout); layout();
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' })[c]; }); }
+
+  let typeTimer = null, typedKey = '';
+  function typePuzzle(text, instant) {
+    const key = text + '|' + VW;
+    if (key === typedKey && !instant) return;
+    typedKey = key;
+    clearInterval(typeTimer);
+    const box = $('puzzle');
+    box.innerHTML = '';
+    const words = String(text || '').split(/\s+/).filter(Boolean);
+    const letters = [];
+    words.forEach(function (w, wi) {
+      const wrap = document.createElement('span'); wrap.className = 'pw';
+      for (const ch of w) {
+        const s = document.createElement('span');
+        s.className = 'ch' + (/[A-Za-z0-9]/.test(ch) ? '' : ' pun');
+        s.textContent = ch.toUpperCase();
+        wrap.appendChild(s); letters.push(s);
+      }
+      box.appendChild(wrap);
+    });
+    const n = letters.length || 1;
+    const size = n > 28 ? 40 : n > 20 ? 48 : n > 14 ? 56 : 64;
+    letters.forEach(function (s) { s.style.fontSize = size + 'px'; s.style.minWidth = Math.round(size * 0.92) + 'px'; s.style.height = Math.round(size * 1.32) + 'px'; });
+    if (instant || document.body.classList.contains('noanim')) { letters.forEach(function (s) { s.classList.add('on'); }); return; }
+    let i = 0;
+    typeTimer = setInterval(function () {
+      if (i >= letters.length) { clearInterval(typeTimer); return; }
+      letters[i++].classList.add('on');
+    }, 70);
+  }
+
+  let tileKey = '';
+  function showTiles(answer, instant) {
+    const key = answer || '';
+    if (key === tileKey) return;
+    tileKey = key;
+    const box = $('tiles');
+    box.innerHTML = '';
+    const chars = String(answer || '').split('');
+    let i = 0;
+    chars.forEach(function (ch) {
+      const t = document.createElement('span');
+      if (ch === ' ') { t.className = 'tile gap'; box.appendChild(t); return; }
+      t.className = 'tile';
+      t.textContent = ch.toUpperCase();
+      const delay = instant ? 0 : i * 90;
+      t.style.animationDelay = delay + 'ms';
+      box.appendChild(t);
+      if (!instant) setTimeout(function () { sparkleAt(t); }, delay + 280);
+      i++;
+    });
+    const tiles = box.querySelectorAll('.tile:not(.gap)');
+    const size = tiles.length > 16 ? 42 : tiles.length > 12 ? 50 : 62;
+    tiles.forEach(function (t) { t.style.fontSize = size + 'px'; t.style.width = Math.round(size * 1.22) + 'px'; t.style.height = Math.round(size * 1.45) + 'px'; });
+    requestAnimationFrame(function () { tiles.forEach(function (t) { t.classList.add('on'); }); });
+  }
+  function sparkleAt(tile) {
+    const box = $('tiles');
+    const s = document.createElement('span'); s.className = 'spark';
+    s.style.left = (tile.offsetLeft + tile.offsetWidth / 2 - 6) + 'px';
+    s.style.top = (tile.offsetTop - 4) + 'px';
+    box.appendChild(s);
+    setTimeout(function () { s.remove(); }, 900);
+  }
+
+  function lbRows(list, max, off) {
+    off = off || 0;
+    if (!list || !list.length) return '<div class="empty" style="text-align:center">No points yet – be the first!</div>';
+    return list.slice(0, max).map(function (r, i) {
+      const k = i + off;
+      return '<div class="lbrow"><span class="pos">' + (k + 1) + '</span><span class="nm">' + esc(r.name) + '</span><span class="p">' + r.pts + ' pt' + (r.pts === 1 ? '' : 's') + '</span></div>';
+    }).join('');
+  }
+
+  let lastPhase = '', lastN = 0, lastCount = 0;
+  function render(v) {
+    if (!v) return;
+    const b = document.body.classList;
+    const phase = v.phase || 'idle';
+    // HIDDEN UNTIL REVEAL: the answer is drawn ONLY when the phase is exactly 'revealed'.
+    const revealed = phase === 'revealed';
+    b.toggle('revealed', revealed);
+    b.toggle('screen', phase === 'idle' || phase === 'leaderboard' || phase === 'ended');
+    const n = v.n || 0;
+    $('roundNo').textContent = n ? ('ROUND ' + n + ' OF ' + (v.total || 10)) : 'GET READY';
+    const badge = $('badge');
+    badge.textContent = v.partLabel || 'PUZZLE QUIZ';
+    badge.className = v.part === 2 ? 'cry' : 'say';
+    $('kind').textContent = v.kindLabel || '';
+    const prompt = v.prompt || '';
+    const instant = document.body.classList.contains('noanim');
+    if (n !== lastN || phase !== lastPhase) typedKey = '';
+    typePuzzle(prompt, instant);
+    if (revealed) showTiles(v.answerText || '', instant);
+    else { tileKey = ''; $('tiles').innerHTML = ''; }
+
+    const c = v.correct || [];
+    $('gotCount').textContent = c.length ? '· ' + c.length : '';
+    if (!c.length) $('gotList').innerHTML = '<div class="empty">' + (phase === 'open' ? 'Waiting for the first right answer…' : 'Nobody cracked this one!') + '</div>';
+    else {
+      const medal = ['🥇', '🥈', '🥉'];
+      $('gotList').innerHTML = c.slice(0, 8).map(function (r, i) {
+        return '<div class="who"><span>' + (medal[i] || '✦') + '</span><span>' + esc(r.name) + '</span><i>+' + r.pts + '</i></div>';
+      }).join('') + (c.length > 8 ? '<div class="empty">+' + (c.length - 8) + ' more</div>' : '');
+    }
+    $('lbRows').innerHTML = lbRows(v.leaderboard, 5);
+    const lb = v.leaderboard || [];
+    if (phase === 'idle') {
+      $('bigTop').textContent = '✦ COMING UP ✦';
+      $('bigMain').textContent = 'Puzzle Quiz!';
+      $('bigSub').innerHTML = 'Rounds 1–5: <b style="color:#ffd24a">SAY WHAT?!</b> sound-alikes and anagrams.<br>Rounds 6–10: <b style="color:#22e6ff">CRYPTIC CLUES</b>.<br>Type the song or artist in chat!';
+      $('bigRows').innerHTML = lb.length ? lbRows(lb, 5) : '';
+    } else if (phase === 'leaderboard') {
+      $('bigTop').textContent = '🏆 LEADERBOARD 🏆';
+      $('bigMain').textContent = v.n ? 'After ' + v.n + ' of ' + v.total : 'Leaderboard';
+      $('bigSub').textContent = v.players ? v.players + ' player' + (v.players === 1 ? '' : 's') + ' on the board' : '';
+      $('bigRows').innerHTML = lbRows(lb, 5);
+    } else if (phase === 'ended') {
+      $('bigTop').textContent = '🎉 PUZZLE CHAMPION 🎉';
+      $('bigMain').textContent = lb[0] ? lb[0].name : 'No winner this time!';
+      $('bigSub').textContent = lb[0] ? lb[0].pts + ' points · ' + lb[0].hits + ' right' : '';
+      $('bigRows').innerHTML = lb.length > 1 ? lbRows(lb.slice(1), 4, 1) : '';
+    }
+    lastPhase = phase; lastCount = c.length; lastN = n;
+  }
+
+  let state = Q.emptyState();
+  function act(a) { const r = Q.apply(state, a, Date.now()); if (r && r.state) state = r.state; render(Q.pub(state, false)); return r; }
+
+  if (TEST) {
+    $('conn').classList.add('demo');
+    const FAKE = ['Lizzy Beth', 'Allie Moyet', 'SilverShroud', 'Cassette Kev', 'Neon Nina', 'Disco Dave', 'Jukebox Jane'];
+    const SHOT = q.get('shot');
+    const ansOf = function (n) { return Q.question(n).accept[0]; };
+    if (SHOT) {
+      document.body.classList.add('noanim');
+      const sim = function (n, names) { act({ type: 'jump', n: n }); names.forEach(function (nm) { act({ type: 'chat', user: nm.toLowerCase(), name: nm, text: ansOf(n) }); }); act({ type: 'reveal' }); };
+      sim(1, ['Lizzy Beth', 'Allie Moyet', 'Neon Nina']);
+      sim(2, ['Allie Moyet', 'Lizzy Beth', 'Cassette Kev']);
+      const n = Math.max(1, Math.min(Q.QUESTIONS.length, parseInt(q.get('q') || '6', 10) || 6));
+      act({ type: 'jump', n: n });
+      ['SilverShroud', 'Allie Moyet', 'Lizzy Beth', 'Jukebox Jane', 'Neon Nina'].forEach(function (nm) { act({ type: 'chat', user: nm.toLowerCase(), name: nm, text: ansOf(n) }); });
+      if (SHOT === 'reveal') act({ type: 'reveal' });
+      else if (SHOT === 'board') act({ type: 'leaderboard' });
+      else if (SHOT === 'end') act({ type: 'end' });
+      return;
+    }
+    const wait = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
+    const startQ = Math.max(1, Math.min(10, parseInt(q.get('q') || '1', 10) || 1));
+    (async function loop() {
+      for (;;) {
+        state = Q.emptyState(); act({ type: 'idle' });
+        await wait(4000);
+        for (let n = startQ; n <= 10; n++) {
+          act({ type: 'jump', n: n });
+          const players = FAKE.slice().sort(function () { return Math.random() - 0.5; }).slice(0, 4);
+          for (const name of players) {
+            await wait(800 + Math.random() * 900);
+            act({ type: 'chat', user: name.toLowerCase(), name: name, text: Math.random() < 0.75 ? ansOf(n) : 'no idea' });
+          }
+          await wait(2500);
+          act({ type: 'reveal' });
+          await wait(5500);
+        }
+        act({ type: 'end' });
+        await wait(8000);
+      }
+    })();
+    return;
+  }
+
+  let mode = 'local';
+  let bc = null;
+  try { bc = new BroadcastChannel(Q.CHANNEL); } catch (e) {}
+  if (bc) bc.onmessage = function (e) { const d = e.data || {}; if (mode === 'local' && d.type === 'state' && d.state) render(Q.pub(d.state, false)); };
+  try { const saved = JSON.parse(localStorage.getItem(Q.STORE) || 'null'); if (saved && saved.phase) render(Q.pub(saved, false)); else render(Q.pub(state, false)); } catch (e) { render(Q.pub(state, false)); }
+  try { if (bc) bc.postMessage({ type: 'sync' }); } catch (e) {}
+  if (LOCAL) { $('conn').classList.add('demo'); return; }
+
+  let BOX = 'https://bob.oasisradio.live';
+  const HDR = { 'ngrok-skip-browser-warning': '1' };
+  const bq = q.get('box');
+  if (bq && /^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(bq)) BOX = bq;
+  const PATH = q.get('channel') === 'test' ? '/events?channel=test' : '/events';
+  let lastSeq = -1;
+  function adoptApi(v) { if (!v || !v.phase) return; mode = 'api'; if (typeof v.seq === 'number' && v.seq < lastSeq && v.seq !== 0) return; lastSeq = v.seq || 0; render(v); }
+  async function poll() {
+    try {
+      const r = await fetch(BOX + '/api/puzzlequiz/state', { headers: HDR, cache: 'no-store' });
+      if (r.ok) { const v = await r.json(); adoptApi(v); $('conn').classList.add('ok'); return; }
+    } catch (e) {}
+    if (mode === 'api') $('conn').classList.remove('ok');
+  }
+  poll(); setInterval(poll, 3000);
+  let ctrl = null, lastData = Date.now(), running = false;
+  async function run() {
+    if (running) return; running = true; lastData = Date.now(); ctrl = new AbortController();
+    try {
+      const r = await fetch(BOX + PATH, { headers: Object.assign({ Accept: 'text/event-stream' }, HDR), cache: 'no-store', signal: ctrl.signal });
+      if (!r.ok || !r.body) throw new Error('status ' + r.status);
+      const rd = r.body.getReader(), dec = new TextDecoder(); let buf = '';
+      for (;;) {
+        const x = await rd.read(); if (x.done) break;
+        lastData = Date.now(); buf += dec.decode(x.value, { stream: true }).replace(/\r/g, '');
+        let n;
+        while ((n = buf.indexOf('\n\n')) >= 0) {
+          const chunk = buf.slice(0, n); buf = buf.slice(n + 2);
+          const data = chunk.split('\n').filter(function (l) { return l.startsWith('data:'); }).map(function (l) { return l.slice(5).replace(/^ /, ''); }).join('\n');
+          if (!data) continue;
+          try { const d = JSON.parse(data); if (d && d.type === 'puzzlequiz' && d.state) adoptApi(d.state); } catch (e) {}
+        }
+      }
+    } catch (e) {}
+    try { ctrl.abort(); } catch (e) {}
+    running = false; setTimeout(run, 3000);
+  }
+  setInterval(function () { if (running && Date.now() - lastData > 45000) { try { ctrl.abort(); } catch (e) {} } }, 10000);
+  run();
+})();
+</script>
+</body>
+</html>
