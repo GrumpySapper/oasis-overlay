@@ -330,7 +330,7 @@
     $('roundNo').textContent = n ? ('ROUND ' + n + ' OF ' + (v.total || 10)) : 'GET READY';
     const badge = $('badge');
     badge.textContent = v.partLabel || 'PUZZLE QUIZ';
-    badge.className = v.part === 2 ? 'cry' : 'say';
+    badge.className = v.part >= 2 ? 'cry' : 'say';
     $('kind').textContent = v.kindLabel || '';
     const prompt = v.prompt || '';
     const instant = document.body.classList.contains('noanim');
@@ -353,7 +353,7 @@
     if (phase === 'idle') {
       $('bigTop').textContent = '✦ COMING UP ✦';
       $('bigMain').textContent = 'Puzzle Quiz!';
-      $('bigSub').innerHTML = 'Rounds 1–5: <b style="color:#ffd24a">SAY WHAT?!</b> sound-alikes and anagrams.<br>Rounds 6–10: <b style="color:#22e6ff">CRYPTIC CLUES</b>.<br>Type the song or artist in chat!';
+      $('bigSub').innerHTML = 'Rounds 1–10: <b style="color:#ffd24a">BAND ANAGRAMS</b>.<br>Rounds 11–24: <b style="color:#22e6ff">CRYPTIC CLUES</b> for bands and songs.<br>Type the band or song in chat!';
       $('bigRows').innerHTML = lb.length ? lbRows(lb, 5) : '';
     } else if (phase === 'leaderboard') {
       $('bigTop').textContent = '🏆 LEADERBOARD 🏆';
@@ -391,12 +391,12 @@
       return;
     }
     const wait = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
-    const startQ = Math.max(1, Math.min(10, parseInt(q.get('q') || '1', 10) || 1));
+    const startQ = Math.max(1, Math.min(Q.QUESTIONS.length, parseInt(q.get('q') || '1', 10) || 1));
     (async function loop() {
       for (;;) {
         state = Q.emptyState(); act({ type: 'idle' });
         await wait(4000);
-        for (let n = startQ; n <= 10; n++) {
+        for (let n = startQ; n <= Q.QUESTIONS.length; n++) {
           act({ type: 'jump', n: n });
           const players = FAKE.slice().sort(function () { return Math.random() - 0.5; }).slice(0, 4);
           for (const name of players) {
