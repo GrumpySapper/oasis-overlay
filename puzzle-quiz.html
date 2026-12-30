@@ -83,7 +83,7 @@
   #puzzle { display:flex; flex-wrap:wrap; justify-content:center; gap:10px 8px; max-width:100%; }
   .pw { display:flex; gap:6px; }
   .ch { display:inline-flex; align-items:center; justify-content:center; min-width:62px; height:86px; padding:0 4px;
-    font:400 64px/1 'Righteous', 'Bungee', sans-serif; color:#fff; text-transform:uppercase;
+    font:400 60px/1 'Bungee', 'Arial Black', sans-serif; color:#fff; text-transform:uppercase;
     background:linear-gradient(180deg, #12245c, #0a163c); border:3px solid rgba(255,63,180,.85); border-radius:8px;
     box-shadow:0 0 10px rgba(255,63,180,.45), inset 0 -6px 0 rgba(0,0,0,.25);
     opacity:0; transform:translateY(10px) scale(.8); }
@@ -99,9 +99,10 @@
   body.revealed #reveal { display:flex; }
   body.revealed #ask, body.revealed #pts { display:none; }
   #reveal .lbl { font:400 32px/1 'Bungee'; color:var(--pink); text-shadow:0 0 12px var(--pink); letter-spacing:.08em; margin-bottom:14px; }
-  #tiles { display:flex; flex-wrap:wrap; justify-content:center; gap:8px; perspective:900px; position:relative; }
+  #tiles { display:flex; flex-wrap:wrap; justify-content:center; gap:10px 26px; perspective:900px; position:relative; }
+  .tw { display:flex; gap:8px; }
   .tile { width:78px; height:92px; display:flex; align-items:center; justify-content:center; position:relative;
-    font:400 62px/1 'Righteous', sans-serif; color:#3a2400; text-transform:uppercase;
+    font:400 56px/1 'Bungee', 'Arial Black', sans-serif; color:#3a2400; text-transform:uppercase;
     background: linear-gradient(160deg, #fff1b0 0%, #ffd24a 42%, #e0a21a 100%);
     border:3px solid #fff3c4; border-radius:8px;
     box-shadow: 0 0 16px rgba(255,210,74,.85), inset 0 -8px 0 rgba(140,80,0,.28), 0 6px 0 #8a5a00;
@@ -204,7 +205,7 @@
   </div>
   <canvas id="fx" width="1080" height="1920"></canvas>
 </div>
-<script src="puzzle-quiz-lib.js?v=1"></script>
+<script src="puzzle-quiz-lib.js?v=2"></script>
 <script>
 (function () {
   const Q = window.OasisPuzzleQuiz;
@@ -278,20 +279,22 @@
     tileKey = key;
     const box = $('tiles');
     box.innerHTML = '';
-    const chars = String(answer || '').split('');
     let i = 0;
-    chars.forEach(function (ch) {
-      const t = document.createElement('span');
-      if (ch === ' ') { t.className = 'tile gap'; box.appendChild(t); return; }
-      t.className = 'tile';
-      t.textContent = ch.toUpperCase();
-      const delay = instant ? 0 : i * 90;
-      t.style.animationDelay = delay + 'ms';
-      box.appendChild(t);
-      if (!instant) setTimeout(function () { sparkleAt(t); }, delay + 280);
-      i++;
+    String(answer || '').split(/\s+/).filter(Boolean).forEach(function (w) {
+      const wrap = document.createElement('span'); wrap.className = 'tw';
+      for (const ch of w) {
+        const t = document.createElement('span');
+        t.className = 'tile';
+        t.textContent = ch.toUpperCase();
+        const delay = instant ? 0 : i * 90;
+        t.style.animationDelay = delay + 'ms';
+        wrap.appendChild(t);
+        if (!instant) (function (el, d) { setTimeout(function () { sparkleAt(el); }, d + 280); })(t, delay);
+        i++;
+      }
+      box.appendChild(wrap);
     });
-    const tiles = box.querySelectorAll('.tile:not(.gap)');
+    const tiles = box.querySelectorAll('.tile');
     const size = tiles.length > 16 ? 42 : tiles.length > 12 ? 50 : 62;
     tiles.forEach(function (t) { t.style.fontSize = size + 'px'; t.style.width = Math.round(size * 1.22) + 'px'; t.style.height = Math.round(size * 1.45) + 'px'; });
     requestAnimationFrame(function () { tiles.forEach(function (t) { t.classList.add('on'); }); });
