@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<title>80s Name That Tune – control</title>
+<title>Saturday Live and Dangerous · Name That Tune – control</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Outfit:wght@600;800;900&display=swap" rel="stylesheet">
@@ -66,7 +66,7 @@
 </style>
 </head>
 <body>
-<h1>🎵 80s NAME THAT TUNE – control</h1>
+<h1>🎵 SATURDAY LIVE AND DANGEROUS · NAME THAT TUNE – control</h1>
 <div class="sub">Only for the host. <b>Clue 1</b> is on screen when a tune opens. Press <b>1️⃣ Clue 1 + Play 2s</b> to play the first 2 seconds. Nobody right? <b>2️⃣ Clue 2 + Play 4s</b>, then <b>3️⃣ Clue 3 + Play 10s</b>. Each clip stops by itself. Press <b>✅ Reveal Answer</b> when you're ready – the song, artist and year stay hidden on the overlay until then. <span id="modeTag" class="tag">…</span></div>
 
 <div class="card" id="keyCard" hidden>
@@ -133,7 +133,7 @@
   <div class="card">
     <div style="font-weight:800">Test Chat Answer</div>
     <div class="small">Pretend to be a viewer (for testing off air). Points depend on the clue showing now: Clue 1 = 3, Clue 2 = 2, Clue 3 = 1. Press <b>Reset Scores</b> afterwards.</div>
-    <div class="row"><input id="tName" placeholder="viewer name" value="Test Viewer"><input id="tText" placeholder="song title, e.g. africa"></div>
+    <div class="row"><input id="tName" placeholder="viewer name" value="Test Viewer"><input id="tText" placeholder="song title or artist, e.g. Dancing Queen"></div>
     <div class="row"><button class="ghost" id="bTest">Send test answer</button><div></div></div>
   </div>
 </div>
@@ -152,12 +152,12 @@
   </div>
   <div class="card small">
     Overlay: <code id="ovUrl">name-that-tune.html</code> (transparent). Add <code>&amp;bg=1</code> for the solid studio background.<br>
-    Local preview without Bob: <a href="name-that-tune.html?local=1&amp;bg=1" target="_blank" rel="noopener">overlay (local)</a>.
+    Local preview without Bob: <a href="name-that-tune.html?v=20270102&amp;local=1&amp;bg=1" target="_blank" rel="noopener">overlay (local)</a>.
   </div>
 </div>
 </div>
 
-<script src="name-that-tune-lib.js?v=1"></script>
+<script src="name-that-tune-lib.js?v=20270102"></script>
 <script>
 (function () {
   const Q = window.OasisNameThatTune;
@@ -179,7 +179,7 @@
   function msg(s, bad) { $('msg').textContent = s || ''; $('msg').style.color = bad ? '#ff8a95' : ''; }
   function showKey(v) { $('keyCard').hidden = !v; if (v) $('key').focus(); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' })[c]; }); }
-  $('ovUrl').textContent = location.origin + location.pathname.replace(/name-that-tune-control\.html$/, 'name-that-tune.html');
+  $('ovUrl').textContent = location.origin + location.pathname.replace(/name-that-tune-control\.html$/, 'name-that-tune.html') + '?v=20270102';
 
   function publish() {
     const pubState = Q.pub(state, false);   // overlay only ever receives the spoiler-free view
@@ -282,7 +282,7 @@
     $('tText').value = ''; $('tText').focus();
   };
   $('tText').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('bTest').click(); });
-  $('bOverlay').onclick = function () { window.open('name-that-tune.html?' + (mode === 'api' ? 'bg=1' : 'local=1&bg=1'), '_blank', 'noopener'); };
+  $('bOverlay').onclick = function () { window.open('name-that-tune.html?v=20270102&' + (mode === 'api' ? 'bg=1' : 'local=1&bg=1'), '_blank', 'noopener'); };
   $('bKey').onclick = function () { showKey(true); };
   $('cancelKey').onclick = function () { showKey(false); };
   $('saveKey').onclick = function () { const k = $('key').value.trim(); if (!k) return; KEY = k; try { localStorage.setItem('marbleKey', k); } catch (e) {} $('key').value = ''; showKey(false); msg('✅ Key saved on this computer'); probe(); };
