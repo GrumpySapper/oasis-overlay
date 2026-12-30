@@ -397,6 +397,27 @@
         },
         onError: function (e) {
           const code = e && e.data;
+          // YouTube can reject seeking while the first video is still loading. Retry that clip once.
+          if (code === 2 && clip && clip.t0 == null && !clip.retried) {
+            const retryClip = clip;
+            retryClip.retried = true;
+            const retryTune = curN;
+            setTimeout(function () {
+              if (clip !== retryClip || curN !== retryTune) return;
+              const t = trk(retryTune);
+              if (!t) return;
+              retryClip.start = t.startSec || 0;
+              retryClip.t0 = null;
+              try {
+                player.loadVideoById({ videoId: t.videoId, startSeconds: retryClip.start });
+                loadedId = t.videoId;
+              } catch (err) {
+                stopTick(); clip = null; warn(true);
+                setTimer('⚠️ Could not play (YouTube error ' + code + ')', false);
+              }
+            }, 1500);
+            return;
+          }
           warn(true);
           stopTick(); clip = null;
           setTimer('⚠️ Could not play (YouTube error ' + code + ')', false);
