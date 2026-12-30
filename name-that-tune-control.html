@@ -98,11 +98,11 @@
         <button class="ghost" id="r10">Replay 10s</button>
       </div>
       <div class="row3">
-        <button class="ghost" id="rFull">▶ Play Full</button>
+        <button class="ghost" id="rFull">▶ Play 15s</button>
         <button class="stop" id="rStop">⏹ Stop</button>
         <a class="popen" id="ytOpen" href="https://www.youtube.com/" target="_blank" rel="noopener">Open on YouTube ↗</a>
       </div>
-      <div class="small" style="margin-top:8px">Replay buttons only play sound – they don't change the clue on screen. If a clip won't play here, use <b>Open on YouTube ↗</b> and pause it yourself. Tip: click anywhere on this page once before the show so the browser allows sound.</div>
+      <div class="small" style="margin-top:8px">Replay buttons only play sound – they don't change the clue on screen. Every clip stops by itself – a song never plays all the way through. If a clip won't play here, use <b>Open on YouTube ↗</b> and pause it yourself. Tip: click anywhere on this page once before the show so the browser allows sound.</div>
     </div>
   </div>
   <div id="ytWarn" class="pwarn" hidden>⚠️ This clip could not play here — click <a id="ytWarnLink" href="#" target="_blank" rel="noopener">Open on YouTube ↗</a></div>
@@ -369,17 +369,7 @@
   $('r4').onclick = function () { playClip(4); };
   $('r10').onclick = function () { playClip(10); };
   $('rStop').onclick = function () { stopClip(false); };
-  $('rFull').onclick = function () {
-    const t = trk(curN || (view && view.n) || 0);
-    if (!t) { msg('Press Start Quiz (Tune 1) first', true); return; }
-    if (!ready) { pendingPlay = 'full'; return; }
-    stopTick(); clip = null; fullMode = true;
-    try {
-      if (loadedId !== t.videoId) { player.loadVideoById({ videoId: t.videoId, startSeconds: t.startSec || 0 }); loadedId = t.videoId; }
-      else { player.seekTo(t.startSec || 0, true); player.playVideo(); }
-    } catch (e) {}
-    setTimer('▶ Playing full song – press Stop', true); setBar(0);
-  };
+  $('rFull').onclick = function () { playClip(15); };
 
   window.onYouTubeIframeAPIReady = function () {
     player = new YT.Player('ytplayer', {
