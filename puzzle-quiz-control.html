@@ -51,7 +51,7 @@
 </head>
 <body>
 <h1>✦ OASIS RADIO PUZZLE QUIZ – control ✦</h1>
-<div class="sub">Only for Grumpy. This is the <b>separate Puzzle Quiz</b> (its own overlay and its own scores – the Lyrics Quiz and Name That Tune are not touched). Rounds 1–10 are <b>BAND ANAGRAMS</b>, 11–18 <b>CRYPTIC BANDS</b>, 19–24 <b>CRYPTIC SONGS</b>. Press <b>Start</b>, read out the puzzle, then press <b>Reveal</b> when you're ready. The live overlay never shows the answer until you press Reveal. Bob scores the first right answers in TikTok chat. <span id="modeTag" class="tag">…</span></div>
+<div class="sub">Only for Grumpy. This is the <b>separate Puzzle Quiz</b> (its own overlay and its own scores – the Lyrics Quiz and Name That Tune are not touched). <span id="partsLine"></span> Press <b>Start</b>, read out the puzzle, then press <b>Reveal</b> when you're ready. The live overlay never shows the answer until you press Reveal. Bob scores the first right answers in TikTok chat. <span id="modeTag" class="tag">…</span></div>
 
 <div class="card" id="keyCard" hidden>
   <div style="font-weight:700;margin-bottom:6px">Enter the game key (same key as the vote, races and hangman – remembered on this computer).</div>
@@ -71,7 +71,7 @@
     </div>
     <div class="row"><button class="start" id="bStart">▶ Start quiz (puzzle 1)</button><button class="next" id="bNext">⏭ Next puzzle</button></div>
     <div class="row"><button class="reveal" id="bReveal">✨ Reveal answer</button><button class="prev" id="bPrev">⏮ Previous</button></div>
-    <div class="jump"><input id="jumpN" type="number" min="1" max="24" placeholder="Jump to puzzle # (1-24)"><button class="ghost" id="bJump" style="font-size:17px;padding:13px">Go to puzzle</button></div>
+    <div class="jump"><input id="jumpN" type="number" min="1" max="30" placeholder="Jump to puzzle #"><button class="ghost" id="bJump" style="font-size:17px;padding:13px">Go to puzzle</button></div>
     <div class="row"><button class="lb" id="bLb">🏆 Show leaderboard</button><button class="end" id="bEnd">👑 End quiz – crown winner</button></div>
     <div class="row"><button class="ghost" id="bIdle">"Coming up" screen</button><button class="ghost" id="bOverlay">Open overlay preview</button></div>
     <div class="msg" id="msg"></div>
@@ -93,7 +93,7 @@
     <div class="list" id="lb">No points yet</div>
   </div>
   <div class="card">
-    <div style="font-weight:800">All 24 puzzles <span class="small">(click one to jump there)</span></div>
+    <div style="font-weight:800"><span id="allCount">All puzzles</span> <span class="small">(click one to jump there)</span></div>
     <div id="all"></div>
   </div>
   <div class="card">
@@ -108,7 +108,7 @@
 </div>
 </div>
 
-<script src="puzzle-quiz-lib.js?v=3"></script>
+<script src="puzzle-quiz-lib.js?v=4"></script>
 <script>
 (function () {
   const Q = window.OasisPuzzleQuiz;
@@ -138,6 +138,19 @@
 
   (function buildAll() {
     $('all').innerHTML = Q.QUESTIONS.map(function (t) { return '<div data-n="' + t.n + '"><span class="n">' + t.n + '</span><span>' + (Q.PART_LABEL[t.part]||'') + ' · ' + esc(t.prompt) + '</span><span class="f">' + esc(t.answer) + '</span></div>'; }).join('');
+    (function () {
+      // Generic summary from the lib's PART_LABEL and question count (no hardcoded round ranges).
+      const parts = [];
+      Q.QUESTIONS.forEach(function (t) {
+        let p = parts.filter(function (x) { return x.part === t.part; })[0];
+        if (!p) { p = { part: t.part, label: Q.PART_LABEL[t.part] || 'PUZZLES', from: t.n, to: t.n }; parts.push(p); }
+        p.to = t.n;
+      });
+      const txt = parts.map(function (p) { return '<b>' + esc(p.label) + '</b> (puzzles ' + p.from + '–' + p.to + ')'; }).join(', then ');
+      if ($('partsLine')) $('partsLine').innerHTML = 'There are <b>' + Q.QUESTIONS.length + '</b> puzzles: ' + txt + '.';
+      if ($('allCount')) $('allCount').textContent = 'All ' + Q.QUESTIONS.length + ' puzzles';
+      $('jumpN').max = Q.QUESTIONS.length; $('jumpN').placeholder = 'Jump to puzzle # (1-' + Q.QUESTIONS.length + ')';
+    })();
     $('all').addEventListener('click', function (e) { const d = e.target.closest('[data-n]'); if (!d) return; const n = +d.dataset.n; if (confirm('Put puzzle ' + n + ' on screen?')) act('jump', { n: n }); });
   })();
 

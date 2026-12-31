@@ -205,7 +205,7 @@
   </div>
   <canvas id="fx" width="1080" height="1920"></canvas>
 </div>
-<script src="puzzle-quiz-lib.js?v=3"></script>
+<script src="puzzle-quiz-lib.js?v=4"></script>
 <script>
 (function () {
   const Q = window.OasisPuzzleQuiz;
@@ -318,6 +318,19 @@
   }
 
   let lastPhase = '', lastN = 0, lastCount = 0;
+  // Intro summary built from the lib's PART_LABEL and question count (no hardcoded round ranges).
+  function partSummary() {
+    const parts = [];
+    (Q.QUESTIONS || []).forEach(function (t) {
+      let p = parts.filter(function (x) { return x.part === t.part; })[0];
+      if (!p) { p = { part: t.part, label: Q.PART_LABEL[t.part] || 'PUZZLES', count: 0 }; parts.push(p); }
+      p.count++;
+    });
+    const cols = ['#ffd24a', '#22e6ff', '#ff3fb4'];
+    const bits = parts.map(function (p, i) { return p.count + ' <b style="color:' + cols[i % cols.length] + '">' + esc(p.label) + '</b>'; });
+    const total = (Q.QUESTIONS || []).length;
+    return total + ' puzzles: ' + (bits.length > 1 ? bits.slice(0, -1).join(', ') + ', then ' + bits[bits.length - 1] : bits.join('')) + '.';
+  }
   function render(v) {
     if (!v) return;
     const b = document.body.classList;
@@ -353,7 +366,7 @@
     if (phase === 'idle') {
       $('bigTop').textContent = '✦ COMING UP ✦';
       $('bigMain').textContent = 'Puzzle Quiz!';
-      $('bigSub').innerHTML = 'Rounds 1–10: <b style="color:#ffd24a">BAND ANAGRAMS</b>.<br>Rounds 11–24: <b style="color:#22e6ff">CRYPTIC CLUES</b> for bands and songs.<br>Type the band or song in chat!';
+      $('bigSub').innerHTML = partSummary() + '<br>Type the band, artist or song in chat!';
       $('bigRows').innerHTML = lb.length ? lbRows(lb, 5) : '';
     } else if (phase === 'leaderboard') {
       $('bigTop').textContent = '🏆 LEADERBOARD 🏆';
