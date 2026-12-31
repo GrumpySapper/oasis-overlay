@@ -174,7 +174,7 @@
   <div id="flash"></div>
   <canvas id="fx" width="1080" height="1920"></canvas>
 </div>
-<script src="name-that-tune-lib.js?v=20270102"></script>
+<script src="name-that-tune-lib.js?v=20270102b"></script>
 <script>
 (function () {
   const Q = window.OasisNameThatTune;
@@ -245,7 +245,7 @@
     b.toggle('ended', phase === 'ended');
     const prog = $('prog');
     prog.className = phase === 'revealed' ? 'rev' : (phase === 'open' ? '' : 'idle');
-    const tn = 'TUNE ' + (v.n || '') + ' OF ' + (v.total || 30);
+    const tn = 'TUNE ' + (v.n || '') + ' OF ' + (v.total || Q.TRACKS.length);
     prog.textContent = phase === 'open' ? tn + ' · CLUE ' + stage + ' (' + SECS[stage] + 's)' : phase === 'revealed' ? tn + ' · THE ANSWER' : phase === 'leaderboard' ? 'LEADERBOARD' : phase === 'ended' ? 'FINAL RESULTS' : 'GET READY';
 
     // clue stack
@@ -325,7 +325,7 @@
       sim(1, 1, ['Cassette Kev']);
       sim(2, 2, ['Neon Nina', 'Walkman Wendy']);
       sim(3, 3, ['Mixtape Mick']);
-      const n = Math.max(4, Math.min(30, parseInt(q.get('q') || '5', 10) || 5));
+      const n = Math.max(4, Math.min(Q.TRACKS.length, parseInt(q.get('q') || '5', 10) || 5));
       if (SHOT === 'idle') { act({ type: 'idle' }); return; }
       act({ type: 'jump', n: n });
       act({ type: 'chat', user: 'synth sue', name: 'Synth Sue', text: Q.track(n).song });
