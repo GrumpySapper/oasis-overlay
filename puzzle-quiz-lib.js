@@ -103,7 +103,7 @@
     { n: 28, part: 2, kind: "song", prompt: "A marvellous evening",
       answer: "Wonderful Tonight", artist: "Eric Clapton",
       accept: ["wonderful tonight","wonderful night","wonderfull tonight"] },
-    { n: 29, part: 2, kind: "song", prompt: "The day before Saturday",
+    { n: 29, part: 2, kind: "song", prompt: "A romance of the day before a weekend",
       answer: "Friday I'm in Love", artist: "The Cure",
       accept: ["friday im in love","friday i'm in love","friday i am in love","friday in love"] },
     { n: 30, part: 2, kind: "song", prompt: "Picture it in your head",
