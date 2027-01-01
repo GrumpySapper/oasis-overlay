@@ -376,7 +376,11 @@
 
       const elapsedMs = S.timerRunning ? Math.max(0, t - S.timerStartedAt) : 0;
       const isCorrect = choice === q.answer;
-      S.answers[id] = { id: id, name: name, choice: choice, at: t, elapsedMs: elapsedMs, correct: isCorrect, pts: 0 };
+      S.answers[id] = { id: id, name: name, choice: choice, at: t, elapsedMs: elapsedMs, correct: isCorrect, pts: 0, order: Object.keys(S.answers).length };
+      if (!Array.isArray(S.enteredIds)) {
+        S.enteredIds = Object.keys(S.scores || {});
+      }
+      if (S.enteredIds.indexOf(id) === -1) S.enteredIds.push(id);
 
       let bombPassed = false;
       if (S.round === 3 && S.bomb && !S.bomb.exploded) {
@@ -596,6 +600,21 @@
         lastPass: (S.bomb && S.bomb.lastPass) || null
       } : null
     };
+
+    // Public, pre-Reveal participant strip: display names only, in answer order.
+    if (S.phase === 'open') {
+      const ordered = Object.values(S.answers || {}).map(function (a, i) { return { a: a, i: i }; });
+      ordered.sort(function (x, y) {
+        const xo = typeof x.a.order === 'number' ? x.a.order : x.i;
+        const yo = typeof y.a.order === 'number' ? y.a.order : y.i;
+        return xo - yo;
+      });
+      out.lockedInNames = ordered.slice(-12).map(function (x) { return String(x.a.name || ''); });
+      out.lockedInMore = Math.max(0, ordered.length - out.lockedInNames.length);
+      const entered = new Set(Array.isArray(S.enteredIds) ? S.enteredIds : Object.keys(S.scores || {}));
+      Object.keys(S.answers || {}).forEach(function (id) { entered.add(id); });
+      out.gamePlayers = entered.size;
+    }
 
     if (revealed && S.lastReveal) {
       out.correctLetter = S.lastReveal.correctLetter;

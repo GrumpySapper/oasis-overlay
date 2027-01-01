@@ -318,6 +318,37 @@ body[data-phase="idle"] .big-main{font-family:'Cinzel',Georgia,serif}
 .q-text::after{background:var(--fill)}
 #hudLeft{padding-left:6px}
 .opt.dim{opacity:.38}
+
+/* Locked-in viewers: identical styling for every answer. */
+.locked-strip{margin-top:18px;padding:12px 16px 14px;background:linear-gradient(180deg,rgba(5,19,76,.96),rgba(1,6,30,.97));border:1px solid rgba(223,198,139,.72);box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 6px 16px rgba(0,0,0,.35)}
+.locked-head{display:flex;align-items:center;justify-content:space-between;gap:8px 16px;flex-wrap:wrap;margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid rgba(223,198,139,.28)}
+.locked-title{font:800 19px/1.2 'Cinzel',Georgia,serif;letter-spacing:2px;color:var(--gold)}
+.locked-summary{display:flex;align-items:center;justify-content:flex-end;gap:12px;flex-wrap:wrap;margin-left:auto}
+#lockedCount{font-size:18px;font-weight:700;color:#fff}
+#lockedCount b{color:var(--gold)}
+.locked-more{padding:3px 10px;border:1px solid rgba(223,198,139,.55);border-radius:20px;color:#f4dda6;font-size:16px;font-weight:700;white-space:nowrap}
+.locked-names{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.locked-name{min-width:0;padding:7px 12px;border:1px solid rgba(190,203,235,.28);border-radius:4px;background:linear-gradient(180deg,#0d2b91,#04134f);color:#fff;text-align:center;font-size:19px;font-weight:600;line-height:1.25}
+.locked-name span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.locked-name.pop{animation:lockedPop .4s cubic-bezier(.2,.9,.3,1.25) both}
+.locked-empty{grid-column:1 / -1;text-align:center;color:#d4dcef;font-size:18px;padding:5px}
+@keyframes lockedPop{0%{opacity:0;transform:scale(.78)}70%{opacity:1;transform:scale(1.06)}100%{opacity:1;transform:scale(1)}}
+@media(max-width:700px){
+ .locked-strip{margin-top:12px;padding:10px}
+ .locked-head{margin-bottom:8px;padding-bottom:7px}
+ .locked-title{font-size:15px;letter-spacing:1px}
+ #lockedCount{font-size:13px}
+ .locked-summary{gap:6px}
+ .locked-more{font-size:12px;padding:2px 6px}
+ .locked-names{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+ .locked-name{padding:6px 5px;font-size:14px}
+ .locked-empty{font-size:14px}
+}
+
+@media(max-width:700px){
+ .locked-name{display:flex;align-items:center;justify-content:center;padding:5px 3px}
+ .locked-name span{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;line-height:1.15}
+}
 </style>
 </head>
 <body>
@@ -387,6 +418,13 @@ body[data-phase="idle"] .big-main{font-family:'Cinzel',Georgia,serif}
         <div class="opt lz C" data-k="C"><span class="badge">C</span><span class="txt" id="optC"></span><span class="check">✅</span></div>
         <div class="opt lz D" data-k="D"><span class="badge">D</span><span class="txt" id="optD"></span><span class="check">✅</span></div>
       </div>
+<div class="locked-strip hidden" id="lockedStrip" aria-live="polite">
+        <div class="locked-head">
+          <div class="locked-title">LOCKED IN</div>
+          <div class="locked-summary"><span class="locked-more hidden" id="lockedMore"></span><span id="lockedCount"></span></div>
+        </div>
+        <div class="locked-names" id="lockedNames"></div>
+      </div>
       <div class="fact-bar hidden" id="factBar"></div>
     </div>
 
@@ -407,7 +445,7 @@ body[data-phase="idle"] .big-main{font-family:'Cinzel',Georgia,serif}
   </div>
 </div>
 
-<script src="buzz-quiz-lib.js?v=tv-studio-1"></script>
+<script src="buzz-quiz-lib.js?v=locked-in-1"></script>
 <script>
 (function () {
   const Q = window.OasisBuzzQuiz;
@@ -482,8 +520,71 @@ body[data-phase="idle"] .big-main{font-family:'Cinzel',Georgia,serif}
     }).join('');
   }
 
+  let lockedKey = '';
+  let lockedQuestion = '';
+  let lockedSeen = 0;
+  function renderLocked(v) {
+    const strip = $('lockedStrip'), box = $('lockedNames');
+    if (v.phase !== 'open') {
+      strip.classList.add('hidden');
+      box.textContent = '';
+      lockedKey = ''; lockedQuestion = ''; lockedSeen = 0;
+      return;
+    }
+    strip.classList.remove('hidden');
+    const names = Array.isArray(v.lockedInNames) ? v.lockedInNames.slice(-12).map(String) : [];
+    const totalAnswers = Number(v.answerCount) || 0;
+    const more = Array.isArray(v.lockedInNames) ? Math.max(0, totalAnswers - names.length) : 0;
+    const total = typeof v.gamePlayers === 'number' ? v.gamePlayers : totalAnswers;
+    const questionKey = String(v.n) + ':' + String(v.openedAt || 0);
+    const key = JSON.stringify([questionKey, names, more, total]);
+    if (key === lockedKey) return;
+
+    const changedQuestion = questionKey !== lockedQuestion;
+    const existing = new Map();
+    if (!changedQuestion) {
+      Array.prototype.forEach.call(box.children, function (el) {
+        if (el.dataset.index != null) existing.set(Number(el.dataset.index), el);
+      });
+    }
+    box.textContent = '';
+    const first = Math.max(0, totalAnswers - names.length);
+    names.forEach(function (name, i) {
+      const index = first + i;
+      let chip = existing.get(index);
+      if (!chip || chip.firstChild.textContent !== name) {
+        chip = document.createElement('div');
+        chip.className = 'locked-name';
+        chip.dataset.index = String(index);
+        const text = document.createElement('span');
+        text.textContent = name;
+        text.title = name;
+        chip.appendChild(text);
+        if (changedQuestion ? true : index >= lockedSeen) {
+          if (i === names.length - 1 || !changedQuestion) chip.classList.add('pop');
+        }
+      }
+      box.appendChild(chip);
+    });
+    if (!names.length) {
+      const empty = document.createElement('div');
+      empty.className = 'locked-empty';
+      empty.textContent = 'Type A, B, C or D in chat to join the game';
+      box.appendChild(empty);
+    }
+    $('lockedMore').classList.toggle('hidden', !more);
+    $('lockedMore').textContent = more ? '+' + more + ' more' : '';
+    const count = $('lockedCount');
+    count.textContent = 'Players in the game: ';
+    const b = document.createElement('b');
+    b.textContent = String(total);
+    count.appendChild(b);
+    lockedKey = key; lockedQuestion = questionKey; lockedSeen = totalAnswers;
+  }
+
   function render(v) {
     curView = v;
+    renderLocked(v);
     const title = (Q.GAME_TITLE || v.gameTitle || 'Know It or Blow It').toUpperCase();
     $('brandTitle').textContent = title;
     document.body.dataset.phase = v.phase;
@@ -665,6 +766,16 @@ body[data-phase="idle"] .big-main{font-family:'Cinzel',Georgia,serif}
     let st = Q.emptyState();
     const now = Date.now();
     const run = function (a, t) { st = Q.apply(st, a, t || now, function () { return 0; }).state; };
+    if (SHOT === 'locked' || SHOT === 'locked-bomb' || SHOT === 'locked-final') {
+      const round = SHOT === 'locked-bomb' ? 3 : (SHOT === 'locked-final' ? 4 : 1);
+      run({ type: 'start-round', round: round }, now - 6000);
+      run(round === 3 ? { type: 'start-timer', fuseSec: 28 } : { type: 'start-timer', sec: 20 }, now - 6000);
+      const demoNames = ['Allie Moyet','Cassette Kev','Lizzy Beth','Disco Dave','SilverShroud','Neon Nina','Jukebox Jane','Boombox Bob','Synthwave Sue','Arcade Andy','Mixtape Mia','Vinyl Vic','Radio Rosie',' Funky Frank'.trim(),'Cheryl','Tommy Tune','Groove Goddess','DJ Derek','Maria','Paddy','Lisa Boo','Neil','Bluebell'];
+      demoNames.forEach(function (name, i) {
+        run({ type: 'chat', user: 'demo' + i, name: name, text: ['A','B','C','D'][i % 4] }, now - 5500 + i * 100);
+      });
+      render(Q.pub(st, false)); return;
+    }
     if (SHOT === 'idle') {
       render(Q.pub(st, false)); return;
     }
