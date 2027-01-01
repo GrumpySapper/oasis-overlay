@@ -893,7 +893,14 @@ body[data-phase="idle"] .big-main{font-size:46px;letter-spacing:0;text-wrap:bala
     if (SHOT || !demonAudioEl) return;
     const qkey = String(v.round || 0) + ':' + String(v.n || 0) + ':' + String(v.openedAt || 0);
     const playingScreen = v.round === 4 && (v.phase === 'open' || v.phase === 'revealed');
-    if (qkey !== demonQuestion || !playingScreen) stopDemonAudio();
+    if (qkey !== demonQuestion || !playingScreen) {
+      stopDemonAudio();
+      clearTimeout(demonStopTimer);
+      if (demonAudioEl.hasAttribute('src')) {
+        demonAudioEl.removeAttribute('src');
+        demonAudioEl.load();
+      }
+    }
     demonQuestion = qkey;
     if (v.phase === 'revealed' && demonAudioEl.dataset.mode === 'back') stopDemonAudio();
     const a = v.audio;
