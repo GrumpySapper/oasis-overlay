@@ -10,6 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Outfit:wght@600;800;900&display=swap" rel="stylesheet">
 <!-- Host control page. ?test=1 = local preview only (never talks to Bob); open name-that-tune.html?local=1&bg=1 in this same browser to watch it. -->
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800;900&family=Montserrat:wght@500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
   :root { --cyan:#22e6ff; --gold:#ffc53d; --pink:#ff3fa4; }
   * { box-sizing:border-box; }
@@ -63,6 +64,23 @@
   #all div { display:flex; gap:8px; padding:5px 6px; border-radius:8px; cursor:pointer; font-size:15px; }
   #all div:hover { background:#16235c; } #all div.cur { background:#4a1a4a; }
   #all span.n { width:28px; color:var(--gold); font-weight:800; } #all span.f { margin-left:auto; color:var(--cyan); }
+
+  /* Matching colours and fonts only */
+  :root{--cyan:#dce3f2;--gold:#f2cf78;--pink:#ff8a50}
+  body{font-family:'Montserrat',Arial,sans-serif;background:#020617;background-image:radial-gradient(ellipse 70% 40% at 50% 0%,#102d80 0%,#06143f 48%,#020617 100%),linear-gradient(#020617,#020617)}
+  h1{font-family:'Cinzel',Georgia,serif;font-weight:800;color:#f2cf78;text-shadow:0 2px 0 #000}
+  .card{background:#07112f;border-color:rgba(255,106,42,.75);box-shadow:0 0 14px rgba(255,60,10,.18)}
+  button,input,#timer{font-family:'Montserrat',Arial,sans-serif}
+  .c2{background:#dce3f2}.c3{background:#ff8a50;color:#07102c}
+  .ghost,.popen{background:#133589;color:#fff}
+  .tag{background:#071340}
+  input{border-color:#53649b}
+  .pbox{border-color:rgba(255,106,42,.75)}
+  #bar{border-color:#76502f}
+  #bar i{background:linear-gradient(90deg,#ff6a2a,#f2cf78)}
+  #all div:hover{background:#133589}#all div.cur{background:#6e140c}
+  .stop{background:#c73524;color:#fff}.end{background:#ffb347;color:#07102c}
+  html{background:#020617}
 </style>
 </head>
 <body>
