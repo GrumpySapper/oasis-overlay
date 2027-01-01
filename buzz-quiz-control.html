@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
-<title>Buzz Quiz – Grumpy's Control</title>
+<title>Know It or Blow It – Grumpy's Control</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Outfit:wght@600;800;900&display=swap" rel="stylesheet">
@@ -104,7 +104,7 @@
 </style>
 </head>
 <body>
-<h1 id="pageTitle">⚡ BUZZ QUIZ – CONTROL</h1>
+<h1 id="pageTitle">⚡ KNOW IT OR BLOW IT – CONTROL</h1>
 <div class="sub">Grumpy's phone control for Oasis Radio. Separate from Name That Tune and Puzzle Quiz. Answers NEVER show on the Live overlay until you press <b>Reveal</b>. <span id="modeTag" class="tag">…</span></div>
 
 <div class="card" id="keyCard" hidden>
@@ -192,14 +192,14 @@
     </div>
 
     <div class="card">
-      <button class="b-danger" id="bReset">🗑 Reset Buzz Quiz…</button>
-      <div class="small" style="margin-top:6px">Resets ONLY Buzz Quiz scores and returns to "Coming up". Name That Tune and Puzzle Quiz are untouched.</div>
+      <button class="b-danger" id="bReset">🗑 Reset Know It or Blow It…</button>
+      <div class="small" style="margin-top:6px">Resets ONLY <span id="resetTitle">Know It or Blow It</span> scores and returns to "Coming up". Name That Tune and Puzzle Quiz are untouched.</div>
       <div style="margin-top:8px"><button class="b-ghost" id="bKey">Change game key</button></div>
     </div>
   </div>
 </div>
 
-<script src="buzz-quiz-lib.js?v=1"></script>
+<script src="buzz-quiz-lib.js?v=know-it-or-blow-it"></script>
 <script>
 (function () {
   const Q = window.OasisBuzzQuiz;
@@ -229,6 +229,9 @@
   function showKey(v) { $('keyCard').hidden = !v; if (v) $('keyInput').focus(); }
 
   $('pageTitle').textContent = '⚡ ' + Q.GAME_TITLE.toUpperCase() + ' – CONTROL';
+  document.title = Q.GAME_TITLE + " – Grumpy's Control";
+  $('resetTitle').textContent = Q.GAME_TITLE;
+  $('bReset').textContent = '🗑 Reset ' + Q.GAME_TITLE + '…';
 
   // Build Round Picker
   $('roundPicker').innerHTML = Q.ROUNDS.map(function (r) {
@@ -361,7 +364,7 @@
     sendCmd('test-chat', { name: name, text: text }, { type: 'chat', user: 'test:' + name.toLowerCase(), name: name, text: text });
   };
   $('bReset').onclick = function () {
-    if (!confirm('Reset ALL Buzz Quiz scores and return to Coming Up?')) return;
+    if (!confirm('Reset ALL ' + Q.GAME_TITLE + ' scores and return to Coming Up?')) return;
     sendCmd('reset', { confirm: 'RESET' }, { type: 'reset' });
   };
   $('bOverlay').onclick = function () {

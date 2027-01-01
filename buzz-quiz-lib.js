@@ -7,7 +7,7 @@
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
 
-  const GAME_TITLE = 'Buzz Quiz';
+  const GAME_TITLE = 'Know It or Blow It';
   const CHANNEL = 'oasis-buzz-quiz';
   const STORE = 'oasisBuzzQuizState';
 

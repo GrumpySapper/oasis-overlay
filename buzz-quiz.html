@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Oasis Radio · Buzz Quiz Overlay</title>
+<title>Oasis Radio · Know It or Blow It Overlay</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Outfit:wght@600;800;900&display=swap" rel="stylesheet">
@@ -45,7 +45,7 @@
     box-shadow: 0 0 0 3px var(--pink), 0 10px 26px rgba(0,0,0,0.55);
   }
   .brand {
-    font: 400 30px/1 'Bungee', Impact, sans-serif;
+    font: 400 27px/1.15 'Bungee', Impact, sans-serif;
     color: var(--yellow); font-style: italic;
     text-shadow: 2px 2px 0 var(--pink), 4px 4px 0 #090428;
     letter-spacing: 0.5px;
@@ -244,13 +244,18 @@
   .r-chip small { display: block; font-size: 14px; color: #cfe8ff; font-weight: 600; margin-top: 2px; }
   .big-lb { margin-top: 16px; max-width: 580px; margin-left: auto; margin-right: auto; text-align: left; }
   .hidden { display: none !important; }
+  @media (max-width: 700px) {
+    .topbar { flex-wrap: wrap; justify-content: center; }
+    .brand { width: 100%; text-align: center; font-size: clamp(16px, 4.8vw, 26px); padding: 2px 8px 6px; }
+    .big-main { font-size: 38px; overflow-wrap: anywhere; }
+  }
 </style>
 </head>
 <body>
 <div class="conn" id="conn"></div>
 <div class="stage">
   <div class="topbar">
-    <div class="brand" id="brandTitle">⚡ BUZZ QUIZ</div>
+    <div class="brand" id="brandTitle">⚡ KNOW IT OR BLOW IT</div>
     <div class="pill" id="roundPill">OASIS RADIO LIVE</div>
     <div class="qnum" id="qNum">READY</div>
   </div>
@@ -258,7 +263,7 @@
   <!-- BIG CARD (idle / round-intro / leaderboard / ended) -->
   <div class="big-card" id="bigCard">
     <div class="big-top" id="bigTop">✦ OASIS RADIO LIVE ✦</div>
-    <div class="big-main" id="bigMain">BUZZ QUIZ!</div>
+    <div class="big-main" id="bigMain">KNOW IT OR BLOW IT!</div>
     <div class="big-sub" id="bigSub">Type A, B, C or D in chat to play!</div>
     <div class="rounds-grid" id="roundsGrid"></div>
     <div class="big-lb" id="bigLb"></div>
@@ -322,7 +327,7 @@
   </div>
 </div>
 
-<script src="buzz-quiz-lib.js?v=1"></script>
+<script src="buzz-quiz-lib.js?v=know-it-or-blow-it"></script>
 <script>
 (function () {
   const Q = window.OasisBuzzQuiz;
@@ -399,9 +404,9 @@
 
   function render(v) {
     curView = v;
-    const title = (v.gameTitle || Q.GAME_TITLE || 'Buzz Quiz').toUpperCase();
+    const title = (Q.GAME_TITLE || v.gameTitle || 'Know It or Blow It').toUpperCase();
     $('brandTitle').textContent = '⚡ ' + title;
-    document.title = 'Oasis Radio · ' + (v.gameTitle || Q.GAME_TITLE);
+    document.title = 'Oasis Radio · ' + (Q.GAME_TITLE || v.gameTitle);
 
     if (v.round) {
       $('roundPill').textContent = (v.roundEmoji || '') + ' ROUND ' + v.round + ' · ' + (v.roundName || '').toUpperCase();
