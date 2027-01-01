@@ -49,27 +49,27 @@
     },
     {
       id: 4,
-      name: 'Final Countdown',
-      short: 'Final Countdown',
-      emoji: '⏳',
-      accent: '#ffe600',
-      desc: 'Points drain from 1,000 to 0 — answer right to lock in what is left!',
-      startQ: 31,
-      endQ: 40,
-      timerSec: 20
-    },
-    {
-      id: 5,
       name: 'Demon Round',
       short: 'Demon Round',
       emoji: '😈',
       accent: '#ff3b1f',
       desc: 'Songs played BACKWARDS! Type the song title in chat — first correct wins 1,500 pts!',
-      startQ: 41,
-      endQ: 45,
+      startQ: 31,
+      endQ: 35,
       timerSec: 30,
       typed: true
-    }
+    },
+    {
+      id: 5,
+      name: 'Final Countdown',
+      short: 'Final Countdown',
+      emoji: '⏳',
+      accent: '#ffe600',
+      desc: 'Points drain from 1,000 to 0 — answer right to lock in what is left!',
+      startQ: 36,
+      endQ: 45,
+      timerSec: 20
+    },
   ];
 
   const DEMON_PROMPT = 'Name this song played BACKWARDS 😈';
@@ -114,24 +114,24 @@
     { n: 29, round: 3, q: "Which 1970s disco group had smash hits with Y.M.C.A. and In the Navy?", options: { A: "Boney M.", B: "Village People", C: "Chic", D: "KC and the Sunshine Band" }, answer: 'B', fact: "Y.M.C.A. hit UK number one in January 1979." },
     { n: 30, round: 3, q: "Which 1970s glam rock band was fronted by Marc Bolan?", options: { A: "Slade", B: "Sweet", C: "T. Rex", D: "Mud" }, answer: 'C', fact: "T. Rex had four UK number one singles in the 1970s." },
 
-    // ---- ROUND 4: FINAL COUNTDOWN (31-40) ----
-    { n: 31, round: 4, q: "Which 1982 Michael Jackson album is the best-selling album of all time?", options: { A: "Thriller", B: "Off the Wall", C: "Bad", D: "Dangerous" }, answer: 'A', fact: "Produced by Quincy Jones, Thriller won a record eight Grammys." },
-    { n: 32, round: 4, q: "Which country does the pop group ABBA come from?", options: { A: "Norway", B: "Denmark", C: "Finland", D: "Sweden" }, answer: 'D', fact: "ABBA's name is made from the first letters of Agnetha, Björn, Benny and Anni-Frid." },
-    { n: 33, round: 4, q: "Which 1987 film features the line 'Nobody puts Baby in a corner'?", options: { A: "Flashdance", B: "Dirty Dancing", C: "Footloose", D: "Grease" }, answer: 'B', fact: "Spoken by Patrick Swayze as Johnny Castle." },
-    { n: 34, round: 4, q: "Which band's 1977 album Rumours includes Go Your Own Way and The Chain?", options: { A: "Eagles", B: "Dire Straits", C: "Fleetwood Mac", D: "Supertramp" }, answer: 'C', fact: "The Chain famously became the BBC's Formula 1 theme tune!" },
-    { n: 35, round: 4, q: "Which British band released the debut album Parachutes in 2000?", options: { A: "Coldplay", B: "Keane", C: "Travis", D: "Snow Patrol" }, answer: 'A', fact: "Parachutes was released in July 2000." },
-    { n: 36, round: 4, q: "Which American city is nicknamed Music City and is famous as a centre of country music?", options: { A: "Seattle", B: "Boston", C: "Las Vegas", D: "Nashville" }, answer: 'D', fact: "Nashville, Tennessee, is home to the Grand Ole Opry." },
-    { n: 37, round: 4, q: "Which 1980s British band had hits with Baggy Trousers, House of Fun and Our House?", options: { A: "The Specials", B: "Madness", C: "Bad Manners", D: "The Beat" }, answer: 'B', fact: "Fronted by Suggs, they were famously dubbed the Nutty Boys." },
-    { n: 38, round: 4, q: "Which long-serving BBC Radio 1 DJ, known for championing new music, gave his name to countless live studio sessions?", options: { A: "Tony Blackburn", B: "Simon Bates", C: "John Peel", D: "Dave Lee Travis" }, answer: 'C', fact: "John Peel worked at BBC Radio 1 from 1967 until his death in 2004." },
-    { n: 39, round: 4, q: "Which British legend released the 1971 album Hunky Dory, featuring Life on Mars?", options: { A: "David Bowie", B: "Elton John", C: "Marc Bolan", D: "Bryan Ferry" }, answer: 'A', fact: "Life on Mars? became one of Bowie's most beloved classics." },
-    { n: 40, round: 4, q: "Which 1990s group released their debut album Spice in 1996?", options: { A: "All Saints", B: "Eternal", C: "Atomic Kitten", D: "Spice Girls" }, answer: 'D', fact: "Spice featured the single Wannabe." },
+    // ---- ROUND 4: DEMON ROUND (31-35) — songs played BACKWARDS, viewers TYPE the song title ----
+    { n: 31, round: 4, typed: true, q: DEMON_PROMPT, song: "Stairway to Heaven", artist: "Led Zeppelin", accepts: ["stairway to heaven", "stairway to heven", "stairway to heavan", "stairway"], fact: "Led Zeppelin, 1971. The most famous backmasking legend in rock!" },
+    { n: 32, round: 4, typed: true, q: DEMON_PROMPT, song: "Another One Bites the Dust", artist: "Queen", accepts: ["another one bites the dust", "another one bites dust", "bites the dust", "another 1 bites the dust"], fact: "Queen, 1980. The other famous backmasking legend!" },
+    { n: 33, round: 4, typed: true, q: DEMON_PROMPT, song: "Highway to Hell", artist: "AC/DC", accepts: ["highway to hell", "highway to the hell", "hiway to hell", "highway 2 hell"], fact: "AC/DC, 1979. From the album Highway to Hell." },
+    { n: 34, round: 4, typed: true, q: DEMON_PROMPT, song: "Hotel California", artist: "Eagles", accepts: ["hotel california", "hotel californication", "hotel califonia", "hotel cali"], fact: "Eagles, 1976. You can check out any time you like, but you can never leave!" },
+    { n: 35, round: 4, typed: true, q: DEMON_PROMPT, song: "Bohemian Rhapsody", artist: "Queen", accepts: ["bohemian rhapsody", "bohemian rapsody", "bohemian rhapshody", "bohemian", "bo rap"], fact: "Queen, 1975. Six minutes of pure opera-rock genius." },
 
-    // ---- ROUND 5: DEMON ROUND (41-45) — songs played BACKWARDS, viewers TYPE the song title ----
-    { n: 41, round: 5, typed: true, q: DEMON_PROMPT, song: "Stairway to Heaven", artist: "Led Zeppelin", accepts: ["stairway to heaven", "stairway to heven", "stairway to heavan", "stairway"], fact: "Led Zeppelin, 1971. The most famous backmasking legend in rock!" },
-    { n: 42, round: 5, typed: true, q: DEMON_PROMPT, song: "Another One Bites the Dust", artist: "Queen", accepts: ["another one bites the dust", "another one bites dust", "bites the dust", "another 1 bites the dust"], fact: "Queen, 1980. The other famous backmasking legend!" },
-    { n: 43, round: 5, typed: true, q: DEMON_PROMPT, song: "Highway to Hell", artist: "AC/DC", accepts: ["highway to hell", "highway to the hell", "hiway to hell", "highway 2 hell"], fact: "AC/DC, 1979. From the album Highway to Hell." },
-    { n: 44, round: 5, typed: true, q: DEMON_PROMPT, song: "Hotel California", artist: "Eagles", accepts: ["hotel california", "hotel californication", "hotel califonia", "hotel cali"], fact: "Eagles, 1976. You can check out any time you like, but you can never leave!" },
-    { n: 45, round: 5, typed: true, q: DEMON_PROMPT, song: "Bohemian Rhapsody", artist: "Queen", accepts: ["bohemian rhapsody", "bohemian rapsody", "bohemian rhapshody", "bohemian", "bo rap"], fact: "Queen, 1975. Six minutes of pure opera-rock genius." }
+    // ---- ROUND 5: FINAL COUNTDOWN (36-45) ----
+    { n: 36, round: 5, q: "Which 1982 Michael Jackson album is the best-selling album of all time?", options: { A: "Thriller", B: "Off the Wall", C: "Bad", D: "Dangerous" }, answer: 'A', fact: "Produced by Quincy Jones, Thriller won a record eight Grammys." },
+    { n: 37, round: 5, q: "Which country does the pop group ABBA come from?", options: { A: "Norway", B: "Denmark", C: "Finland", D: "Sweden" }, answer: 'D', fact: "ABBA's name is made from the first letters of Agnetha, Björn, Benny and Anni-Frid." },
+    { n: 38, round: 5, q: "Which 1987 film features the line 'Nobody puts Baby in a corner'?", options: { A: "Flashdance", B: "Dirty Dancing", C: "Footloose", D: "Grease" }, answer: 'B', fact: "Spoken by Patrick Swayze as Johnny Castle." },
+    { n: 39, round: 5, q: "Which band's 1977 album Rumours includes Go Your Own Way and The Chain?", options: { A: "Eagles", B: "Dire Straits", C: "Fleetwood Mac", D: "Supertramp" }, answer: 'C', fact: "The Chain famously became the BBC's Formula 1 theme tune!" },
+    { n: 40, round: 5, q: "Which British band released the debut album Parachutes in 2000?", options: { A: "Coldplay", B: "Keane", C: "Travis", D: "Snow Patrol" }, answer: 'A', fact: "Parachutes was released in July 2000." },
+    { n: 41, round: 5, q: "Which American city is nicknamed Music City and is famous as a centre of country music?", options: { A: "Seattle", B: "Boston", C: "Las Vegas", D: "Nashville" }, answer: 'D', fact: "Nashville, Tennessee, is home to the Grand Ole Opry." },
+    { n: 42, round: 5, q: "Which 1980s British band had hits with Baggy Trousers, House of Fun and Our House?", options: { A: "The Specials", B: "Madness", C: "Bad Manners", D: "The Beat" }, answer: 'B', fact: "Fronted by Suggs, they were famously dubbed the Nutty Boys." },
+    { n: 43, round: 5, q: "Which long-serving BBC Radio 1 DJ, known for championing new music, gave his name to countless live studio sessions?", options: { A: "Tony Blackburn", B: "Simon Bates", C: "John Peel", D: "Dave Lee Travis" }, answer: 'C', fact: "John Peel worked at BBC Radio 1 from 1967 until his death in 2004." },
+    { n: 44, round: 5, q: "Which British legend released the 1971 album Hunky Dory, featuring Life on Mars?", options: { A: "David Bowie", B: "Elton John", C: "Marc Bolan", D: "Bryan Ferry" }, answer: 'A', fact: "Life on Mars? became one of Bowie's most beloved classics." },
+    { n: 45, round: 5, q: "Which 1990s group released their debut album Spice in 1996?", options: { A: "All Saints", B: "Eternal", C: "Atomic Kitten", D: "Spice Girls" }, answer: 'D', fact: "Spice featured the single Wannabe." }
   ];
 
   function question(n) {
@@ -177,7 +177,7 @@
   function tol(alias) { return alias.length >= 14 ? 2 : alias.length >= 7 ? 1 : 0; }
   const T_PREFIX = /^(is it|its|it is|i think its|i think it is|i think|i reckon its|i reckon|maybe|answer|song|guess|could it be|must be|surely|thats|that is|ooh|oh)\s+/;
   const T_SUFFIX = /\s+(maybe|lol|innit|surely|song)$/;
-  const DEMON_QS = QUESTIONS.filter(function (q) { return q.round === 5; });
+  const DEMON_QS = QUESTIONS.filter(function (q) { return q.round === 4; });
   const DEMON_ALIASES = DEMON_QS.map(function (q) {
     return Array.from(new Set((q.accepts || []).concat([q.song]).map(normTitle).filter(Boolean)));
   });
@@ -188,7 +188,7 @@
   }
   // True if the chat text names this Demon Round song. Artist-only answers never count.
   function matchesTitle(q, text) {
-    if (!q || q.round !== 5) return false;
+    if (!q || q.round !== 4) return false;
     const raw = String(text == null ? '' : text);
     if (!raw.trim() || raw.length > 120) return false;
     const msg = normTitle(raw);
@@ -453,10 +453,10 @@
 
     if (type === 'chat') {
       if (S.phase !== 'open') return { ok: true, accepted: false, reason: 'closed', state: S };
-      if (S.timerExpired && S.round !== 5) return { ok: true, accepted: false, reason: 'timeup', state: S };
+      if (S.timerExpired && S.round !== 4) return { ok: true, accepted: false, reason: 'timeup', state: S };
       if (S.round === 3 && S.bomb && S.bomb.exploded) return { ok: true, accepted: false, reason: 'exploded', state: S };
 
-      if (S.round === 5) {
+      if (S.round === 4) {
         const dq = question(S.n);
         if (!dq) return { ok: true, accepted: false, reason: 'no-question', state: S };
         const text = String(action.text == null ? '' : action.text).trim();
@@ -564,7 +564,7 @@
         return S.scores[id];
       }
 
-      if (S.round === 5) {
+      if (S.round === 4) {
         // Demon Round: only the FIRST correct typed answer wins 1,500.
         const typedCorrect = allAns.filter(function (a) { return a.correct; })
           .sort(function (a, b) { return (a.correctAt || a.at) - (b.correctAt || b.at); });
@@ -635,7 +635,7 @@
           p.hits += 1;
           winners.push({ id: a.id, name: a.name, pts: pts, fastest: idx === 0 });
         });
-      } else if (S.round === 4) {
+      } else if (S.round === 5) {
         // Final Countdown: points drain from 1000 to 0 over timer; correct locks in what's left; wrong/none = 0
         correctAns.forEach(function (a, idx) {
           const frac = Math.max(0, Math.min(1, 1 - (a.elapsedMs / dur)));
@@ -654,8 +654,8 @@
         : null;
 
       S.lastReveal = {
-        correctLetter: q.round === 5 ? '' : q.answer,
-        correctText: q.round === 5 ? q.song : q.options[q.answer],
+        correctLetter: q.round === 4 ? '' : q.answer,
+        correctText: q.round === 4 ? q.song : q.options[q.answer],
         fact: q.fact || '',
         winners: winners,
         fastest: fastest,
@@ -663,7 +663,7 @@
         boom: boom,
         counts: countsOf(S.answers)
       };
-      if (q.round === 5) S.lastReveal.artist = q.artist;
+      if (q.round === 4) S.lastReveal.artist = q.artist;
       S.phase = 'revealed';
       S.seq++; S.updatedAt = t;
       return { ok: true, state: S };
@@ -685,7 +685,7 @@
 
     if (type === 'audio') {
       const cmd = String(action.cmd || '');
-      if (S.round !== 5 || !question(S.n)) return { ok: false, reason: 'audio is only for the Demon Round', state: S };
+      if (S.round !== 4 || !question(S.n)) return { ok: false, reason: 'audio is only for the Demon Round', state: S };
       if (cmd !== 'back' && cmd !== 'forward' && cmd !== 'stop') return { ok: false, reason: 'unknown audio command', state: S };
       if (cmd === 'back' && S.phase !== 'open') return { ok: false, reason: 'backwards audio plays while the question is open', state: S };
       if (cmd === 'forward' && S.phase !== 'revealed') return { ok: false, reason: 'forwards audio only after Reveal', state: S };
@@ -725,7 +725,7 @@
       openedAt: S.openedAt || 0,
       question: q ? q.q : '',
       options: q ? (q.options || null) : null,
-      typed: !!(q && q.round === 5),
+      typed: !!(q && q.round === 4),
       timerRunning: !!S.timerRunning,
       timerExpired: !!S.timerExpired,
       timerStartedAt: S.timerStartedAt || 0,
@@ -762,8 +762,8 @@
     }
 
     // Demon Round audio: backwards clip while open; forwards clip only once revealed.
-    if (S.round === 5 && q) {
-      const k = q.n - 40;
+    if (S.round === 4 && q) {
+      const k = demonIndex(q) + 1; // Audio files stay mapped to the same songs.
       if (S.phase === 'open') out.audioBack = AUDIO_BASE + 'demon-' + k + '-rev.mp3';
       if (revealed) out.audioForward = AUDIO_BASE + 'demon-' + k + '-fwd.mp3';
       if (S.audio && S.audio.n === q.n) out.audio = { id: S.audio.id, cmd: S.audio.cmd, at: S.audio.at };
@@ -775,7 +775,7 @@
     if (revealed && S.lastReveal) {
       out.correctLetter = S.lastReveal.correctLetter;
       out.correctText = S.lastReveal.correctText;
-      if (S.round === 5) out.artist = S.lastReveal.artist || (q && q.artist) || '';
+      if (S.round === 4) out.artist = S.lastReveal.artist || (q && q.artist) || '';
       out.fact = S.lastReveal.fact;
       out.winners = S.lastReveal.winners;
       out.fastest = S.lastReveal.fastest;
@@ -786,8 +786,8 @@
 
     if (full) {
       // Host-only fields (control page with valid x-key)
-      out.hostAnswer = q ? (q.round === 5 ? 'SONG' : q.answer) : '';
-      out.hostCorrectText = q ? (q.round === 5 ? (q.song + ' — ' + q.artist) : q.options[q.answer]) : '';
+      out.hostAnswer = q ? (q.round === 4 ? 'SONG' : q.answer) : '';
+      out.hostCorrectText = q ? (q.round === 4 ? (q.song + ' — ' + q.artist) : q.options[q.answer]) : '';
       out.hostFact = q ? q.fact : '';
       out.counts = countsOf(S.answers);
       out.correctSoFar = Object.values(S.answers || {}).filter(function (a) { return a.correct; }).length;

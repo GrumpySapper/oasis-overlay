@@ -79,7 +79,7 @@ body:not(.bg) .stage{background:radial-gradient(ellipse 80% 50% at 50% 15%,#102d
 #timerText{position:relative;font-size:30px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums;color:#fff}
 .timer-ring.low{--ring-color:#ff785e}
 .bar-wrap{display:none;grid-column:2 / span 2;grid-row:2;height:9px;border-radius:20px;background:rgba(180,194,230,.18);overflow:hidden;border:1px solid rgba(220,200,150,.35)}
-body[data-round="4"] .bar-wrap{display:block}
+body[data-round="5"] .bar-wrap{display:block}
 .bar-fill{height:100%;width:100%;border-radius:20px;background:linear-gradient(90deg,#a98338,#f5dc9d,#fff5d8);transition:width .12s linear}
 .countdown-pts{display:inline-block;font-size:36px;line-height:1;font-weight:800;color:var(--gold);font-variant-numeric:tabular-nums;margin-left:8px;white-space:nowrap}
 
@@ -292,9 +292,9 @@ body[data-phase="idle"] .big-main{font-family:'Cinzel',Georgia,serif}
 .bomb-box.ticking .bomb-whole{transform-origin:32px 51px;animation:wiggle .45s infinite alternate}
 .bomb-box.ticking .fuse-flash{transform-origin:136px 17px;animation:spark .23s infinite alternate}
 @media(min-width:701px){
- body:not([data-round="4"]):not([data-phase="revealed"]) #hudLeft,
- body:not([data-round="4"]):not([data-phase="revealed"]) #hudRight{grid-row:1 / span 2;align-self:center}
- body[data-round="4"]:not([data-phase="revealed"]) .hud{row-gap:10px;align-content:center}
+ body:not([data-round="5"]):not([data-phase="revealed"]) #hudLeft,
+ body:not([data-round="5"]):not([data-phase="revealed"]) #hudRight{grid-row:1 / span 2;align-self:center}
+ body[data-round="5"]:not([data-phase="revealed"]) .hud{row-gap:10px;align-content:center}
 }
 @media(max-width:700px){
  .bomb-art{flex:0 0 100px;width:100px;height:58px}
@@ -350,16 +350,16 @@ body[data-phase="idle"] .big-main{font-family:'Cinzel',Georgia,serif}
  .locked-name span{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;line-height:1.15}
 }
 
-/* ===== Demon Round (Round 5): red/ember glow within the navy & gold look ===== */
+/* ===== Demon Round (Round 4): red/ember glow within the navy & gold look ===== */
 .demon-badge{display:none;margin:10px auto 0;padding:7px 30px;font:900 26px/1.2 'Cinzel',Georgia,serif;letter-spacing:3px;color:#ffe3b0;text-align:center;
  background:linear-gradient(180deg,#5a0d08,#2a0406);border:2px solid #ff6a2a;border-radius:40px;box-shadow:0 0 18px rgba(255,70,20,.75),0 0 42px rgba(255,40,0,.35),inset 0 0 14px rgba(255,120,40,.35);animation:emberPulse 1.8s ease-in-out infinite}
-body[data-round="5"] .demon-badge{display:inline-block}
+body[data-round="4"] .demon-badge{display:inline-block}
 @keyframes emberPulse{0%,100%{box-shadow:0 0 14px rgba(255,70,20,.6),0 0 34px rgba(255,40,0,.28),inset 0 0 12px rgba(255,120,40,.3)}50%{box-shadow:0 0 26px rgba(255,90,30,.95),0 0 60px rgba(255,40,0,.5),inset 0 0 20px rgba(255,140,50,.5)}}
-body[data-round="5"] .stage{box-shadow:inset 0 0 120px rgba(200,30,0,.35),0 12px 40px rgba(0,0,0,.45)}
-body[data-round="5"] .round-lozenge{--metal:linear-gradient(180deg,#ffd9a0,#ff6a2a 45%,#8a1a08 55%,#ffb070)}
-body[data-round="5"] .opts{display:none!important}
+body[data-round="4"] .stage{box-shadow:inset 0 0 120px rgba(200,30,0,.35),0 12px 40px rgba(0,0,0,.45)}
+body[data-round="4"] .round-lozenge{--metal:linear-gradient(180deg,#ffd9a0,#ff6a2a 45%,#8a1a08 55%,#ffb070)}
+body[data-round="4"] .opts{display:none!important}
 .demon-panel{display:none;margin-top:18px;padding:26px 24px 22px;text-align:center;background:radial-gradient(ellipse at 50% 120%,rgba(255,80,20,.35),transparent 60%),linear-gradient(180deg,rgba(40,6,10,.96),rgba(8,2,12,.97));border:1px solid rgba(255,120,60,.7);box-shadow:0 0 26px rgba(255,60,10,.35),inset 0 0 30px rgba(120,10,0,.5)}
-body[data-round="5"] .demon-panel{display:block}
+body[data-round="4"] .demon-panel{display:block}
 .demon-hint{font-size:24px;font-weight:800;color:#ffe7c2;letter-spacing:.5px}
 .demon-hint b{color:#ffb347}
 .demon-wave{display:flex;justify-content:center;align-items:center;gap:6px;height:54px;margin:14px 0 6px}
@@ -373,11 +373,11 @@ body[data-round="5"] .demon-panel{display:block}
 .demon-answer .da-song{font:900 46px/1.15 'Cinzel',Georgia,serif;color:#ffe3a3;text-shadow:0 0 18px rgba(255,90,20,.7),0 3px 4px #000}
 .demon-answer .da-artist{font-size:26px;font-weight:700;color:#fff;margin-top:6px}
 .demon-answer .da-winner{font-size:24px;font-weight:800;color:#ffb347;margin-top:10px}
-body[data-round="5"][data-phase="revealed"] .demon-answer{display:block}
-body[data-round="5"][data-phase="revealed"] .demon-wave,body[data-round="5"][data-phase="revealed"] .demon-hint,body[data-round="5"][data-phase="revealed"] .demon-status{display:none}
-body[data-round="5"] .locked-strip{border-color:rgba(255,120,60,.7);background:linear-gradient(180deg,rgba(48,8,14,.96),rgba(10,3,16,.97))}
-body[data-round="5"] .locked-title{color:#ffb347}
-body[data-round="5"] .locked-name{background:linear-gradient(180deg,#6e140c,#2a0508);border-color:rgba(255,150,80,.35)}
+body[data-round="4"][data-phase="revealed"] .demon-answer{display:block}
+body[data-round="4"][data-phase="revealed"] .demon-wave,body[data-round="4"][data-phase="revealed"] .demon-hint,body[data-round="4"][data-phase="revealed"] .demon-status{display:none}
+body[data-round="4"] .locked-strip{border-color:rgba(255,120,60,.7);background:linear-gradient(180deg,rgba(48,8,14,.96),rgba(10,3,16,.97))}
+body[data-round="4"] .locked-title{color:#ffb347}
+body[data-round="4"] .locked-name{background:linear-gradient(180deg,#6e140c,#2a0508);border-color:rgba(255,150,80,.35)}
 @media(max-width:700px){.demon-badge{font-size:18px;padding:5px 18px}.demon-hint{font-size:17px}.demon-answer .da-song{font-size:30px}.demon-answer .da-artist{font-size:19px}.demon-answer .da-winner{font-size:18px}.demon-status{font-size:16px}}
 
 /* ===== Unified ember theme for every round and screen ===== */
@@ -448,7 +448,7 @@ body[data-phase="idle"] .big-main{font-size:46px;letter-spacing:0;text-wrap:bala
 
   <!-- QUESTION VIEW (open / revealed) -->
   <div id="playView" class="hidden" style="display:flex;flex-direction:column;gap:12px;">
-    <!-- Normal Timer HUD (R1, R2, R4) -->
+    <!-- Normal Timer HUD (R1, R2, R5) -->
     <div class="hud" id="timerHud">
       <div class="timer-ring" id="timerRing" aria-hidden="true"><span id="timerText">20</span></div>
       <div class="hud-row">
@@ -529,7 +529,7 @@ body[data-phase="idle"] .big-main{font-size:46px;letter-spacing:0;text-wrap:bala
   </div>
 </div>
 
-<script src="buzz-quiz-lib.js?v=music-1"></script>
+<script src="buzz-quiz-lib.js?v=order-1"></script>
 <audio id="demonAudio" preload="auto"></audio>
 <script>
 (function () {
@@ -654,7 +654,7 @@ body[data-phase="idle"] .big-main{font-size:46px;letter-spacing:0;text-wrap:bala
     if (!names.length) {
       const empty = document.createElement('div');
       empty.className = 'locked-empty';
-      empty.textContent = (curView && curView.round === 5) ? 'Type the song title in chat to join the game' : 'Type A, B, C or D in chat to join the game';
+      empty.textContent = (curView && curView.round === 4) ? 'Type the song title in chat to join the game' : 'Type A, B, C or D in chat to join the game';
       box.appendChild(empty);
     }
     $('lockedMore').classList.toggle('hidden', !more);
@@ -683,7 +683,7 @@ body[data-phase="idle"] .big-main{font-size:46px;letter-spacing:0;text-wrap:bala
       $('roundPill').textContent = 'OASIS RADIO LIVE';
       $('roundPill').style.borderColor = '#00b4ff';
     }
-    const themeBadges = {1:'FASTEST FINGER ⚡',2:'POINT STEALER 💰',3:'CHUCK THE BOMB 💣',4:'FINAL COUNTDOWN ⏳',5:'DEMON ROUND 😈'};
+    const themeBadges = {1:'FASTEST FINGER ⚡',2:'POINT STEALER 💰',3:'CHUCK THE BOMB 💣',4:'DEMON ROUND 😈',5:'FINAL COUNTDOWN ⏳'};
     let themeBadge = themeBadges[v.round] || 'OASIS RADIO LIVE 🔥';
     if (v.phase === 'idle') themeBadge = 'OASIS RADIO LIVE 🔥';
     else if (v.phase === 'leaderboard') themeBadge = 'LEADERBOARD 🏆';
@@ -772,7 +772,7 @@ body[data-phase="idle"] .big-main{font-size:46px;letter-spacing:0;text-wrap:bala
       let banner = '';
       if (v.steal) banner = 'POINT STEALER! ' + v.steal.thiefName + ' nicked ' + v.steal.amount + ' pts off ' + v.steal.victimName + '!';
       else if (v.round === 1 && v.fastest) banner = 'FASTEST FINGER: ' + v.fastest.name + ' (+' + v.fastest.pts + ' pts incl. +250 bonus!)';
-      else if (v.round === 4 && v.fastest) banner = 'TOP LOCK-IN: ' + v.fastest.name + ' locked in +' + v.fastest.pts + ' pts!';
+      else if (v.round === 5 && v.fastest) banner = 'TOP LOCK-IN: ' + v.fastest.name + ' locked in +' + v.fastest.pts + ' pts!';
       $('eventBanner').classList.toggle('hidden', !banner);
       $('eventBanner').textContent = banner;
 
@@ -814,7 +814,7 @@ body[data-phase="idle"] .big-main{font-size:46px;letter-spacing:0;text-wrap:bala
         $('hudLeft').textContent = 'TIME UP! Waiting for Reveal…';
         $('barFill').style.width = '0%';
       } else {
-        $('hudLeft').textContent = (v.round === 4) ? '1,000 PTS READY — TYPE A, B, C OR D' : (v.round === 5) ? 'TYPE THE SONG TITLE IN CHAT' : 'TYPE A, B, C OR D IN CHAT';
+        $('hudLeft').textContent = (v.round === 5) ? '1,000 PTS READY — TYPE A, B, C OR D' : (v.round === 4) ? 'TYPE THE SONG TITLE IN CHAT' : 'TYPE A, B, C OR D IN CHAT';
         $('barFill').style.width = '100%';
       }
       return;
@@ -826,11 +826,11 @@ body[data-phase="idle"] .big-main{font-size:46px;letter-spacing:0;text-wrap:bala
     const sec = Math.ceil(remMs / 1000);
     if (sec !== lastTickSec && sec > 0 && sec <= 5) { lastTickSec = sec; sfxTick(false); }
     $('barFill').style.width = (frac * 100).toFixed(1) + '%';
-    if (v.round === 4) {
+    if (v.round === 5) {
       const livePts = Math.round(1000 * frac);
       $('hudLeft').innerHTML = 'FINAL COUNTDOWN <span class="countdown-pts">' + livePts + ' PTS</span>';
     } else {
-      $('hudLeft').textContent = (v.round === 5) ? 'FIRST CORRECT TITLE WINS 1,500 PTS' : 'LOCK IN YOUR ANSWER — A, B, C OR D';
+      $('hudLeft').textContent = (v.round === 4) ? 'FIRST CORRECT TITLE WINS 1,500 PTS' : 'LOCK IN YOUR ANSWER — A, B, C OR D';
     }
   }
   // Presentation only: mirror the existing timer into the circular ring.
@@ -858,9 +858,9 @@ body[data-phase="idle"] .big-main{font-size:46px;letter-spacing:0;text-wrap:bala
   window.addEventListener('resize', alignQuestionLine);
 
 
-  // ===== Demon Round (Round 5) presentation + audio =====
+  // ===== Demon Round (Round 4) presentation + audio =====
   function renderDemon(v) {
-    if (v.round !== 5) { stopDemonAudio(); return; }
+    if (v.round !== 4) { stopDemonAudio(); return; }
     const open = v.phase === 'open';
     const st = $('demonStatus');
     if (open) {
@@ -892,7 +892,7 @@ body[data-phase="idle"] .big-main{font-size:46px;letter-spacing:0;text-wrap:bala
   function trackDemonTransition(v) {
     if (SHOT || !demonAudioEl) return;
     const qkey = String(v.round || 0) + ':' + String(v.n || 0) + ':' + String(v.openedAt || 0);
-    const playingScreen = v.round === 5 && (v.phase === 'open' || v.phase === 'revealed');
+    const playingScreen = v.round === 4 && (v.phase === 'open' || v.phase === 'revealed');
     if (qkey !== demonQuestion || !playingScreen) stopDemonAudio();
     demonQuestion = qkey;
     if (v.phase === 'revealed' && demonAudioEl.dataset.mode === 'back') stopDemonAudio();
@@ -961,12 +961,12 @@ body[data-phase="idle"] .big-main{font-size:46px;letter-spacing:0;text-wrap:bala
   let demonIntroSeen = false;
   let demonIntroReady = false;
   function trackDemonIntro(v) {
-    const active = v.round === 5 && (v.phase === 'round-intro' || v.phase === 'open');
+    const active = v.round === 4 && (v.phase === 'round-intro' || v.phase === 'open');
     if (active && !demonIntroSeen) {
       demonIntroSeen = true;
       if (demonIntroReady) sfxDemonLaugh();
     }
-    if (v.round !== 5 || v.phase === 'idle' || v.phase === 'ended') {
+    if (v.round !== 4 || v.phase === 'idle' || v.phase === 'ended') {
       demonIntroSeen = false;
       stopDemonLaugh();
     }
@@ -981,7 +981,7 @@ body[data-phase="idle"] .big-main{font-size:46px;letter-spacing:0;text-wrap:bala
     const now = Date.now();
     const run = function (a, t) { st = Q.apply(st, a, t || now, function () { return 0; }).state; };
     if (SHOT === 'locked' || SHOT === 'locked-bomb' || SHOT === 'locked-final') {
-      const round = SHOT === 'locked-bomb' ? 3 : (SHOT === 'locked-final' ? 4 : 1);
+      const round = SHOT === 'locked-bomb' ? 3 : (SHOT === 'locked-final' ? 5 : 1);
       run({ type: 'start-round', round: round }, now - 6000);
       run(round === 3 ? { type: 'start-timer', fuseSec: 28 } : { type: 'start-timer', sec: 20 }, now - 6000);
       const demoNames = ['Allie Moyet','Cassette Kev','Lizzy Beth','Disco Dave','SilverShroud','Neon Nina','Jukebox Jane','Boombox Bob','Synthwave Sue','Arcade Andy','Mixtape Mia','Vinyl Vic','Radio Rosie',' Funky Frank'.trim(),'Cheryl','Tommy Tune','Groove Goddess','DJ Derek','Maria','Paddy','Lisa Boo','Neil','Bluebell'];
@@ -991,7 +991,7 @@ body[data-phase="idle"] .big-main{font-size:46px;letter-spacing:0;text-wrap:bala
       render(Q.pub(st, false)); return;
     }
     if (SHOT === 'demon' || SHOT === 'demon-reveal') {
-      run({ type: 'start-round', round: 5 }, now - 20000);
+      run({ type: 'start-round', round: 4 }, now - 20000);
       const guesses = [['Allie Moyet','Queen'],['Cassette Kev','stairway to heaven'],['Lizzy Beth','Stairway'],['Disco Dave','led zeppelin'],['SilverShroud','Stairway To Heaven!'],['Neon Nina','heaven'],['Jukebox Jane','is it stairway to heaven'],['Boombox Bob','Stairway to Heven'],['Synthwave Sue','kashmir'],['Arcade Andy','stairway'],['Mixtape Mia','Stairway to Heaven'],['Vinyl Vic','whole lotta love'],['Radio Rosie','Stairway to heaven'],['Funky Frank','stairway to heaven'],['Cheryl','Stairway']];
       guesses.forEach(function (g, i) { run({ type: 'chat', user: 'dg' + i, name: g[0], text: g[1] }, now - 18000 + i * 300); });
       if (SHOT === 'demon-reveal') run({ type: 'reveal' }, now - 1000);
@@ -1037,7 +1037,7 @@ body[data-phase="idle"] .big-main{font-size:46px;letter-spacing:0;text-wrap:bala
       render(Q.pub(st, false)); return;
     }
     if (SHOT === 'r4-open') {
-      run({ type: 'start-round', round: 4 }, now - 7000);
+      run({ type: 'start-round', round: 5 }, now - 7000);
       run({ type: 'start-timer', sec: 20 }, now - 7000);
       run({ type: 'chat', user: 'u1', name: 'Allie Moyet', text: 'A' }, now - 3000);
       render(Q.pub(st, false)); return;

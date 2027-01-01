@@ -237,7 +237,7 @@ h1{overflow-wrap:break-word}
   </div>
 </div>
 
-<script src="buzz-quiz-lib.js?v=music-1"></script>
+<script src="buzz-quiz-lib.js?v=order-1"></script>
 <script>
 (function () {
   const Q = window.OasisBuzzQuiz;
@@ -290,7 +290,7 @@ h1{overflow-wrap:break-word}
     Q.ROUNDS.forEach(function (r) {
       html += '<div class="rhdr">' + r.emoji + ' Round ' + r.id + ': ' + esc(r.name) + '</div>';
       Q.QUESTIONS.filter(function (q) { return q.round === r.id; }).forEach(function (q) {
-        html += '<div class="qrow" data-n="' + q.n + '"><span class="qn">Q' + q.n + '</span><span>' + esc(q.round === 5 ? (q.song + ' — ' + q.artist) : q.q) + '</span><span class="qa">' + esc(q.round === 5 ? '😈' : q.answer) + '</span></div>';
+        html += '<div class="qrow" data-n="' + q.n + '"><span class="qn">Q' + q.n + '</span><span>' + esc(q.round === 4 ? (q.song + ' — ' + q.artist) : q.q) + '</span><span class="qa">' + esc(q.round === 4 ? '😈' : q.answer) + '</span></div>';
       });
     });
     $('all').innerHTML = html;
@@ -341,7 +341,7 @@ h1{overflow-wrap:break-word}
     $('players').textContent = v.players ? ('(' + v.players + ' players)') : '';
     const dbox = $('demonAudioBox');
     if (dbox) {
-      const isDemon = v.round === 5 && (v.phase === 'open' || v.phase === 'revealed');
+      const isDemon = v.round === 4 && (v.phase === 'open' || v.phase === 'revealed');
       dbox.hidden = !isDemon;
       $('bAudBack').disabled = !(isDemon && v.phase === 'open');
       $('bAudReplay').disabled = !(isDemon && v.phase === 'open');
