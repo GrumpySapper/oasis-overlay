@@ -8,7 +8,7 @@
 <title>Know It or Blow It – Grumpy's Control</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Outfit:wght@600;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800&family=Montserrat:wght@500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
   :root { --blue:#00b4ff; --orange:#ff8c00; --green:#00e676; --yellow:#ffe600; --pink:#ff2fa0; --purple:#8a3dff; }
   * { box-sizing: border-box; }
@@ -101,6 +101,31 @@
   #all .qa { margin-left: auto; color: #9fe6ff; font-weight: 800; flex-shrink: 0; }
   #all .rhdr { font-weight: 900; color: var(--yellow); padding: 8px 4px 4px; font-size: 13px; text-transform: uppercase; }
   a { color: var(--yellow); }
+
+/* Matching TV studio polish; control behaviour is unchanged. */
+:root{--blue:#b9d4ff;--orange:#e7bd72;--green:#8edbb0;--yellow:#f2cf78;--pink:#aebbd4;--purple:#36528f}
+body{background:radial-gradient(ellipse 70% 40% at 50% 0%,#102d80 0%,#071744 45%,transparent 80%),linear-gradient(180deg,#06102f,#020510);font-family:'Montserrat',system-ui,Arial,sans-serif}
+h1{font:800 clamp(25px,5vw,40px)/1.2 'Cinzel',Georgia,serif;font-style:normal;letter-spacing:1px;color:#f2cf78;text-shadow:0 2px 4px #000;margin-bottom:12px}
+.sub{color:#d6deef}
+.card{background:linear-gradient(180deg,#071b60,#020a2b);border:1px solid rgba(223,198,139,.7);border-radius:12px;box-shadow:0 8px 22px rgba(0,0,0,.4)}
+.ans-box{background:#020717;border:1px solid rgba(190,204,235,.35)}
+.rbtn{background:#071340;border-color:rgba(190,204,235,.3)}
+.rbtn.active{border-color:#f2cf78;background:#133589;box-shadow:0 0 0 1px #f2cf78}
+.b-next{background:#c4d0e6;color:#06102d}
+.b-timer{background:#a9dfc0;color:#06102d}
+.b-reveal{background:linear-gradient(180deg,#fff0bf,#e2ba64);color:#06102d}
+.b-lb{background:#24458f;color:#fff;border:1px solid #8ea6d8}
+.b-end{background:#d9c5a1}
+.b-ghost{background:#08153d;border-color:rgba(190,204,235,.35)}
+.b-danger{background:#351322;border-color:#b96d80}
+input{background:#020717;border-color:#46577f}
+.tag{background:#132653}.tag.local{background:#65502c}
+.c-pill,.c-pill.A,.c-pill.B,.c-pill.C,.c-pill.D{border:1px solid rgba(223,198,139,.55)}
+.bomb-info{background:#24180c;border-color:#bf9850}
+#all .qrow:hover{background:#10265e}
+#all .qrow.cur{background:#17377e;box-shadow:inset 4px 0 0 #f2cf78}
+#all .qa{color:#f2cf78}
+
 </style>
 </head>
 <body>
@@ -199,7 +224,7 @@
   </div>
 </div>
 
-<script src="buzz-quiz-lib.js?v=know-it-or-blow-it"></script>
+<script src="buzz-quiz-lib.js?v=tv-studio-1"></script>
 <script>
 (function () {
   const Q = window.OasisBuzzQuiz;
