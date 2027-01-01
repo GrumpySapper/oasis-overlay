@@ -466,10 +466,14 @@
         const dname = String(action.name || did).replace(/[<>]/g, '').slice(0, 40);
         const right = matchesTitle(dq, text);
         const prev = S.answers[did];
-        // First answer is locked: one typed guess per person per question.
-        if (prev) return { ok: true, accepted: false, reason: 'already-answered', state: S };
+        if (prev && (prev.correct || !right)) return { ok: true, accepted: false, reason: 'already-answered', state: S };
         // Guess text is deliberately NOT stored: only the name and whether it was right.
-        S.answers[did] = { id: did, name: dname, at: t, elapsedMs: 0, correct: right, correctAt: right ? t : 0, pts: 0, order: Object.keys(S.answers).length };
+        if (prev) {
+          prev.correct = true;
+          prev.correctAt = t;
+        } else {
+          S.answers[did] = { id: did, name: dname, at: t, elapsedMs: 0, correct: right, correctAt: right ? t : 0, pts: 0, order: Object.keys(S.answers).length };
+        }
         if (!Array.isArray(S.enteredIds)) S.enteredIds = Object.keys(S.scores || {});
         if (S.enteredIds.indexOf(did) === -1) S.enteredIds.push(did);
         S.seq++; S.updatedAt = t;
