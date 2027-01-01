@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Oasis Radio · Know It or Blow It Overlay</title>
+<title>Oasis Radio · What The Hell Is That Song? Overlay</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800;900&family=Montserrat:wght@500;600;700;800;900&display=swap" rel="stylesheet">
@@ -379,6 +379,49 @@ body[data-round="5"] .locked-strip{border-color:rgba(255,120,60,.7);background:l
 body[data-round="5"] .locked-title{color:#ffb347}
 body[data-round="5"] .locked-name{background:linear-gradient(180deg,#6e140c,#2a0508);border-color:rgba(255,150,80,.35)}
 @media(max-width:700px){.demon-badge{font-size:18px;padding:5px 18px}.demon-hint{font-size:17px}.demon-answer .da-song{font-size:30px}.demon-answer .da-artist{font-size:19px}.demon-answer .da-winner{font-size:18px}.demon-status{font-size:16px}}
+
+/* ===== Unified ember theme for every round and screen ===== */
+.demon-badge{display:inline-block;max-width:100%;overflow-wrap:anywhere}
+body .stage,body:not(.bg) .stage{
+ border-radius:8px;
+ box-shadow:inset 0 0 0 2px rgba(255,106,42,.9),inset 0 0 120px rgba(200,30,0,.35),0 0 18px rgba(255,60,10,.38),0 12px 40px rgba(0,0,0,.45);
+}
+body .round-lozenge{--metal:linear-gradient(180deg,#ffd9a0,#ff6a2a 45%,#8a1a08 55%,#ffb070)}
+body[data-phase="idle"] .topbar{display:flex}
+
+body .locked-strip,body .panel,body .big-lb{
+ background:radial-gradient(ellipse at 50% 120%,rgba(255,80,20,.28),transparent 60%),linear-gradient(180deg,rgba(48,8,14,.96),rgba(10,3,16,.97));
+ border:1px solid rgba(255,120,60,.7);
+ box-shadow:0 0 26px rgba(255,60,10,.35),inset 0 0 30px rgba(120,10,0,.4);
+}
+body .locked-title{color:#ffb347}
+body .locked-name{background:linear-gradient(180deg,#6e140c,#2a0508);border-color:rgba(255,150,80,.35)}
+body .locked-head{border-bottom-color:rgba(255,120,60,.35)}
+body .locked-more{border-color:rgba(255,120,60,.55)}
+body .panel{box-shadow:0 0 14px rgba(255,60,10,.25),inset 0 0 22px rgba(120,10,0,.35)}
+body .event-banner{--metal:linear-gradient(90deg,#8a1a08,#ff6a2a 30%,#ffb070 50%,#ff6a2a 70%,#8a1a08)}
+body .event-banner::after{background:radial-gradient(ellipse at 50% 120%,rgba(255,80,20,.4),transparent 65%),linear-gradient(180deg,#30060a,#08020c)}
+body .r-chip{--metal:linear-gradient(90deg,#8a1a08,#ff6a2a 30%,#ffb070 50%,#ff6a2a 70%,#8a1a08);filter:drop-shadow(0 0 5px rgba(255,60,10,.3))}
+body .r-chip::after{background:radial-gradient(ellipse at 50% 120%,rgba(255,80,20,.32),transparent 65%),linear-gradient(180deg,#300610,#08020c)}
+body .r-chip:last-child:nth-child(odd){grid-column:1 / -1}
+body .big-lb .row-item:not(:first-child),body .panel .row-item{background:linear-gradient(180deg,rgba(110,20,12,.55),rgba(42,5,8,.55))}
+
+/* Longer game title stays gold and fits across the overlay. */
+body .brand{font-size:34px;letter-spacing:1.5px;min-width:0}
+body[data-phase="revealed"] .brand{font-size:34px}
+body[data-phase="idle"] .big-main{font-size:58px;letter-spacing:1px}
+@media(max-width:700px){
+ body .brand,body[data-phase="revealed"] .brand{font-size:23px;letter-spacing:.5px}
+ body[data-phase="idle"] .big-main{font-size:34px;letter-spacing:0}
+}
+
+/* Keep the full answer grid and 12 locked-in names within the overlay. */
+@media(min-width:701px){
+ body .topbar{gap:10px}
+ body .demon-badge{margin-top:4px}
+ body[data-phase="open"] .q-text{min-height:112px;padding-top:18px;padding-bottom:18px}
+ body[data-phase="open"] .opts{margin-top:16px}
+}
 </style>
 </head>
 <body>
@@ -386,7 +429,7 @@ body[data-round="5"] .locked-name{background:linear-gradient(180deg,#6e140c,#2a0
 <div class="stage">
   <div class="beams" aria-hidden="true"><i></i><i></i><i></i></div>
   <div class="topbar">
-    <div class="brand-wrap"><div class="brand" id="brandTitle">KNOW IT OR BLOW IT</div></div>
+    <div class="brand-wrap"><div class="brand" id="brandTitle">WHAT THE HELL IS THAT SONG?</div></div>
     <div class="demon-badge" id="demonBadge">DEMON ROUND 😈</div>
     <div class="round-lozenge lz">
       <div class="pill" id="roundPill">OASIS RADIO LIVE</div>
@@ -397,7 +440,7 @@ body[data-round="5"] .locked-name{background:linear-gradient(180deg,#6e140c,#2a0
   <!-- BIG CARD (idle / round-intro / leaderboard / ended) -->
   <div class="big-card" id="bigCard">
     <div class="big-top" id="bigTop">✦ OASIS RADIO LIVE ✦</div>
-    <div class="big-main" id="bigMain">KNOW IT OR BLOW IT!</div>
+    <div class="big-main" id="bigMain">WHAT THE HELL IS THAT SONG?!</div>
     <div class="big-sub" id="bigSub">Type A, B, C or D in chat to play!</div>
     <div class="rounds-grid" id="roundsGrid"></div>
     <div class="big-lb" id="bigLb"></div>
@@ -486,7 +529,7 @@ body[data-round="5"] .locked-name{background:linear-gradient(180deg,#6e140c,#2a0
   </div>
 </div>
 
-<script src="buzz-quiz-lib.js?v=demon-1"></script>
+<script src="buzz-quiz-lib.js?v=ember-1"></script>
 <audio id="demonAudio" preload="auto"></audio>
 <script>
 (function () {
@@ -627,7 +670,7 @@ body[data-round="5"] .locked-name{background:linear-gradient(180deg,#6e140c,#2a0
   function render(v) {
     curView = v;
     renderLocked(v);
-    const title = (Q.GAME_TITLE || v.gameTitle || 'Know It or Blow It').toUpperCase();
+    const title = (Q.GAME_TITLE || v.gameTitle || 'What The Hell Is That Song?').toUpperCase();
     $('brandTitle').textContent = title;
     document.body.dataset.phase = v.phase;
     document.body.dataset.round = String(v.round || 0);
@@ -640,6 +683,12 @@ body[data-round="5"] .locked-name{background:linear-gradient(180deg,#6e140c,#2a0
       $('roundPill').textContent = 'OASIS RADIO LIVE';
       $('roundPill').style.borderColor = '#00b4ff';
     }
+    const themeBadges = {1:'FASTEST FINGER ⚡',2:'POINT STEALER 💰',3:'CHUCK THE BOMB 💣',4:'FINAL COUNTDOWN ⏳',5:'DEMON ROUND 😈'};
+    let themeBadge = themeBadges[v.round] || 'OASIS RADIO LIVE 🔥';
+    if (v.phase === 'idle') themeBadge = 'OASIS RADIO LIVE 🔥';
+    else if (v.phase === 'leaderboard') themeBadge = 'LEADERBOARD 🏆';
+    else if (v.phase === 'ended') themeBadge = 'CHAMPION 🏆';
+    if ($('demonBadge').textContent !== themeBadge) $('demonBadge').textContent = themeBadge;
     $('qNum').textContent = v.n ? ('Q' + v.n + ' / ' + v.total) : 'READY';
 
     const isPlay = v.phase === 'open' || v.phase === 'revealed';
@@ -661,7 +710,7 @@ body[data-round="5"] .locked-name{background:linear-gradient(180deg,#6e140c,#2a0
       $('bigLb').innerHTML = '';
       if (v.phase === 'idle') {
         $('bigTop').textContent = 'COMING UP ON OASIS RADIO';
-        $('bigMain').textContent = title + '!';
+        $('bigMain').textContent = title + (/[?!]$/.test(title) ? '' : '!');
         $('bigSub').textContent = 'Type A, B, C or D in TikTok chat — fastest fingers win!';
         $('roundsGrid').classList.remove('hidden');
         $('roundsGrid').innerHTML = Q.ROUNDS.map(function (r) {
