@@ -142,7 +142,7 @@ input{background:#020717;border-color:#46577f}
   <div>
     <!-- Round Picker -->
     <div class="card">
-      <div style="font-weight:900;font-size:15px;color:var(--yellow)">1. PICK A ROUND (play one round or all 4)</div>
+      <div style="font-weight:900;font-size:15px;color:var(--yellow)">1. PICK A ROUND (play one round or all 5)</div>
       <div class="rounds-pick" id="roundPicker"></div>
       <div class="row">
         <button class="b-start" id="bStartRound">▶ Start selected round</button>
@@ -168,6 +168,18 @@ input{background:#020717;border-color:#46577f}
         <div class="bomb-info" id="bombInfo" hidden></div>
       </div>
 
+      <div class="demon-audio" id="demonAudioBox" hidden style="margin-top:10px;padding:10px;border:1px solid #ff6a2a;border-radius:10px;background:linear-gradient(180deg,#3a0a08,#160305)">
+        <div style="font-weight:900;color:#ffb347;margin-bottom:6px">😈 DEMON ROUND AUDIO (plays on the Live overlay)</div>
+        <div class="row">
+          <button class="b-timer" id="bAudBack">▶ Play backwards</button>
+          <button class="b-ghost" id="bAudReplay">↺ Replay backwards</button>
+        </div>
+        <div class="row">
+          <button class="b-reveal" id="bAudFwd" disabled>▶ Play forwards (after Reveal)</button>
+          <button class="b-ghost" id="bAudStop">⏹ Stop audio</button>
+        </div>
+        <div class="small" id="demonAudioMsg">Clips stop by themselves after about 14 seconds.</div>
+      </div>
       <div class="row">
         <button class="b-timer" id="bTimer">⏱ Start timer</button>
         <button class="b-reveal" id="bReveal">✨ Reveal answer</button>
@@ -181,7 +193,7 @@ input{background:#020717;border-color:#46577f}
         <button class="b-prev" id="bReplay">🔁 Replay current Q</button>
       </div>
       <div class="row" style="align-items:center">
-        <input id="jumpN" type="number" min="1" max="40" placeholder="Jump to Q # (1-40)">
+        <input id="jumpN" type="number" min="1" max="45" placeholder="Jump to Q # (1-45)">
         <button class="b-ghost" id="bJump">Go to question</button>
       </div>
       <div class="row">
@@ -212,7 +224,7 @@ input{background:#020717;border-color:#46577f}
     </div>
 
     <div class="card">
-      <div style="font-weight:900">All 40 questions <span class="small">(tap any to jump)</span></div>
+      <div style="font-weight:900">All 45 questions <span class="small">(tap any to jump)</span></div>
       <div id="all"></div>
     </div>
 
@@ -224,7 +236,7 @@ input{background:#020717;border-color:#46577f}
   </div>
 </div>
 
-<script src="buzz-quiz-lib.js?v=locked-in-1"></script>
+<script src="buzz-quiz-lib.js?v=demon-1"></script>
 <script>
 (function () {
   const Q = window.OasisBuzzQuiz;
@@ -277,7 +289,7 @@ input{background:#020717;border-color:#46577f}
     Q.ROUNDS.forEach(function (r) {
       html += '<div class="rhdr">' + r.emoji + ' Round ' + r.id + ': ' + esc(r.name) + '</div>';
       Q.QUESTIONS.filter(function (q) { return q.round === r.id; }).forEach(function (q) {
-        html += '<div class="qrow" data-n="' + q.n + '"><span class="qn">Q' + q.n + '</span><span>' + esc(q.q) + '</span><span class="qa">' + q.answer + '</span></div>';
+        html += '<div class="qrow" data-n="' + q.n + '"><span class="qn">Q' + q.n + '</span><span>' + esc(q.round === 5 ? (q.song + ' — ' + q.artist) : q.q) + '</span><span class="qa">' + esc(q.round === 5 ? '😈' : q.answer) + '</span></div>';
       });
     });
     $('all').innerHTML = html;
@@ -326,6 +338,16 @@ input{background:#020717;border-color:#46577f}
     }
 
     $('players').textContent = v.players ? ('(' + v.players + ' players)') : '';
+    const dbox = $('demonAudioBox');
+    if (dbox) {
+      const isDemon = v.round === 5 && (v.phase === 'open' || v.phase === 'revealed');
+      dbox.hidden = !isDemon;
+      $('bAudBack').disabled = !(isDemon && v.phase === 'open');
+      $('bAudReplay').disabled = !(isDemon && v.phase === 'open');
+      $('bAudFwd').disabled = !(isDemon && v.phase === 'revealed');
+      if (isDemon && v.phase === 'open' && v.demonWinnerFound) $('demonAudioMsg').textContent = '😈 Someone has typed the right song! Press Reveal to show it.';
+      else if (isDemon) $('demonAudioMsg').textContent = 'Clips stop by themselves after about 14 seconds.';
+    }
     const lb = v.leaderboard || [];
     $('lb').innerHTML = lb.length
       ? lb.map(function (p, i) { return (i + 1) + '. <b>' + esc(p.name) + '</b> — ' + p.pts.toLocaleString() + ' pts (' + p.hits + ' right)'; }).join('<br>')
@@ -372,9 +394,14 @@ input{background:#020717;border-color:#46577f}
   $('bLb').onclick = function () { sendCmd('leaderboard', {}, { type: 'leaderboard' }); };
   $('bEnd').onclick = function () { sendCmd('end', {}, { type: 'end' }); };
   $('bIdle').onclick = function () { sendCmd('idle', {}, { type: 'idle' }); };
+  function demonAudio(cmd) { sendCmd('audio', { cmd: cmd }, { type: 'audio', cmd: cmd }); }
+  $('bAudBack').onclick = function () { demonAudio('back'); };
+  $('bAudReplay').onclick = function () { demonAudio('back'); };
+  $('bAudFwd').onclick = function () { demonAudio('forward'); };
+  $('bAudStop').onclick = function () { demonAudio('stop'); };
   $('bJump').onclick = function () {
     const n = parseInt($('jumpN').value, 10);
-    if (!n || n < 1 || n > 40) { msg('Enter a number 1 to 40', true); return; }
+    if (!n || n < 1 || n > Q.QUESTIONS.length) { msg('Enter a number 1 to ' + Q.QUESTIONS.length, true); return; }
     sendCmd('jump', { n: n }, { type: 'jump', n: n });
   };
   $('all').onclick = function (e) {

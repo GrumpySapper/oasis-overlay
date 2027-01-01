@@ -57,8 +57,24 @@
       startQ: 31,
       endQ: 40,
       timerSec: 20
+    },
+    {
+      id: 5,
+      name: 'Demon Round',
+      short: 'Demon Round',
+      emoji: '😈',
+      accent: '#ff3b1f',
+      desc: 'Songs played BACKWARDS! Type the song title in chat — first correct wins 1,500 pts!',
+      startQ: 41,
+      endQ: 45,
+      timerSec: 30,
+      typed: true
     }
   ];
+
+  const DEMON_PROMPT = 'Name this song played BACKWARDS 😈';
+  const DEMON_PTS = 1500;
+  const AUDIO_BASE = 'https://bob.oasisradio.live/demon/';
 
   // 40 multiple-choice questions (10 per round), 40+ UK audience, balanced A/B/C/D answers.
   const QUESTIONS = [
@@ -108,7 +124,14 @@
     { n: 37, round: 4, q: "Which 1980s British band had hits with Baggy Trousers, House of Fun and Our House?", options: { A: "The Specials", B: "Madness", C: "Bad Manners", D: "The Beat" }, answer: 'B', fact: "Fronted by Suggs, they were famously dubbed the Nutty Boys." },
     { n: 38, round: 4, q: "In Star Wars (1977), what is the name of Han Solo's spaceship?", options: { A: "USS Enterprise", B: "Slave I", C: "Millennium Falcon", D: "Nostromo" }, answer: 'C', fact: "It made the Kessel Run in less than twelve parsecs!" },
     { n: 39, round: 4, q: "Which British legend released the 1971 album Hunky Dory, featuring Life on Mars?", options: { A: "David Bowie", B: "Elton John", C: "Marc Bolan", D: "Bryan Ferry" }, answer: 'A', fact: "Life on Mars? became one of Bowie's most beloved classics." },
-    { n: 40, round: 4, q: "Which 1980s TV series starred David Hasselhoff and a talking car called KITT?", options: { A: "Miami Vice", B: "Airwolf", C: "Street Hawk", D: "Knight Rider" }, answer: 'D', fact: "KITT stood for Knight Industries Two Thousand!" }
+    { n: 40, round: 4, q: "Which 1980s TV series starred David Hasselhoff and a talking car called KITT?", options: { A: "Miami Vice", B: "Airwolf", C: "Street Hawk", D: "Knight Rider" }, answer: 'D', fact: "KITT stood for Knight Industries Two Thousand!" },
+
+    // ---- ROUND 5: DEMON ROUND (41-45) — songs played BACKWARDS, viewers TYPE the song title ----
+    { n: 41, round: 5, typed: true, q: DEMON_PROMPT, song: "Stairway to Heaven", artist: "Led Zeppelin", accepts: ["stairway to heaven", "stairway to heven", "stairway to heavan", "stairway"], fact: "Led Zeppelin, 1971. The most famous backmasking legend in rock!" },
+    { n: 42, round: 5, typed: true, q: DEMON_PROMPT, song: "Another One Bites the Dust", artist: "Queen", accepts: ["another one bites the dust", "another one bites dust", "bites the dust", "another 1 bites the dust"], fact: "Queen, 1980. The other famous backmasking legend!" },
+    { n: 43, round: 5, typed: true, q: DEMON_PROMPT, song: "Highway to Hell", artist: "AC/DC", accepts: ["highway to hell", "highway to the hell", "hiway to hell", "highway 2 hell"], fact: "AC/DC, 1979. From the album Highway to Hell." },
+    { n: 44, round: 5, typed: true, q: DEMON_PROMPT, song: "Hotel California", artist: "Eagles", accepts: ["hotel california", "hotel californication", "hotel califonia", "hotel cali"], fact: "Eagles, 1976. You can check out any time you like, but you can never leave!" },
+    { n: 45, round: 5, typed: true, q: DEMON_PROMPT, song: "Bohemian Rhapsody", artist: "Queen", accepts: ["bohemian rhapsody", "bohemian rapsody", "bohemian rhapshody", "bohemian", "bo rap"], fact: "Queen, 1975. Six minutes of pure opera-rock genius." }
   ];
 
   function question(n) {
@@ -130,6 +153,75 @@
     if (!s || s.length > 32) return null;
     const m = CHOICE_RE.exec(s);
     return m ? m[1].toUpperCase() : null;
+  }
+
+
+  function normTitle(s) {
+    let t = String(s == null ? '' : s).toLowerCase();
+    try { t = t.normalize('NFKD').replace(/[\u0300-\u036f]/g, ''); } catch (e) {}
+    t = t.replace(/&/g, ' and ').replace(/[\u2019\u2018']/g, '').replace(/\(([^)]*)\)/g, ' $1 ');
+    t = t.replace(/[^a-z0-9]+/g, ' ');
+    t = t.replace(/\b(19|20)\d\d\b/g, ' ');
+    return t.split(' ').filter(function (w) { return w && w !== 'the' && w !== 'a'; }).join(' ');
+  }
+  function lev(a, b) {
+    if (a === b) return 0; if (!a.length) return b.length; if (!b.length) return a.length;
+    let prev = []; for (let j = 0; j <= b.length; j++) prev[j] = j;
+    for (let i = 1; i <= a.length; i++) {
+      const cur = [i];
+      for (let j = 1; j <= b.length; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      prev = cur;
+    }
+    return prev[b.length];
+  }
+  function tol(alias) { return alias.length >= 14 ? 2 : alias.length >= 7 ? 1 : 0; }
+  const T_PREFIX = /^(is it|its|it is|i think its|i think it is|i think|i reckon its|i reckon|maybe|answer|song|guess|could it be|must be|surely|thats|that is|ooh|oh)\s+/;
+  const T_SUFFIX = /\s+(maybe|lol|innit|surely|song)$/;
+  const DEMON_QS = QUESTIONS.filter(function (q) { return q.round === 5; });
+  const DEMON_ALIASES = DEMON_QS.map(function (q) {
+    return Array.from(new Set((q.accepts || []).concat([q.song]).map(normTitle).filter(Boolean)));
+  });
+  const ARTIST_ONLY = ['led zeppelin', 'zeppelin', 'led zep', 'queen', 'ac dc', 'acdc', 'eagles'].map(normTitle);
+  function demonIndex(q) { return DEMON_QS.indexOf(q); }
+  function betterOtherDemon(idx, str, d) {
+    return DEMON_ALIASES.some(function (list, i) { return i !== idx && list.some(function (al) { return lev(str, al) < d; }); });
+  }
+  // True if the chat text names this Demon Round song. Artist-only answers never count.
+  function matchesTitle(q, text) {
+    if (!q || q.round !== 5) return false;
+    const raw = String(text == null ? '' : text);
+    if (!raw.trim() || raw.length > 120) return false;
+    const msg = normTitle(raw);
+    if (!msg) return false;
+    if (ARTIST_ONLY.indexOf(msg) >= 0) return false;
+    const idx = demonIndex(q);
+    const mine = DEMON_ALIASES[idx] || [];
+    let stripped = msg;
+    for (let k = 0; k < 3; k++) stripped = stripped.replace(T_PREFIX, '').replace(T_SUFFIX, '');
+    const art = normTitle(q.artist);
+    if (art) {
+      const esc = art.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      stripped = stripped.replace(new RegExp('\\s+by\\s+' + esc + '$'), '');
+      stripped = stripped.replace(new RegExp('^' + esc + '\\s+'), '');
+    }
+    if (ARTIST_ONLY.indexOf(stripped) >= 0) return false;
+    for (const al of mine) {
+      if (msg === al || stripped === al) return true;
+      const tl = tol(al);
+      if (tl && lev(stripped, al) <= tl && !betterOtherDemon(idx, stripped, lev(stripped, al))) return true;
+    }
+    const words = msg.split(' ').length;
+    const padded = ' ' + msg + ' ';
+    let best = null;
+    DEMON_ALIASES.forEach(function (list, i) {
+      list.forEach(function (al) {
+        if (al.length <= 5) return;
+        if (padded.indexOf(' ' + al + ' ') >= 0 && words <= al.split(' ').length + 5) {
+          if (!best || al.length > best.al.length) best = { i: i, al: al };
+        }
+      });
+    });
+    return !!(best && best.i === idx);
   }
 
   function emptyBomb() {
@@ -161,7 +253,8 @@
       answers: {},
       scores: {},
       lastReveal: null,
-      bomb: emptyBomb()
+      bomb: emptyBomb(),
+      audio: null
     };
   }
 
@@ -205,6 +298,7 @@
     S.timerDurationMs = (r.timerSec || 20) * 1000;
     S.answers = {};
     S.lastReveal = null;
+    if (S.audio && S.audio.cmd !== 'stop') S.audio = { id: (S.audio.id || 0) + 1, cmd: 'stop', n: q.n, at: now };
 
     if (q.round === 3) {
       // Carry forward existing bomb holder if they are still on the board, else pick a random known player
@@ -359,8 +453,32 @@
 
     if (type === 'chat') {
       if (S.phase !== 'open') return { ok: true, accepted: false, reason: 'closed', state: S };
-      if (S.timerExpired) return { ok: true, accepted: false, reason: 'timeup', state: S };
+      if (S.timerExpired && S.round !== 5) return { ok: true, accepted: false, reason: 'timeup', state: S };
       if (S.round === 3 && S.bomb && S.bomb.exploded) return { ok: true, accepted: false, reason: 'exploded', state: S };
+
+      if (S.round === 5) {
+        const dq = question(S.n);
+        if (!dq) return { ok: true, accepted: false, reason: 'no-question', state: S };
+        const text = String(action.text == null ? '' : action.text).trim();
+        if (!text) return { ok: true, accepted: false, reason: 'empty', state: S };
+        const did = String(action.user || '').trim();
+        if (!did) return { ok: true, accepted: false, reason: 'no-user', state: S };
+        const dname = String(action.name || did).replace(/[<>]/g, '').slice(0, 40);
+        const right = matchesTitle(dq, text);
+        const prev = S.answers[did];
+        if (prev && (prev.correct || !right)) return { ok: true, accepted: false, reason: 'already-answered', state: S };
+        // Guess text is deliberately NOT stored: only the name and whether it was right.
+        if (prev) {
+          prev.correct = true;
+          prev.correctAt = t;
+        } else {
+          S.answers[did] = { id: did, name: dname, at: t, elapsedMs: 0, correct: right, correctAt: right ? t : 0, pts: 0, order: Object.keys(S.answers).length };
+        }
+        if (!Array.isArray(S.enteredIds)) S.enteredIds = Object.keys(S.scores || {});
+        if (S.enteredIds.indexOf(did) === -1) S.enteredIds.push(did);
+        S.seq++; S.updatedAt = t;
+        return { ok: true, accepted: true, state: S };
+      }
 
       const choice = parseChoice(action.text);
       if (!choice) return { ok: true, accepted: false, reason: 'not-a-choice', state: S };
@@ -446,7 +564,20 @@
         return S.scores[id];
       }
 
-      if (S.round === 1) {
+      if (S.round === 5) {
+        // Demon Round: only the FIRST correct typed answer wins 1,500.
+        const typedCorrect = allAns.filter(function (a) { return a.correct; })
+          .sort(function (a, b) { return (a.correctAt || a.at) - (b.correctAt || b.at); });
+        if (typedCorrect.length) {
+          const w = typedCorrect[0];
+          w.pts = DEMON_PTS;
+          const p = ensurePlayer(w.id, w.name);
+          p.pts += DEMON_PTS;
+          p.hits += 1;
+          fastest = { id: w.id, name: w.name, pts: DEMON_PTS };
+          winners.push({ id: w.id, name: w.name, pts: DEMON_PTS, fastest: true });
+        }
+      } else if (S.round === 1) {
         // Fastest Finger: 1000 down to 100 over timer + 250 bonus to single fastest
         correctAns.forEach(function (a, idx) {
           const frac = Math.max(0, Math.min(1, 1 - (a.elapsedMs / dur)));
@@ -523,8 +654,8 @@
         : null;
 
       S.lastReveal = {
-        correctLetter: q.answer,
-        correctText: q.options[q.answer],
+        correctLetter: q.round === 5 ? '' : q.answer,
+        correctText: q.round === 5 ? q.song : q.options[q.answer],
         fact: q.fact || '',
         winners: winners,
         fastest: fastest,
@@ -532,6 +663,7 @@
         boom: boom,
         counts: countsOf(S.answers)
       };
+      if (q.round === 5) S.lastReveal.artist = q.artist;
       S.phase = 'revealed';
       S.seq++; S.updatedAt = t;
       return { ok: true, state: S };
@@ -547,6 +679,18 @@
     if (type === 'end') {
       S.phase = 'ended';
       S.timerRunning = false;
+      S.seq++; S.updatedAt = t;
+      return { ok: true, state: S };
+    }
+
+    if (type === 'audio') {
+      const cmd = String(action.cmd || '');
+      if (S.round !== 5 || !question(S.n)) return { ok: false, reason: 'audio is only for the Demon Round', state: S };
+      if (cmd !== 'back' && cmd !== 'forward' && cmd !== 'stop') return { ok: false, reason: 'unknown audio command', state: S };
+      if (cmd === 'back' && S.phase !== 'open') return { ok: false, reason: 'backwards audio plays while the question is open', state: S };
+      if (cmd === 'forward' && S.phase !== 'revealed') return { ok: false, reason: 'forwards audio only after Reveal', state: S };
+      const prevId = S.audio && S.audio.id ? S.audio.id : 0;
+      S.audio = { id: prevId + 1, cmd: cmd, n: S.n, at: t };
       S.seq++; S.updatedAt = t;
       return { ok: true, state: S };
     }
@@ -580,7 +724,8 @@
       updatedAt: S.updatedAt || 0,
       openedAt: S.openedAt || 0,
       question: q ? q.q : '',
-      options: q ? q.options : null,
+      options: q ? (q.options || null) : null,
+      typed: !!(q && q.round === 5),
       timerRunning: !!S.timerRunning,
       timerExpired: !!S.timerExpired,
       timerStartedAt: S.timerStartedAt || 0,
@@ -616,9 +761,21 @@
       out.gamePlayers = entered.size;
     }
 
+    // Demon Round audio: backwards clip while open; forwards clip only once revealed.
+    if (S.round === 5 && q) {
+      const k = q.n - 40;
+      if (S.phase === 'open') out.audioBack = AUDIO_BASE + 'demon-' + k + '-rev.mp3';
+      if (revealed) out.audioForward = AUDIO_BASE + 'demon-' + k + '-fwd.mp3';
+      if (S.audio && S.audio.n === q.n) out.audio = { id: S.audio.id, cmd: S.audio.cmd, at: S.audio.at };
+      if (S.phase === 'open') {
+        out.demonWinnerFound = Object.values(S.answers || {}).some(function (a) { return a && a.correct; });
+      }
+    }
+
     if (revealed && S.lastReveal) {
       out.correctLetter = S.lastReveal.correctLetter;
       out.correctText = S.lastReveal.correctText;
+      if (S.round === 5) out.artist = S.lastReveal.artist || (q && q.artist) || '';
       out.fact = S.lastReveal.fact;
       out.winners = S.lastReveal.winners;
       out.fastest = S.lastReveal.fastest;
@@ -629,8 +786,8 @@
 
     if (full) {
       // Host-only fields (control page with valid x-key)
-      out.hostAnswer = q ? q.answer : '';
-      out.hostCorrectText = q ? q.options[q.answer] : '';
+      out.hostAnswer = q ? (q.round === 5 ? 'SONG' : q.answer) : '';
+      out.hostCorrectText = q ? (q.round === 5 ? (q.song + ' — ' + q.artist) : q.options[q.answer]) : '';
       out.hostFact = q ? q.fact : '';
       out.counts = countsOf(S.answers);
       out.correctSoFar = Object.values(S.answers || {}).filter(function (a) { return a.correct; }).length;
@@ -649,6 +806,8 @@
     question: question,
     roundOf: roundOf,
     parseChoice: parseChoice,
+    matchesTitle: matchesTitle,
+    DEMON_PTS: DEMON_PTS,
     emptyState: emptyState,
     apply: apply,
     pub: pub

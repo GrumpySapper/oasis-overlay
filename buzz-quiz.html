@@ -349,6 +349,36 @@ body[data-phase="idle"] .big-main{font-family:'Cinzel',Georgia,serif}
  .locked-name{display:flex;align-items:center;justify-content:center;padding:5px 3px}
  .locked-name span{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;line-height:1.15}
 }
+
+/* ===== Demon Round (Round 5): red/ember glow within the navy & gold look ===== */
+.demon-badge{display:none;margin:10px auto 0;padding:7px 30px;font:900 26px/1.2 'Cinzel',Georgia,serif;letter-spacing:3px;color:#ffe3b0;text-align:center;
+ background:linear-gradient(180deg,#5a0d08,#2a0406);border:2px solid #ff6a2a;border-radius:40px;box-shadow:0 0 18px rgba(255,70,20,.75),0 0 42px rgba(255,40,0,.35),inset 0 0 14px rgba(255,120,40,.35);animation:emberPulse 1.8s ease-in-out infinite}
+body[data-round="5"] .demon-badge{display:inline-block}
+@keyframes emberPulse{0%,100%{box-shadow:0 0 14px rgba(255,70,20,.6),0 0 34px rgba(255,40,0,.28),inset 0 0 12px rgba(255,120,40,.3)}50%{box-shadow:0 0 26px rgba(255,90,30,.95),0 0 60px rgba(255,40,0,.5),inset 0 0 20px rgba(255,140,50,.5)}}
+body[data-round="5"] .stage{box-shadow:inset 0 0 120px rgba(200,30,0,.35),0 12px 40px rgba(0,0,0,.45)}
+body[data-round="5"] .round-lozenge{--metal:linear-gradient(180deg,#ffd9a0,#ff6a2a 45%,#8a1a08 55%,#ffb070)}
+body[data-round="5"] .opts{display:none!important}
+.demon-panel{display:none;margin-top:18px;padding:26px 24px 22px;text-align:center;background:radial-gradient(ellipse at 50% 120%,rgba(255,80,20,.35),transparent 60%),linear-gradient(180deg,rgba(40,6,10,.96),rgba(8,2,12,.97));border:1px solid rgba(255,120,60,.7);box-shadow:0 0 26px rgba(255,60,10,.35),inset 0 0 30px rgba(120,10,0,.5)}
+body[data-round="5"] .demon-panel{display:block}
+.demon-hint{font-size:24px;font-weight:800;color:#ffe7c2;letter-spacing:.5px}
+.demon-hint b{color:#ffb347}
+.demon-wave{display:flex;justify-content:center;align-items:center;gap:6px;height:54px;margin:14px 0 6px}
+.demon-wave i{display:block;width:9px;border-radius:5px;background:linear-gradient(180deg,#ffd27a,#ff5a1f,#8a1206);height:14px;opacity:.85}
+.demon-wave.playing i{animation:emberWave .9s ease-in-out infinite}
+.demon-wave i:nth-child(2n){animation-delay:.15s!important}.demon-wave i:nth-child(3n){animation-delay:.3s!important}.demon-wave i:nth-child(4n){animation-delay:.45s!important}.demon-wave i:nth-child(5n){animation-delay:.6s!important}
+@keyframes emberWave{0%,100%{height:12px}50%{height:50px}}
+.demon-status{font:800 22px/1.3 'Cinzel',Georgia,serif;letter-spacing:2px;color:#f2cf78;min-height:28px}
+.demon-status.winner{color:#ffcf6b;text-shadow:0 0 14px rgba(255,90,20,.9);animation:popIn .4s ease-out}
+.demon-answer{display:none;margin-top:8px}
+.demon-answer .da-song{font:900 46px/1.15 'Cinzel',Georgia,serif;color:#ffe3a3;text-shadow:0 0 18px rgba(255,90,20,.7),0 3px 4px #000}
+.demon-answer .da-artist{font-size:26px;font-weight:700;color:#fff;margin-top:6px}
+.demon-answer .da-winner{font-size:24px;font-weight:800;color:#ffb347;margin-top:10px}
+body[data-round="5"][data-phase="revealed"] .demon-answer{display:block}
+body[data-round="5"][data-phase="revealed"] .demon-wave,body[data-round="5"][data-phase="revealed"] .demon-hint,body[data-round="5"][data-phase="revealed"] .demon-status{display:none}
+body[data-round="5"] .locked-strip{border-color:rgba(255,120,60,.7);background:linear-gradient(180deg,rgba(48,8,14,.96),rgba(10,3,16,.97))}
+body[data-round="5"] .locked-title{color:#ffb347}
+body[data-round="5"] .locked-name{background:linear-gradient(180deg,#6e140c,#2a0508);border-color:rgba(255,150,80,.35)}
+@media(max-width:700px){.demon-badge{font-size:18px;padding:5px 18px}.demon-hint{font-size:17px}.demon-answer .da-song{font-size:30px}.demon-answer .da-artist{font-size:19px}.demon-answer .da-winner{font-size:18px}.demon-status{font-size:16px}}
 </style>
 </head>
 <body>
@@ -357,6 +387,7 @@ body[data-phase="idle"] .big-main{font-family:'Cinzel',Georgia,serif}
   <div class="beams" aria-hidden="true"><i></i><i></i><i></i></div>
   <div class="topbar">
     <div class="brand-wrap"><div class="brand" id="brandTitle">KNOW IT OR BLOW IT</div></div>
+    <div class="demon-badge" id="demonBadge">DEMON ROUND 😈</div>
     <div class="round-lozenge lz">
       <div class="pill" id="roundPill">OASIS RADIO LIVE</div>
       <div class="qnum" id="qNum">READY</div>
@@ -425,6 +456,16 @@ body[data-phase="idle"] .big-main{font-family:'Cinzel',Georgia,serif}
         </div>
         <div class="locked-names" id="lockedNames"></div>
       </div>
+      <div class="demon-panel lz" id="demonPanel">
+        <div class="demon-hint" id="demonHint">Type the <b>song title</b> in chat — first correct answer wins <b>1,500</b> pts!</div>
+        <div class="demon-wave" id="demonWave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="demon-status" id="demonStatus">◀◀ PLAYED BACKWARDS</div>
+        <div class="demon-answer" id="demonAnswer">
+          <div class="da-song" id="demonSong"></div>
+          <div class="da-artist" id="demonArtist"></div>
+          <div class="da-winner" id="demonWinner"></div>
+        </div>
+      </div>
       <div class="fact-bar hidden" id="factBar"></div>
     </div>
 
@@ -445,7 +486,8 @@ body[data-phase="idle"] .big-main{font-family:'Cinzel',Georgia,serif}
   </div>
 </div>
 
-<script src="buzz-quiz-lib.js?v=locked-in-1"></script>
+<script src="buzz-quiz-lib.js?v=demon-1"></script>
+<audio id="demonAudio" preload="auto"></audio>
 <script>
 (function () {
   const Q = window.OasisBuzzQuiz;
@@ -569,7 +611,7 @@ body[data-phase="idle"] .big-main{font-family:'Cinzel',Georgia,serif}
     if (!names.length) {
       const empty = document.createElement('div');
       empty.className = 'locked-empty';
-      empty.textContent = 'Type A, B, C or D in chat to join the game';
+      empty.textContent = (curView && curView.round === 5) ? 'Type the song title in chat to join the game' : 'Type A, B, C or D in chat to join the game';
       box.appendChild(empty);
     }
     $('lockedMore').classList.toggle('hidden', !more);
@@ -609,6 +651,11 @@ body[data-phase="idle"] .big-main{font-family:'Cinzel',Georgia,serif}
     prevPhase = v.phase;
     prevBoom = !!(v.bomb && v.bomb.exploded);
 
+    if (!SHOT) {
+      trackDemonIntro(v);
+      trackDemonTransition(v);
+    }
+
     if (!isPlay) {
       $('roundsGrid').classList.add('hidden');
       $('bigLb').innerHTML = '';
@@ -641,6 +688,7 @@ body[data-phase="idle"] .big-main{font-family:'Cinzel',Georgia,serif}
     }
 
     // Play view (open or revealed)
+    renderDemon(v);
     const isBomb = v.round === 3;
     $('timerHud').classList.toggle('hidden', isBomb);
     $('bombHud').classList.toggle('hidden', !isBomb || (v.bomb && v.bomb.exploded));
@@ -717,7 +765,7 @@ body[data-phase="idle"] .big-main{font-family:'Cinzel',Georgia,serif}
         $('hudLeft').textContent = 'TIME UP! Waiting for Reveal…';
         $('barFill').style.width = '0%';
       } else {
-        $('hudLeft').textContent = (v.round === 4) ? '1,000 PTS READY — TYPE A, B, C OR D' : 'TYPE A, B, C OR D IN CHAT';
+        $('hudLeft').textContent = (v.round === 4) ? '1,000 PTS READY — TYPE A, B, C OR D' : (v.round === 5) ? 'TYPE THE SONG TITLE IN CHAT' : 'TYPE A, B, C OR D IN CHAT';
         $('barFill').style.width = '100%';
       }
       return;
@@ -733,7 +781,7 @@ body[data-phase="idle"] .big-main{font-family:'Cinzel',Georgia,serif}
       const livePts = Math.round(1000 * frac);
       $('hudLeft').innerHTML = 'FINAL COUNTDOWN <span class="countdown-pts">' + livePts + ' PTS</span>';
     } else {
-      $('hudLeft').textContent = 'LOCK IN YOUR ANSWER — A, B, C OR D';
+      $('hudLeft').textContent = (v.round === 5) ? 'FIRST CORRECT TITLE WINS 1,500 PTS' : 'LOCK IN YOUR ANSWER — A, B, C OR D';
     }
   }
   // Presentation only: mirror the existing timer into the circular ring.
@@ -760,6 +808,123 @@ body[data-phase="idle"] .big-main{font-family:'Cinzel',Georgia,serif}
   if (window.ResizeObserver) new ResizeObserver(alignQuestionLine).observe($('qText'));
   window.addEventListener('resize', alignQuestionLine);
 
+
+  // ===== Demon Round (Round 5) presentation + audio =====
+  function renderDemon(v) {
+    if (v.round !== 5) { stopDemonAudio(); return; }
+    const open = v.phase === 'open';
+    const st = $('demonStatus');
+    if (open) {
+      st.textContent = v.demonWinnerFound ? '😈 WE HAVE A WINNER! 😈' : '◀◀ PLAYED BACKWARDS';
+      st.classList.toggle('winner', !!v.demonWinnerFound);
+    } else {
+      st.classList.remove('winner');
+      $('demonSong').textContent = v.correctText || '';
+      $('demonArtist').textContent = v.artist ? ('by ' + v.artist) : '';
+      const w = (v.winners || [])[0];
+      $('demonWinner').textContent = w ? ('😈 First correct: ' + w.name + ' (+' + w.pts + ' pts)') : 'Nobody got this one — the Demon wins!';
+    }
+  }
+  let demonAudioSeen = null;
+  let demonAudioReady = false;
+  const demonAudioEl = $('demonAudio');
+  function stopDemonAudio() {
+    try { if (demonAudioEl && !demonAudioEl.paused) demonAudioEl.pause(); } catch (e) {}
+    const w = $('demonWave'); if (w) w.classList.remove('playing');
+  }
+  if (demonAudioEl) {
+    demonAudioEl.addEventListener('ended', function () { const w = $('demonWave'); if (w) w.classList.remove('playing'); });
+    demonAudioEl.addEventListener('playing', function () { const w = $('demonWave'); if (w) w.classList.add('playing'); });
+  }
+
+  let demonQuestion = '';
+  let demonStopTimer = null;
+  let demonAudioInit = false;
+  function trackDemonTransition(v) {
+    if (SHOT || !demonAudioEl) return;
+    const qkey = String(v.round || 0) + ':' + String(v.n || 0) + ':' + String(v.openedAt || 0);
+    const playingScreen = v.round === 5 && (v.phase === 'open' || v.phase === 'revealed');
+    if (qkey !== demonQuestion || !playingScreen) stopDemonAudio();
+    demonQuestion = qkey;
+    if (v.phase === 'revealed' && demonAudioEl.dataset.mode === 'back') stopDemonAudio();
+    const a = v.audio;
+    const id = a ? (a.id + ':' + a.at) : null;
+    if (!demonAudioInit || !playingScreen) {
+      demonAudioInit = true;
+      if (!a || !playingScreen || !demonAudioInit) demonAudioSeen = id;
+      demonAudioSeen = id;
+      return;
+    }
+    if (!a) { demonAudioSeen = null; return; }
+    if (id === demonAudioSeen) return;
+    demonAudioSeen = id;
+    if (a.cmd === 'stop') { stopDemonAudio(); return; }
+    let url = '';
+    if (a.cmd === 'back' && v.phase === 'open') url = v.audioBack || '';
+    if (a.cmd === 'forward' && v.phase === 'revealed') url = v.audioForward || '';
+    if (!url) { stopDemonAudio(); return; }
+    stopDemonLaugh();
+    try {
+      clearTimeout(demonStopTimer);
+      demonAudioEl.pause();
+      demonAudioEl.src = url;
+      demonAudioEl.dataset.mode = a.cmd;
+      demonAudioEl.dataset.error = '';
+      const pr = demonAudioEl.play();
+      if (pr && pr.catch) pr.catch(function (e) { demonAudioEl.dataset.error = String(e && e.name || e); });
+      demonStopTimer = setTimeout(stopDemonAudio, 16000);
+    } catch (e) {}
+  }
+
+  // Short cartoon demon laugh, synthesised locally; no extra downloads.
+  let demonLaugh = [];
+  let demonLaughCount = 0;
+  function stopDemonLaugh() {
+    demonLaugh.forEach(function (o) { try { o.stop(); } catch (e) {} });
+    demonLaugh = [];
+  }
+  function sfxDemonLaugh() {
+    const c = audioCtx(); if (!c) return;
+    try {
+      stopDemonLaugh();
+      demonLaughCount++;
+      document.body.dataset.demonLaugh = String(demonLaughCount);
+      const master = c.createGain();
+      master.gain.value = 0.16;
+      master.connect(c.destination);
+      const notes = [196, 185, 174.6, 164.8, 146.8, 130.8];
+      notes.forEach(function (f, i) {
+        const t = c.currentTime + 0.03 + i * 0.19;
+        const o = c.createOscillator(), g = c.createGain(), flt = c.createBiquadFilter();
+        o.type = 'sawtooth';
+        o.frequency.setValueAtTime(f * 1.12, t);
+        o.frequency.exponentialRampToValueAtTime(f * 0.88, t + 0.16);
+        flt.type = 'bandpass'; flt.frequency.value = i % 2 ? 780 : 1050; flt.Q.value = 1.3;
+        g.gain.setValueAtTime(0.001, t);
+        g.gain.exponentialRampToValueAtTime(0.9, t + 0.025);
+        g.gain.exponentialRampToValueAtTime(0.001, t + (i === notes.length - 1 ? 0.36 : 0.16));
+        o.connect(flt); flt.connect(g); g.connect(master);
+        o.start(t); o.stop(t + 0.4);
+        demonLaugh.push(o);
+      });
+    } catch (e) {}
+  }
+  let demonIntroSeen = false;
+  let demonIntroReady = false;
+  function trackDemonIntro(v) {
+    const active = v.round === 5 && (v.phase === 'round-intro' || v.phase === 'open');
+    if (active && !demonIntroSeen) {
+      demonIntroSeen = true;
+      if (demonIntroReady) sfxDemonLaugh();
+    }
+    if (v.round !== 5 || v.phase === 'idle' || v.phase === 'ended') {
+      demonIntroSeen = false;
+      stopDemonLaugh();
+    }
+    demonIntroReady = true;
+  }
+
+
   // Deterministic QA screenshot modes (?shot=...)
   if (SHOT) {
     $('conn').classList.add('demo');
@@ -775,6 +940,15 @@ body[data-phase="idle"] .big-main{font-family:'Cinzel',Georgia,serif}
         run({ type: 'chat', user: 'demo' + i, name: name, text: ['A','B','C','D'][i % 4] }, now - 5500 + i * 100);
       });
       render(Q.pub(st, false)); return;
+    }
+    if (SHOT === 'demon' || SHOT === 'demon-reveal') {
+      run({ type: 'start-round', round: 5 }, now - 20000);
+      const guesses = [['Allie Moyet','Queen'],['Cassette Kev','stairway to heaven'],['Lizzy Beth','Stairway'],['Disco Dave','led zeppelin'],['SilverShroud','Stairway To Heaven!'],['Neon Nina','heaven'],['Jukebox Jane','is it stairway to heaven'],['Boombox Bob','Stairway to Heven'],['Synthwave Sue','kashmir'],['Arcade Andy','stairway'],['Mixtape Mia','Stairway to Heaven'],['Vinyl Vic','whole lotta love'],['Radio Rosie','Stairway to heaven'],['Funky Frank','stairway to heaven'],['Cheryl','Stairway']];
+      guesses.forEach(function (g, i) { run({ type: 'chat', user: 'dg' + i, name: g[0], text: g[1] }, now - 18000 + i * 300); });
+      if (SHOT === 'demon-reveal') run({ type: 'reveal' }, now - 1000);
+      render(Q.pub(st, false));
+      if (SHOT === 'demon') $('demonWave').classList.add('playing');
+      return;
     }
     if (SHOT === 'idle') {
       render(Q.pub(st, false)); return;
