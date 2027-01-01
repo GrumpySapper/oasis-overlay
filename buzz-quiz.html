@@ -203,7 +203,7 @@ body[data-phase="revealed"] .opt{min-height:66px;padding-top:10px;padding-bottom
 body[data-phase="revealed"] .brand{font-size:36px}
 body[data-phase="revealed"] .topbar{gap:9px}
 
-@media(max-width:700px){
+@media not all{
  .stage{padding:16px 12px 18px;gap:12px}
  .brand{font-size:27px;letter-spacing:1px;padding:3px 2px}
  .brand-wrap{gap:8px}
@@ -291,15 +291,15 @@ body[data-phase="idle"] .big-main{font-family:'Cinzel',Georgia,serif}
 .bomb-art svg{display:block;width:100%;height:100%;overflow:visible}
 .bomb-box.ticking .bomb-whole{transform-origin:32px 51px;animation:wiggle .45s infinite alternate}
 .bomb-box.ticking .fuse-flash{transform-origin:136px 17px;animation:spark .23s infinite alternate}
-@media(min-width:701px){
+@media all{
  body:not([data-round="5"]):not([data-phase="revealed"]) #hudLeft,
  body:not([data-round="5"]):not([data-phase="revealed"]) #hudRight{grid-row:1 / span 2;align-self:center}
  body[data-round="5"]:not([data-phase="revealed"]) .hud{row-gap:10px;align-content:center}
 }
-@media(max-width:700px){
+@media not all{
  .bomb-art{flex:0 0 100px;width:100px;height:58px}
 }
-@media(max-width:520px){
+@media not all{
  .opts{grid-template-columns:minmax(0,1fr)}
  .opt,body[data-phase="revealed"] .opt{min-height:54px;padding:10px 22px;font-size:19px}
  .bottom-grid{grid-template-columns:minmax(0,1fr)}
@@ -333,7 +333,7 @@ body[data-phase="idle"] .big-main{font-family:'Cinzel',Georgia,serif}
 .locked-name.pop{animation:lockedPop .4s cubic-bezier(.2,.9,.3,1.25) both}
 .locked-empty{grid-column:1 / -1;text-align:center;color:#d4dcef;font-size:18px;padding:5px}
 @keyframes lockedPop{0%{opacity:0;transform:scale(.78)}70%{opacity:1;transform:scale(1.06)}100%{opacity:1;transform:scale(1)}}
-@media(max-width:700px){
+@media not all{
  .locked-strip{margin-top:12px;padding:10px}
  .locked-head{margin-bottom:8px;padding-bottom:7px}
  .locked-title{font-size:15px;letter-spacing:1px}
@@ -345,7 +345,7 @@ body[data-phase="idle"] .big-main{font-family:'Cinzel',Georgia,serif}
  .locked-empty{font-size:14px}
 }
 
-@media(max-width:700px){
+@media not all{
  .locked-name{display:flex;align-items:center;justify-content:center;padding:5px 3px}
  .locked-name span{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;line-height:1.15}
 }
@@ -378,7 +378,7 @@ body[data-round="4"][data-phase="revealed"] .demon-wave,body[data-round="4"][dat
 body[data-round="4"] .locked-strip{border-color:rgba(255,120,60,.7);background:linear-gradient(180deg,rgba(48,8,14,.96),rgba(10,3,16,.97))}
 body[data-round="4"] .locked-title{color:#ffb347}
 body[data-round="4"] .locked-name{background:linear-gradient(180deg,#6e140c,#2a0508);border-color:rgba(255,150,80,.35)}
-@media(max-width:700px){.demon-badge{font-size:18px;padding:5px 18px}.demon-hint{font-size:17px}.demon-answer .da-song{font-size:30px}.demon-answer .da-artist{font-size:19px}.demon-answer .da-winner{font-size:18px}.demon-status{font-size:16px}}
+@media not all{.demon-badge{font-size:18px;padding:5px 18px}.demon-hint{font-size:17px}.demon-answer .da-song{font-size:30px}.demon-answer .da-artist{font-size:19px}.demon-answer .da-winner{font-size:18px}.demon-status{font-size:16px}}
 
 /* ===== Unified ember theme for every round and screen ===== */
 .demon-badge{display:inline-block;max-width:100%;overflow-wrap:anywhere}
@@ -410,23 +410,27 @@ body .big-lb .row-item:not(:first-child),body .panel .row-item{background:linear
 body .brand{font-size:34px;letter-spacing:1.5px;min-width:0}
 body[data-phase="revealed"] .brand{font-size:34px}
 body[data-phase="idle"] .big-main{font-size:46px;letter-spacing:0;text-wrap:balance}
-@media(max-width:700px){
+@media not all{
  body .brand,body[data-phase="revealed"] .brand{font-size:23px;letter-spacing:.5px}
  body[data-phase="idle"] .big-main{font-size:34px;letter-spacing:0}
 }
 
 /* Keep the full answer grid and 12 locked-in names within the overlay. */
-@media(min-width:701px){
+@media all{
  body .topbar{gap:10px}
  body .demon-badge{margin-top:4px}
  body[data-phase="open"] .q-text{min-height:112px;padding-top:18px;padding-bottom:18px}
  body[data-phase="open"] .opts{margin-top:16px}
 }
+
+/* Scale the entire quiz uniformly to fit and centre it in any browser source. */
+#quizFit{position:fixed;left:0;top:0;width:1040px;height:960px;display:flex;flex-direction:column;justify-content:center;transform-origin:0 0;z-index:1}
+body #quizFit>.stage{width:1040px;max-width:none;margin:0;flex:0 0 auto}
 </style>
 </head>
 <body>
 <div class="conn" id="conn"></div>
-<div class="stage">
+<div id="quizFit"><div class="stage">
   <div class="beams" aria-hidden="true"><i></i><i></i><i></i></div>
   <div class="topbar">
     <div class="brand-wrap"><div class="brand" id="brandTitle">WHAT THE HELL IS THAT SONG?</div></div>
@@ -527,7 +531,7 @@ body[data-phase="idle"] .big-main{font-size:46px;letter-spacing:0;text-wrap:bala
       </div>
     </div>
   </div>
-</div>
+</div></div>
 
 <script src="buzz-quiz-lib.js?v=order-1"></script>
 <audio id="demonAudio" preload="auto"></audio>
@@ -1118,6 +1122,38 @@ body[data-phase="idle"] .big-main{font-size:46px;letter-spacing:0;text-wrap:bala
   }
   setInterval(function () { if (running && Date.now() - lastData > 45000) { try { ctrl.abort(); } catch (e) {} } }, 10000);
   runSse();
+})();
+</script>
+<script>
+(function () {
+  const wrap = document.getElementById('quizFit');
+  const stage = wrap.querySelector('.stage');
+  const params = new URLSearchParams(location.search);
+  // Full backgrounds must remain attached to the viewport, outside the transformed wrapper.
+  if (params.get('bg') === '1' || params.get('test') === '1' || params.get('shot')) {
+    const beams = stage.querySelector(':scope > .beams');
+    if (beams) document.body.insertBefore(beams, wrap);
+  }
+  function fit() {
+    const vw = window.innerWidth, vh = window.innerHeight;
+    if (!vw || !vh) return;
+    const width = 1040;
+    // Keep the normal fixed design; expand only if unusually long content needs more room.
+    const height = Math.max(960, stage.offsetHeight);
+    if (wrap.style.height !== height + 'px') wrap.style.height = height + 'px';
+    const gutter = Math.min(6, vw / 20, vh / 20);
+    const scale = Math.min((vw - 2 * gutter) / width, (vh - 2 * gutter) / height);
+    const x = (vw - width * scale) / 2;
+    const y = (vh - height * scale) / 2;
+    wrap.style.transform = 'translate(' + x + 'px,' + y + 'px) scale(' + scale + ')';
+    wrap.dataset.scale = String(scale);
+  }
+  fit();
+  window.addEventListener('resize', fit);
+  window.addEventListener('orientationchange', fit);
+  if (window.visualViewport) window.visualViewport.addEventListener('resize', fit);
+  if (window.ResizeObserver) new ResizeObserver(fit).observe(stage);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
 })();
 </script>
 </body>
