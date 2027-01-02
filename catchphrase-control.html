@@ -1,0 +1,491 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Oasis Radio · Catchphrase Control</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #08122b;
+  --card: #10204a;
+  --border: rgba(244,207,106,.32);
+  --gold: #f4cf6a;
+  --cyan: #38e1ff;
+  --green: #16c97a;
+  --red: #e8455a;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; padding: 18px;
+  font-family: 'Montserrat', Arial, sans-serif;
+  background: radial-gradient(circle at top, #122966 0%, #071026 70%);
+  color: #eef4ff; min-height: 100vh;
+}
+.wrap { max-width: 1180px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+.top {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 14px 18px; border-radius: 16px; background: var(--card); border: 1.5px solid var(--border);
+}
+.top h1 { margin: 0; font-size: 22px; font-weight: 900; color: var(--gold); letter-spacing: 1px; }
+.badge {
+  display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px;
+  font-size: 12px; font-weight: 800; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.15);
+}
+.badge.ok { background: rgba(22,201,122,.18); border-color: var(--green); color: #9effcf; }
+.badge.warn { background: rgba(244,207,106,.16); border-color: var(--gold); color: #fff0b3; }
+
+.grid2 { display: grid; grid-template-columns: 1.15fr .85fr; gap: 16px; }
+@media (max-width: 900px) { .grid2 { grid-template-columns: 1fr; } }
+
+.card {
+  padding: 16px 18px; border-radius: 16px; background: var(--card);
+  border: 1.5px solid var(--border); display: flex; flex-direction: column; gap: 12px;
+}
+.card h2 {
+  margin: 0; font-size: 14px; font-weight: 900; letter-spacing: 1.5px;
+  text-transform: uppercase; color: var(--gold);
+}
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+button {
+  font-family: inherit; font-weight: 800; font-size: 13px;
+  padding: 10px 15px; border-radius: 10px; border: 1.5px solid rgba(255,255,255,.18);
+  background: #1b3678; color: #fff; cursor: pointer; transition: transform .08s, filter .12s;
+}
+button:hover { filter: brightness(1.15); }
+button:active { transform: scale(.97); }
+button.gold { background: linear-gradient(180deg, #f4cf6a, #c79022); color: #1a1000; border-color: #fff2b8; }
+button.green { background: linear-gradient(180deg, #17c979, #0c8a50); border-color: #88ffca; }
+button.red { background: linear-gradient(180deg, #e8455a, #a61d31); border-color: #ffadb8; }
+button.cyan { background: linear-gradient(180deg, #2799d4, #145e8c); border-color: #8ce2ff; }
+button.ghost { background: rgba(255,255,255,.07); }
+
+input {
+  font-family: inherit; font-size: 14px; font-weight: 600;
+  padding: 9px 12px; border-radius: 10px; border: 1.5px solid rgba(255,255,255,.22);
+  background: #081433; color: #fff; outline: none;
+}
+input:focus { border-color: var(--cyan); }
+
+/* Current clue host preview */
+.preview { display: flex; gap: 16px; align-items: flex-start; }
+.preview img {
+  width: 150px; height: 150px; border-radius: 14px; object-fit: cover;
+  border: 2.5px solid var(--gold); background: #050d24; flex-shrink: 0;
+}
+.preview-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.ans-big { font-size: 24px; font-weight: 900; color: #9effcf; }
+.ans-sub { font-size: 13px; font-weight: 700; color: var(--cyan); }
+.ans-hint { font-size: 13px; color: #d5e4ff; line-height: 1.4; background: rgba(0,0,0,.25); padding: 8px 10px; border-radius: 8px; }
+
+/* Jump grid */
+.jump-grid { display: grid; grid-template-columns: repeat(10, 1fr); gap: 6px; }
+@media (max-width: 600px) { .jump-grid { grid-template-columns: repeat(5, 1fr); } }
+.jbtn { padding: 9px 4px; text-align: center; font-size: 13px; }
+.jbtn.t-song { border-color: rgba(56,225,255,.55); }
+.jbtn.t-band { border-color: rgba(255,110,199,.55); }
+.jbtn.t-saying { border-color: rgba(244,207,106,.65); }
+.jbtn.active { background: var(--gold); color: #1a1000; border-color: #fff; }
+
+/* 3x3 Bonus tile controls */
+.tile-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; max-width: 280px; }
+.tbtn { padding: 16px 0; font-size: 20px; font-weight: 900; }
+.tbtn.open { background: #0c7a48; border-color: #7dffbf; color: #d9ffec; }
+
+.toast {
+  padding: 10px 14px; border-radius: 10px; font-size: 13px; font-weight: 700;
+  background: rgba(56,225,255,.14); border: 1px solid var(--cyan); color: #dff8ff;
+}
+.toast.err { background: rgba(232,69,90,.2); border-color: var(--red); color: #ffd4da; }
+.hidden { display: none !important; }
+
+.modal {
+  position: fixed; inset: 0; background: rgba(2,6,20,.78);
+  display: flex; align-items: center; justify-content: center; z-index: 50; padding: 16px;
+}
+.modal-box {
+  width: 100%; max-width: 440px; padding: 20px; border-radius: 16px;
+  background: #10204a; border: 2px solid var(--gold); display: flex; flex-direction: column; gap: 12px;
+}
+
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip {
+  padding: 5px 11px; border-radius: 999px; font-size: 13px; font-weight: 700;
+  background: rgba(56,225,255,.18); border: 1px solid var(--cyan);
+}
+.chip.first { background: rgba(244,207,106,.28); border-color: var(--gold); color: #fff3b8; }
+.lb-row {
+  display: flex; justify-content: space-between; padding: 7px 10px;
+  border-radius: 8px; font-size: 14px; font-weight: 700;
+}
+.lb-row:nth-child(odd) { background: rgba(255,255,255,.05); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div>
+      <h1>📺 OASIS RADIO · CATCHPHRASE CONTROL</h1>
+      <div class="row" style="margin-top:6px">
+        <span id="modeBadge" class="badge">Connecting…</span>
+        <span id="phaseBadge" class="badge warn">Phase: idle</span>
+        <span id="playersBadge" class="badge">0 players</span>
+      </div>
+    </div>
+    <div class="row">
+      <input id="showParam" placeholder="Show title (?show=)" value="Oasis Radio Live" style="width:190px">
+      <button id="bOverlay" class="cyan">Open Overlay ↗</button>
+      <button id="bKey" class="ghost">🔑 Game Key</button>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <div class="grid2">
+    <!-- Left column: Main Clue & Controls -->
+    <div class="card">
+      <h2>Current Clue (Host View — Answer Hidden on Overlay Until Reveal)</h2>
+      <div class="preview">
+        <img id="prevImg" src="images/catchphrase/mascot-bob.jpg" alt="Clue preview">
+        <div class="preview-info">
+          <div id="prevMeta" class="ans-sub">Standby — press Start Clue 1</div>
+          <div id="prevAns" class="ans-big">—</div>
+          <div id="prevSub" class="ans-sub"></div>
+          <div id="prevHint" class="ans-hint">Press Start Clue 1 or pick any clue 1–20 below.</div>
+        </div>
+      </div>
+
+      <div class="row">
+        <button id="bStart" class="gold">▶ Start Clue 1</button>
+        <button id="bPrev">◀ Prev</button>
+        <button id="bNext" class="cyan">Next ▶</button>
+        <button id="bReveal" class="green">★ Reveal Answer</button>
+      </div>
+
+      <div class="row">
+        <span style="font-size:12px;font-weight:800;color:var(--gold);text-transform:uppercase">Timer:</span>
+        <button class="ghost" data-timer="15">15s</button>
+        <button class="ghost" data-timer="30">30s</button>
+        <button class="ghost" data-timer="45">45s</button>
+        <button class="ghost" data-timer="60">60s</button>
+        <button id="bTimerStop" class="ghost">Stop</button>
+        <span id="timerView" class="badge"></span>
+      </div>
+
+      <div class="row">
+        <button id="bLb" class="gold">🏆 Leaderboard</button>
+        <button id="bEnd" class="ghost">🏁 End Game</button>
+        <button id="bIdle" class="ghost">⏸ Idle / Hide</button>
+        <button id="bReset" class="red" style="margin-left:auto">🗑 Reset All</button>
+      </div>
+
+      <h2>Jump to Clue (1–7 Songs · 8–14 Bands · 15–20 Sayings)</h2>
+      <div id="jumpGrid" class="jump-grid"></div>
+    </div>
+
+    <!-- Right column: 9-Square Bonus Board + Test Chat + Live Winners -->
+    <div style="display:flex;flex-direction:column;gap:16px">
+      <div class="card">
+        <h2>★ 9-Square Bonus Board</h2>
+        <div class="row" style="justify-content:space-between">
+          <div id="bonusMeta" class="ans-sub">Bonus Answer: Over the Moon</div>
+          <span id="bonusPrizeBadge" class="badge warn">Prize: 3,000 pts</span>
+        </div>
+        <div class="row" style="align-items:flex-start;gap:16px">
+          <div id="tileGrid" class="tile-grid"></div>
+          <div style="display:flex;flex-direction:column;gap:8px;flex:1">
+            <button id="bBonusStart" class="gold">▶ Show Bonus Board</button>
+            <button id="bBonusAll" class="cyan">Uncover All 9</button>
+            <button id="bBonusReveal" class="green">★ Reveal Bonus</button>
+            <button id="bBonusReset" class="ghost">↺ Reset 9 Tiles</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Test Chat (Simulate Viewer Guess)</h2>
+        <div class="row">
+          <input id="tName" placeholder="Viewer name" value="Sarah" style="width:130px">
+          <input id="tText" placeholder="Typed guess…" style="flex:1">
+          <button id="bTest" class="cyan">Send</button>
+        </div>
+        <h2 style="margin-top:6px">Got It This Round (<span id="corrCnt">0</span>)</h2>
+        <div id="corrChips" class="chips"></div>
+      </div>
+
+      <div class="card">
+        <h2>🏆 Running Leaderboard</h2>
+        <div id="lbRows"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Game Key Modal -->
+<div id="keyModal" class="modal hidden">
+  <div class="modal-box">
+    <h2 style="margin:0;color:var(--gold)">🔑 Enter Bob Game Key</h2>
+    <div style="font-size:13px;color:#cfe0ff">Same key as WTHITS / Puzzle Quiz / Name That Tune (stored locally as <code>marbleKey</code>).</div>
+    <input id="keyInput" type="password" placeholder="Paste game-key.txt value…">
+    <div class="row" style="justify-content:flex-end">
+      <button id="cancelKey" class="ghost">Cancel</button>
+      <button id="saveKey" class="gold">Save Key</button>
+    </div>
+  </div>
+</div>
+
+<script src="catchphrase-lib.js"></script>
+<script>
+(function () {
+  const Q = window.OasisCatchphrase;
+  const q = new URLSearchParams(location.search);
+  const BOX = q.get('box') || 'https://bob.oasisradio.live';
+  const LOCAL_ONLY = q.get('local') === '1';
+  const VER = q.get('v') ? ('?v=' + encodeURIComponent(q.get('v'))) : '';
+  const $ = function (id) { return document.getElementById(id); };
+
+  let KEY = localStorage.getItem('marbleKey') || '';
+  let mode = LOCAL_ONLY ? 'local' : 'api';
+  let localState = Q.emptyState();
+  let curPub = Q.pub(localState, true);
+  const bc = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel(Q.CHANNEL) : null;
+
+  function keyHdr() { return KEY ? { 'x-key': KEY } : {}; }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' })[c];
+    });
+  }
+  function toast(text, err) {
+    const el = $('toast');
+    el.textContent = text;
+    el.className = 'toast' + (err ? ' err' : '');
+    clearTimeout(el._t);
+    el._t = setTimeout(function () { el.classList.add('hidden'); }, 4000);
+  }
+  function showKey(v) { $('keyModal').classList.toggle('hidden', !v); if (v) $('keyInput').focus(); }
+
+  // Build 20 jump buttons
+  const jg = $('jumpGrid');
+  Q.QUESTIONS.forEach(function (item) {
+    const b = document.createElement('button');
+    b.className = 'jbtn t-' + item.type;
+    b.dataset.n = String(item.n);
+    b.textContent = String(item.n);
+    b.title = '#' + item.n + ' (' + item.type + '): ' + item.answer;
+    b.onclick = function () { act('jump', { n: item.n }); };
+    jg.appendChild(b);
+  });
+
+  // Build 9 bonus tile buttons
+  const tg = $('tileGrid');
+  for (let i = 1; i <= 9; i++) {
+    const b = document.createElement('button');
+    b.className = 'tbtn';
+    b.dataset.tile = String(i);
+    b.textContent = String(i);
+    b.onclick = function () { act('bonus-tile', { tile: i, mode: 'toggle' }); };
+    tg.appendChild(b);
+  }
+
+  function publishLocal() {
+    try { localStorage.setItem(Q.STORE, JSON.stringify(localState)); } catch (e) {}
+    const pub = Q.pub(localState, false);
+    if (bc) bc.postMessage({ type: 'state', state: pub });
+    render(Q.pub(localState, true));
+  }
+
+  async function api(path, body) {
+    const r = await fetch(BOX + '/api/catchphrase/' + path, {
+      method: 'POST',
+      headers: Object.assign({ 'Content-Type': 'application/json' }, keyHdr()),
+      body: JSON.stringify(body || {})
+    });
+    const d = await r.json().catch(function () { return { ok: false, error: 'HTTP ' + r.status }; });
+    if (r.status === 401 || r.status === 403) showKey(true);
+    return d;
+  }
+
+  async function act(type, extra) {
+    if (mode === 'local') {
+      const r = Q.apply(localState, Object.assign({ type: type }, extra || {}), Date.now());
+      if (r.ok === false) { toast(r.reason || 'Not possible', true); return; }
+      localState = r.state;
+      publishLocal();
+      return;
+    }
+    const r = await api(type, extra);
+    if (!r.ok) { toast('❌ ' + (r.error || 'Action failed'), true); return; }
+    if (r.state) render(r.state);
+    else poll();
+  }
+
+  function render(st) {
+    if (!st || !st.phase) return;
+    curPub = st;
+    $('modeBadge').textContent = mode === 'api' ? '● Linked to Bob' : '● Local Demo';
+    $('modeBadge').className = 'badge ' + (mode === 'api' ? 'ok' : 'warn');
+    $('phaseBadge').textContent = 'Phase: ' + st.phase + (st.n ? (' · Clue #' + st.n) : '');
+    $('playersBadge').textContent = (st.players || 0) + ' players';
+
+    const isBonus = st.phase === 'bonus' || st.phase === 'bonus-revealed';
+    if (isBonus) {
+      $('prevImg').src = st.bonusImage + VER;
+      $('prevMeta').textContent = '★ 9-SQUARE BONUS BOARD · ' + (st.bonusTiles || []).length + '/9 tiles uncovered';
+      $('prevAns').textContent = (st.bonusAnswer && st.bonusAnswer.text) || st.bonusAnswerText || Q.BONUS.answer;
+      $('prevSub').textContent = (st.bonusAnswer && st.bonusAnswer.subtitle) || Q.BONUS.subtitle;
+      $('prevHint').textContent = 'Host hint: ' + ((st.bonusAnswer && st.bonusAnswer.hint) || Q.BONUS.hint);
+    } else if (st.n >= 1) {
+      const qLocal = Q.question(st.n);
+      $('prevImg').src = st.image + VER;
+      $('prevMeta').textContent = 'CLUE ' + st.n + ' OF ' + st.total + ' · ' + (st.typeLabel || '');
+      $('prevAns').textContent = (st.answer && st.answer.text) || st.answerText || (qLocal ? qLocal.answer : '—');
+      $('prevSub').textContent = (st.answer && st.answer.subtitle) || st.subtitle || (qLocal ? qLocal.subtitle : '');
+      $('prevHint').textContent = 'Host hint: ' + ((st.answer && st.answer.hint) || (qLocal ? qLocal.hint : ''));
+    } else {
+      $('prevImg').src = 'images/catchphrase/mascot-bob.jpg' + VER;
+      $('prevMeta').textContent = 'Idle — overlay standing by';
+      $('prevAns').textContent = 'Ready to play!';
+      $('prevSub').textContent = '20 Picture Clues + 9-Square Bonus Board';
+      $('prevHint').textContent = 'Press Start Clue 1 when ready.';
+    }
+
+    // Highlight active jump button
+    jg.querySelectorAll('.jbtn').forEach(function (b) {
+      b.classList.toggle('active', !isBonus && parseInt(b.dataset.n, 10) === st.n);
+    });
+
+    // Bonus tiles state
+    const openSet = new Set(st.bonusTiles || []);
+    $('bonusPrizeBadge').textContent = '1st Wins: ' + Number(st.bonusPrize || 0).toLocaleString() + ' pts';
+    tg.querySelectorAll('.tbtn').forEach(function (b) {
+      b.classList.toggle('open', openSet.has(parseInt(b.dataset.tile, 10)));
+    });
+
+    // Correct strip
+    const corr = st.correct || [];
+    $('corrCnt').textContent = String(corr.length);
+    $('corrChips').innerHTML = corr.length
+      ? corr.map(function (c, i) { return '<span class="chip' + (i === 0 ? ' first' : '') + '">' + (i === 0 ? '👑 ' : '') + esc(c.name) + ' (+' + c.pts + ')</span>'; }).join('')
+      : '<span style="opacity:.65;font-size:13px">No correct answers yet</span>';
+
+    // Leaderboard
+    const lb = st.leaderboard || [];
+    $('lbRows').innerHTML = lb.length
+      ? lb.map(function (r, i) {
+          return '<div class="lb-row"><span>' + (i + 1) + '. ' + esc(r.name) + ' (' + r.hits + ')</span><span style="color:var(--gold)">' + Number(r.pts).toLocaleString() + ' pts</span></div>';
+        }).join('')
+      : '<div style="opacity:.65;font-size:13px">No scores yet</div>';
+  }
+
+  setInterval(function () {
+    const tv = $('timerView');
+    if (curPub && curPub.timerEndsAt && (curPub.phase === 'open' || curPub.phase === 'bonus')) {
+      const rem = Math.max(0, Math.ceil((curPub.timerEndsAt - Date.now()) / 1000));
+      tv.textContent = rem > 0 ? ('⏱ ' + rem + 's left') : "⏱ Time's up";
+    } else {
+      tv.textContent = 'Timer off';
+    }
+  }, 300);
+
+  // Wire buttons
+  $('bStart').onclick = function () { act('start'); };
+  $('bPrev').onclick = function () { act('prev'); };
+  $('bNext').onclick = function () { act('next'); };
+  $('bReveal').onclick = function () { act('reveal'); };
+  $('bLb').onclick = function () { act('leaderboard'); };
+  $('bEnd').onclick = function () { act('end'); };
+  $('bIdle').onclick = function () { act('idle'); };
+  $('bTimerStop').onclick = function () { act('timer-stop'); };
+  document.querySelectorAll('[data-timer]').forEach(function (b) {
+    b.onclick = function () { act('timer-start', { seconds: parseInt(b.dataset.timer, 10) }); };
+  });
+  $('bBonusStart').onclick = function () { act('bonus-start'); };
+  $('bBonusAll').onclick = function () { act('bonus-all'); };
+  $('bBonusReveal').onclick = function () { act('bonus-reveal'); };
+  $('bBonusReset').onclick = function () { act('bonus-reset'); };
+
+  $('bReset').onclick = function () {
+    const c = prompt('Type RESET to wipe all Catchphrase scores and return to idle:');
+    if (c === 'RESET') act('reset', { confirm: 'RESET' });
+  };
+
+  $('bTest').onclick = async function () {
+    const name = $('tName').value.trim() || 'Test Viewer';
+    const text = $('tText').value.trim();
+    if (!text) return;
+    let r;
+    if (mode === 'local') {
+      r = Q.apply(localState, { type: 'chat', user: 'test:' + name.toLowerCase(), name: name, text: text }, Date.now());
+      if (r.accepted) { localState = r.state; publishLocal(); }
+    } else {
+      r = await api('test-chat', { name: name, text: text });
+      poll();
+    }
+    toast(r && r.accepted
+      ? ('✅ Correct! +' + r.pts + ' pts for ' + name)
+      : ('❌ Not accepted (' + ((r && (r.reason || r.error)) || 'wrong') + ')'), !(r && r.accepted));
+    $('tText').value = '';
+    $('tText').focus();
+  };
+  $('tText').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('bTest').click(); });
+
+  $('bOverlay').onclick = function () {
+    const showVal = encodeURIComponent($('showParam').value.trim() || 'Oasis Radio Live');
+    const url = 'catchphrase.html?' + (mode === 'local' ? 'local=1&' : '') + 'bg=1&show=' + showVal + (q.get('v') ? '&v=' + encodeURIComponent(q.get('v')) : '');
+    window.open(url, '_blank', 'noopener');
+  };
+
+  $('bKey').onclick = function () { showKey(true); };
+  $('cancelKey').onclick = function () { showKey(false); };
+  $('saveKey').onclick = function () {
+    const k = $('keyInput').value.trim();
+    if (!k) return;
+    KEY = k;
+    localStorage.setItem('marbleKey', k);
+    $('keyInput').value = '';
+    showKey(false);
+    toast('✅ Game key saved');
+    poll();
+  };
+
+  async function poll() {
+    if (mode !== 'api') return;
+    try {
+      const r = await fetch(BOX + '/api/catchphrase/state', { headers: keyHdr(), cache: 'no-store' });
+      if (r.ok) {
+        const s = await r.json();
+        if (s && s.phase) { render(s); return true; }
+      }
+    } catch (e) {}
+    return false;
+  }
+
+  if (bc) bc.onmessage = function (e) { if (e.data && e.data.type === 'sync' && mode === 'local') publishLocal(); };
+  try {
+    const saved = JSON.parse(localStorage.getItem(Q.STORE) || 'null');
+    if (saved && saved.phase) localState = saved;
+  } catch (e) {}
+
+  if (LOCAL_ONLY) {
+    render(Q.pub(localState, true));
+  } else {
+    poll().then(function (ok) {
+      if (ok) {
+        toast('✅ Linked to Bob');
+        if (!KEY) showKey(true);
+      } else {
+        mode = 'local';
+        render(Q.pub(localState, true));
+      }
+    });
+    setInterval(poll, 2000);
+  }
+})();
+</script>
+</body>
+</html>

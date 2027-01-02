@@ -1,0 +1,683 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Oasis Radio · Catchphrase Overlay</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800;900&family=Montserrat:wght@600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --gold1: #fff6d1;
+  --gold2: #f4cf6a;
+  --gold3: #c7932b;
+  --gold4: #7a5410;
+  --royal1: #13399e;
+  --royal2: #071b59;
+  --royal3: #020926;
+  --emerald: #10d884;
+  --cyan: #38e1ff;
+  --pink: #ff4fa3;
+}
+* { box-sizing: border-box; }
+html, body {
+  margin: 0; padding: 0; width: 100%; height: 100%;
+  font-family: 'Montserrat', Arial, sans-serif;
+  color: #fff; background: transparent; overflow: hidden;
+}
+body.bg {
+  background: radial-gradient(ellipse 75% 55% at 50% 25%, #163ba8 0%, #091c5c 45%, #030a24 80%, #01030c 100%);
+}
+.conn {
+  position: fixed; top: 10px; right: 12px; width: 10px; height: 10px;
+  border-radius: 50%; background: #ff4757; z-index: 50; opacity: .7;
+}
+.conn.ok, .conn.demo { opacity: 0; }
+
+/* Scaled virtual canvas: 1080x1920 portrait or 1920x1080 landscape */
+#stage {
+  position: fixed; top: 0; left: 0;
+  width: 1080px; height: 1920px;
+  transform-origin: 0 0;
+  display: flex; flex-direction: column;
+  padding: 36px 40px 36px;
+  gap: 20px;
+  isolation: isolate;
+}
+body.land #stage {
+  width: 1920px; height: 1080px;
+  padding: 26px 44px 26px;
+  gap: 16px;
+}
+body:not(.bg) #stage::before {
+  content: ""; position: absolute; inset: 16px;
+  border-radius: 28px; z-index: -2;
+  background: radial-gradient(ellipse 80% 55% at 50% 20%, rgba(20,58,166,.95) 0%, rgba(7,25,84,.96) 55%, rgba(2,9,38,.98) 100%);
+  border: 3px solid rgba(244,207,106,.65);
+  box-shadow: 0 20px 60px rgba(0,0,0,.65), inset 0 0 40px rgba(56,225,255,.15);
+}
+body.idle-hide #stage { opacity: 0; pointer-events: none; transition: opacity .35s; }
+
+/* Studio light beams */
+.beams {
+  position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: -1;
+  border-radius: 28px;
+}
+.beams i {
+  position: absolute; top: -10%; width: 32%; height: 120%;
+  background: linear-gradient(180deg, rgba(125,180,255,.22), rgba(75,130,255,.05) 60%, transparent);
+  clip-path: polygon(45% 0, 55% 0, 100% 100%, 0 100%);
+  filter: blur(10px);
+}
+.beams i:nth-child(1) { left: 4%; transform: rotate(-22deg); transform-origin: top center; }
+.beams i:nth-child(2) { right: 4%; transform: rotate(22deg); transform-origin: top center; }
+.beams i:nth-child(3) { left: 34%; opacity: .35; }
+
+/* Header */
+.hdr {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 20px; position: relative; z-index: 2;
+}
+.hdr-left { display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 0; }
+.show-name {
+  font-size: 20px; font-weight: 800; letter-spacing: 3px; text-transform: uppercase;
+  color: var(--cyan); text-shadow: 0 2px 10px rgba(0,0,0,.7);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.brand {
+  font: 900 62px/1.02 'Cinzel', Georgia, serif;
+  letter-spacing: 4px; text-transform: uppercase;
+  background: linear-gradient(180deg, #fffdf0 0%, #f8df8c 30%, #d39d34 55%, #fff0b8 62%, #e0ae47 82%, #9a6d16 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 3px 0 #1b1102) drop-shadow(0 6px 14px rgba(0,0,0,.7));
+}
+body.land .brand { font-size: 54px; }
+.tagline {
+  font-size: 18px; font-weight: 700; letter-spacing: 2.5px; text-transform: uppercase;
+  color: #f8e5a7; opacity: .92;
+}
+
+/* Bob The Bot Mascot Badge */
+.mascot-card {
+  display: flex; align-items: center; gap: 14px;
+  padding: 10px 18px 10px 10px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, rgba(16,46,136,.92), rgba(4,16,58,.96));
+  border: 3px solid var(--gold2);
+  box-shadow: 0 8px 26px rgba(0,0,0,.55), inset 0 0 18px rgba(244,207,106,.22);
+  flex-shrink: 0;
+  animation: bobFloat 3.6s ease-in-out infinite;
+}
+@keyframes bobFloat {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-6px); }
+}
+.mascot-pic {
+  width: 92px; height: 92px; border-radius: 50%; object-fit: cover;
+  border: 3px solid #fff3c4;
+  box-shadow: 0 0 18px rgba(56,225,255,.55);
+  background: #061444;
+}
+body.land .mascot-pic { width: 82px; height: 82px; }
+.mascot-meta { display: flex; flex-direction: column; gap: 2px; }
+.mascot-name { font-size: 18px; font-weight: 900; letter-spacing: 1px; color: var(--gold1); }
+.mascot-sub { font-size: 13px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: var(--cyan); }
+
+/* Meta strip: Clue # + Category + Timer / Bonus Prize */
+.meta-bar {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 14px; flex-wrap: wrap;
+}
+.pill {
+  display: inline-flex; align-items: center; gap: 10px;
+  padding: 11px 22px; border-radius: 999px;
+  font-size: 20px; font-weight: 800; letter-spacing: 1.5px; text-transform: uppercase;
+  background: linear-gradient(180deg, #1640b8 0%, #09216d 100%);
+  border: 2.5px solid var(--gold2);
+  box-shadow: 0 6px 18px rgba(0,0,0,.45);
+}
+.pill.type-song { border-color: #38e1ff; color: #ccf7ff; }
+.pill.type-band { border-color: #ff6ec7; color: #ffd9f0; }
+.pill.type-saying { border-color: #ffd859; color: #fff4c2; }
+.pill.bonus-pill {
+  background: linear-gradient(180deg, #d98a00 0%, #8a4b00 100%);
+  border-color: #fff2b2; color: #fff;
+  box-shadow: 0 0 24px rgba(255,204,51,.55);
+}
+.pill.timer-pill {
+  background: linear-gradient(180deg, #d42646 0%, #7d0d22 100%);
+  border-color: #ffbeca; color: #fff; min-width: 130px; justify-content: center;
+}
+.pill.timer-pill.urgent { animation: pulseFast .6s ease-in-out infinite; }
+@keyframes pulseFast { 0%,100% { transform: scale(1); } 50% { transform: scale(1.07); } }
+
+/* Main body layout (vertical in portrait, 2-column in landscape) */
+.main-area {
+  flex: 1; min-height: 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 20px; position: relative;
+}
+body.land .main-area {
+  flex-direction: row; align-items: stretch; justify-content: center; gap: 36px;
+}
+
+/* Picture TV Monitor Frame */
+.monitor-wrap {
+  position: relative;
+  width: 900px; height: 900px; max-width: 100%;
+  flex-shrink: 0;
+  padding: 16px;
+  border-radius: 30px;
+  background: linear-gradient(135deg, #fff5c8 0%, #e5b74b 24%, #875e15 50%, #f7d97b 76%, #996d1b 100%);
+  box-shadow: 0 18px 50px rgba(0,0,0,.7), 0 0 36px rgba(244,207,106,.35);
+}
+body.land .monitor-wrap {
+  width: 780px; height: 780px;
+  align-self: center;
+}
+.monitor-inner {
+  position: relative; width: 100%; height: 100%;
+  border-radius: 18px; overflow: hidden;
+  background: #040d2e;
+  box-shadow: inset 0 0 24px rgba(0,0,0,.75);
+}
+.clue-img {
+  width: 100%; height: 100%; object-fit: cover; display: block;
+  transition: transform .4s ease;
+}
+
+/* 9-Square Bonus Board Grid */
+.bonus-grid {
+  position: absolute; inset: 0;
+  display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr);
+  gap: 6px; padding: 6px;
+  pointer-events: none;
+}
+.b-tile {
+  position: relative;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: 12px;
+  background: linear-gradient(145deg, #1b4ed8 0%, #0b2478 52%, #051347 100%);
+  border: 4px solid #f5cf6b;
+  box-shadow: inset 0 0 24px rgba(56,225,255,.28), 0 6px 16px rgba(0,0,0,.6);
+  font: 900 92px/1 'Cinzel', Georgia, serif;
+  color: #fff3bd;
+  text-shadow: 0 4px 0 #4d3000, 0 8px 18px rgba(0,0,0,.7);
+  transition: transform .55s cubic-bezier(.2,.85,.3,1.15), opacity .45s ease;
+  backface-visibility: hidden;
+}
+.b-tile::after {
+  content: ""; position: absolute; inset: 8px;
+  border-radius: 7px; border: 1.5px solid rgba(255,243,189,.35);
+}
+.b-tile.open {
+  transform: scale(0.35) rotateY(90deg);
+  opacity: 0;
+}
+
+/* Side / Bottom panel */
+.side-col {
+  width: 100%; display: flex; flex-direction: column; gap: 18px;
+  flex: 1; min-width: 0; justify-content: center;
+}
+body.land .side-col {
+  max-width: 960px; justify-content: space-between; padding: 8px 0;
+}
+
+/* Reveal Answer Banner */
+.reveal-box {
+  padding: 24px 30px; border-radius: 22px;
+  background: linear-gradient(135deg, #0b8a4b 0%, #065a31 55%, #043d22 100%);
+  border: 4px solid #ffe588;
+  box-shadow: 0 14px 40px rgba(0,0,0,.65), 0 0 32px rgba(16,216,132,.45);
+  text-align: center;
+  animation: popIn .45s cubic-bezier(.2,1.25,.35,1);
+}
+@keyframes popIn {
+  0% { transform: scale(.86); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
+}
+.reveal-lbl {
+  font-size: 16px; font-weight: 900; letter-spacing: 4px; text-transform: uppercase;
+  color: #ffe999; margin-bottom: 6px;
+}
+.reveal-ans {
+  font: 900 54px/1.1 'Cinzel', Georgia, serif;
+  color: #fff; text-shadow: 0 4px 0 rgba(0,0,0,.55);
+}
+body.land .reveal-ans { font-size: 50px; }
+.reveal-sub {
+  margin-top: 6px; font-size: 20px; font-weight: 700; color: #c7ffe3;
+}
+.reveal-winner {
+  margin-top: 14px; display: inline-flex; align-items: center; gap: 10px;
+  padding: 10px 22px; border-radius: 999px;
+  background: rgba(0,0,0,.38); border: 2px solid #ffe588;
+  font-size: 22px; font-weight: 800; color: #fff4bd;
+}
+
+/* Locked-in / Got It strip (NAMES ONLY — NEVER GUESSES) */
+.locked-box {
+  padding: 18px 24px; border-radius: 20px;
+  background: linear-gradient(180deg, rgba(12,35,110,.92), rgba(4,14,50,.96));
+  border: 2.5px solid rgba(244,207,106,.75);
+  box-shadow: 0 10px 28px rgba(0,0,0,.5);
+}
+.locked-hdr {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 12px;
+}
+.locked-title {
+  font-size: 17px; font-weight: 900; letter-spacing: 2.5px; text-transform: uppercase;
+  color: var(--gold2);
+}
+.locked-count {
+  font-size: 15px; font-weight: 800; color: var(--cyan);
+}
+.locked-chips {
+  display: flex; flex-wrap: wrap; gap: 10px; align-items: center; min-height: 46px;
+}
+.chip {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 9px 18px; border-radius: 999px;
+  font-size: 21px; font-weight: 800;
+  background: linear-gradient(180deg, #1b4ed8, #0e2c8f);
+  border: 2px solid #72c4ff; color: #fff;
+  animation: chipIn .3s ease-out;
+}
+.chip.first {
+  background: linear-gradient(180deg, #f5b700, #b87300);
+  border-color: #fff3b0; color: #1a0f00;
+  box-shadow: 0 0 18px rgba(255,208,64,.55);
+}
+@keyframes chipIn { 0% { transform: scale(.75); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+.locked-empty {
+  font-size: 20px; font-weight: 700; color: #b9d3ff; opacity: .9;
+}
+
+/* Mini running leaderboard on landscape / full leaderboard view */
+.lb-card {
+  width: 100%; max-width: 940px; margin: 0 auto;
+  padding: 28px 34px; border-radius: 26px;
+  background: linear-gradient(180deg, rgba(14,42,130,.95), rgba(4,14,52,.98));
+  border: 3.5px solid var(--gold2);
+  box-shadow: 0 18px 50px rgba(0,0,0,.65);
+}
+.lb-title {
+  text-align: center; font: 900 44px/1.1 'Cinzel', Georgia, serif;
+  color: var(--gold1); letter-spacing: 3px; margin-bottom: 20px;
+  text-shadow: 0 3px 0 #000;
+}
+.lb-list { display: flex; flex-direction: column; gap: 10px; }
+.lb-row {
+  display: grid; grid-template-columns: 64px 1fr auto auto;
+  align-items: center; gap: 16px;
+  padding: 13px 22px; border-radius: 14px;
+  background: rgba(255,255,255,.07);
+  border: 1.5px solid rgba(244,207,106,.28);
+  font-size: 24px; font-weight: 800;
+}
+.lb-row.r1 { background: linear-gradient(90deg, rgba(245,193,52,.35), rgba(245,193,52,.12)); border-color: #ffe27a; }
+.lb-row.r2 { background: linear-gradient(90deg, rgba(205,220,242,.26), rgba(205,220,242,.08)); border-color: #d6e2f5; }
+.lb-row.r3 { background: linear-gradient(90deg, rgba(217,138,74,.28), rgba(217,138,74,.08)); border-color: #e6a36c; }
+.lb-rank { font-size: 26px; font-weight: 900; color: var(--gold2); text-align: center; }
+.lb-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lb-hits { font-size: 17px; font-weight: 700; color: var(--cyan); }
+.lb-pts { font-size: 26px; font-weight: 900; color: #fff3b8; }
+
+/* Standby card */
+.standby {
+  margin: auto; text-align: center; padding: 48px 40px; border-radius: 28px;
+  background: linear-gradient(180deg, rgba(14,42,130,.92), rgba(4,14,52,.96));
+  border: 3.5px solid var(--gold2);
+  max-width: 820px;
+}
+.standby img {
+  width: 240px; height: 240px; border-radius: 50%; object-fit: cover;
+  border: 5px solid var(--gold2); box-shadow: 0 0 36px rgba(56,225,255,.5);
+  margin-bottom: 24px;
+}
+.standby h2 { font: 900 48px/1.1 'Cinzel', Georgia, serif; color: var(--gold1); margin: 0 0 12px; }
+.standby p { font-size: 24px; font-weight: 700; color: #cfe2ff; margin: 0; }
+
+/* Mini leaderboard (visible in landscape side column during gameplay) */
+.mini-lb {
+  display: none;
+  padding: 16px 20px; border-radius: 20px;
+  background: linear-gradient(180deg, rgba(10,30,96,.88), rgba(3,11,42,.94));
+  border: 2px solid rgba(244,207,106,.5);
+}
+body.land .mini-lb { display: block; }
+.mini-lb-hdr {
+  font-size: 15px; font-weight: 900; letter-spacing: 2px; text-transform: uppercase;
+  color: var(--gold2); margin-bottom: 10px;
+}
+.mini-lb-row {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 6px 10px; border-radius: 8px; font-size: 19px; font-weight: 800;
+}
+.mini-lb-row:nth-child(odd) { background: rgba(255,255,255,.05); }
+.mini-lb-pts { color: #ffe484; }
+
+.hidden { display: none !important; }
+</style>
+</head>
+<body>
+<div id="conn" class="conn" title="Connection status"></div>
+<div id="stage">
+  <div class="beams"><i></i><i></i><i></i></div>
+
+  <div class="hdr">
+    <div class="hdr-left">
+      <div id="showName" class="show-name">Oasis Radio Live</div>
+      <div class="brand">Catchphrase</div>
+      <div class="tagline">Say What You See! · Type Your Guess in Chat</div>
+    </div>
+    <div class="mascot-card">
+      <img class="mascot-pic" src="images/catchphrase/mascot-bob.jpg" alt="Bob The Bot">
+      <div class="mascot-meta">
+        <div class="mascot-name">BOB THE BOT</div>
+        <div class="mascot-sub">Quiz Mascot</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Meta pills -->
+  <div id="metaBar" class="meta-bar hidden">
+    <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+      <div id="cluePill" class="pill">CLUE 1 / 20</div>
+      <div id="typePill" class="pill type-song">SONG TITLE</div>
+    </div>
+    <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+      <div id="prizePill" class="pill bonus-pill hidden">PRIZE: 3,000 PTS</div>
+      <div id="timerPill" class="pill timer-pill hidden">⏱ 30s</div>
+    </div>
+  </div>
+
+  <!-- Main Gameplay Area -->
+  <div id="playArea" class="main-area hidden">
+    <div class="monitor-wrap">
+      <div class="monitor-inner">
+        <img id="clueImg" class="clue-img" src="" alt="Catchphrase picture clue">
+        <div id="bonusGrid" class="bonus-grid hidden"></div>
+      </div>
+    </div>
+
+    <div class="side-col">
+      <!-- Reveal Banner (shown ONLY on revealed / bonus-revealed) -->
+      <div id="revealBox" class="reveal-box hidden">
+        <div class="reveal-lbl">★ THE CATCHPHRASE IS ★</div>
+        <div id="revealAns" class="reveal-ans"></div>
+        <div id="revealSub" class="reveal-sub"></div>
+        <div id="revealWinner" class="reveal-winner"></div>
+      </div>
+
+      <!-- Locked-In / Got It Strip (viewer names only, never guesses) -->
+      <div id="lockedBox" class="locked-box">
+        <div class="locked-hdr">
+          <div class="locked-title">★ GOT IT! LOCKED IN ★</div>
+          <div id="lockedCount" class="locked-count">0 CORRECT</div>
+        </div>
+        <div id="lockedChips" class="locked-chips"></div>
+      </div>
+
+      <!-- Mini Running Leaderboard (landscape) -->
+      <div id="miniLb" class="mini-lb">
+        <div class="mini-lb-hdr">🏆 RUNNING LEADERBOARD</div>
+        <div id="miniLbRows"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Full Leaderboard / Ended Area -->
+  <div id="lbArea" class="main-area hidden">
+    <div class="lb-card">
+      <div id="lbTitle" class="lb-title">🏆 LEADERBOARD 🏆</div>
+      <div id="lbList" class="lb-list"></div>
+    </div>
+  </div>
+
+  <!-- Standby Area -->
+  <div id="standbyArea" class="main-area">
+    <div class="standby">
+      <img src="images/catchphrase/mascot-bob.jpg" alt="Bob The Bot">
+      <h2>CATCHPHRASE</h2>
+      <p>Say what you see! Waiting for Grumpy to start the next round…</p>
+    </div>
+  </div>
+</div>
+
+<script src="catchphrase-lib.js"></script>
+<script>
+(function () {
+  const Q = window.OasisCatchphrase;
+  const q = new URLSearchParams(location.search);
+  const BOX = q.get('box') || 'https://bob.oasisradio.live';
+  const LOCAL = q.get('local') === '1';
+  const BG = q.get('bg') === '1';
+  const SHOW = (q.get('show') || 'Oasis Radio Live').trim() || 'Oasis Radio Live';
+  const VER = q.get('v') ? ('?v=' + encodeURIComponent(q.get('v'))) : '';
+
+  if (BG) document.body.classList.add('bg');
+  const $ = function (id) { return document.getElementById(id); };
+  $('showName').textContent = SHOW;
+
+  // Build 9 bonus tiles once
+  const grid = $('bonusGrid');
+  for (let i = 1; i <= 9; i++) {
+    const t = document.createElement('div');
+    t.className = 'b-tile';
+    t.dataset.tile = String(i);
+    t.textContent = String(i);
+    grid.appendChild(t);
+  }
+
+  // Scale-to-fit portrait (1080x1920) & landscape (1920x1080)
+  const stage = $('stage');
+  function layout() {
+    const land = innerWidth / innerHeight > 1.2;
+    document.body.classList.toggle('land', land);
+    const vw = land ? 1920 : 1080;
+    const vh = land ? 1080 : 1920;
+    const s = Math.min(innerWidth / vw, innerHeight / vh);
+    const tx = (innerWidth - vw * s) / 2;
+    const ty = (innerHeight - vh * s) / 2;
+    stage.style.transform = 'translate(' + tx + 'px,' + ty + 'px) scale(' + s + ')';
+  }
+  addEventListener('resize', layout);
+  layout();
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' })[c];
+    });
+  }
+
+  let curState = Q.pub(Q.emptyState(), false);
+  let lastImg = '';
+
+  function updateTimer() {
+    const pill = $('timerPill');
+    const ends = curState && curState.timerEndsAt ? curState.timerEndsAt : 0;
+    if (!ends || (curState.phase !== 'open' && curState.phase !== 'bonus')) {
+      pill.classList.add('hidden');
+      pill.classList.remove('urgent');
+      return;
+    }
+    const rem = Math.max(0, Math.ceil((ends - Date.now()) / 1000));
+    pill.classList.remove('hidden');
+    pill.textContent = rem > 0 ? ('⏱ ' + rem + 's') : "⏱ TIME'S UP!";
+    pill.classList.toggle('urgent', rem <= 10);
+  }
+  setInterval(updateTimer, 250);
+
+  function render(st) {
+    if (!st || !st.phase) return;
+    curState = st;
+    const ph = st.phase;
+    const isIdle = ph === 'idle';
+    const isLb = ph === 'leaderboard' || ph === 'ended';
+    const isBonus = ph === 'bonus' || ph === 'bonus-revealed';
+    const isPlay = ph === 'open' || ph === 'revealed' || isBonus;
+
+    document.body.classList.toggle('idle-hide', isIdle && !BG);
+    $('standbyArea').classList.toggle('hidden', !isIdle);
+    $('lbArea').classList.toggle('hidden', !isLb);
+    $('playArea').classList.toggle('hidden', !isPlay);
+    $('metaBar').classList.toggle('hidden', !isPlay);
+
+    if (isPlay) {
+      // Meta pills
+      const cp = $('cluePill');
+      const tp = $('typePill');
+      const pp = $('prizePill');
+      if (isBonus) {
+        cp.textContent = '★ 9-SQUARE BONUS BOARD ★';
+        cp.className = 'pill bonus-pill';
+        tp.textContent = st.bonusTypeLabel || 'BRITISH SAYING';
+        tp.className = 'pill type-saying';
+        pp.classList.remove('hidden');
+        pp.textContent = '1ST WINS: ' + Number(st.bonusPrize || 0).toLocaleString() + ' PTS';
+      } else {
+        cp.textContent = 'CLUE ' + st.n + ' OF ' + st.total;
+        cp.className = 'pill';
+        tp.textContent = st.typeLabel || 'CATCHPHRASE';
+        tp.className = 'pill type-' + (st.type || 'saying');
+        pp.classList.add('hidden');
+      }
+
+      // Picture
+      const imgSrc = (isBonus ? st.bonusImage : st.image) + VER;
+      if (imgSrc && imgSrc !== lastImg) {
+        lastImg = imgSrc;
+        $('clueImg').src = imgSrc;
+      }
+
+      // Bonus grid tiles
+      grid.classList.toggle('hidden', !isBonus);
+      if (isBonus) {
+        const openSet = new Set(st.bonusTiles || []);
+        grid.querySelectorAll('.b-tile').forEach(function (el) {
+          const n = parseInt(el.dataset.tile, 10);
+          el.classList.toggle('open', ph === 'bonus-revealed' || openSet.has(n));
+        });
+      }
+
+      // Reveal box (ONLY when revealed or bonus-revealed)
+      const isRev = ph === 'revealed' || ph === 'bonus-revealed';
+      $('revealBox').classList.toggle('hidden', !isRev);
+      if (isRev) {
+        $('revealAns').textContent = isBonus ? (st.bonusAnswerText || '') : (st.answerText || '');
+        $('revealSub').textContent = isBonus ? (st.bonusSubtitle || '') : (st.subtitle || '');
+        const w = st.firstWinner;
+        $('revealWinner').textContent = w
+          ? ('🏆 FIRST CORRECT: ' + w.name + ' (+' + Number(w.pts).toLocaleString() + ' pts)')
+          : 'No winner on this clue — next one!';
+      }
+
+      // Locked-in / Got It strip (names only — NEVER guesses)
+      const corr = st.correct || [];
+      $('lockedCount').textContent = corr.length + ' CORRECT';
+      const chips = $('lockedChips');
+      if (corr.length === 0) {
+        chips.innerHTML = '<div class="locked-empty">' + (isBonus
+          ? 'Type the hidden catchphrase in chat! Fewer tiles = bigger prize!'
+          : 'Type your answer in chat! · 1st: 1,000 pts · Others: 250 pts') + '</div>';
+      } else {
+        const shown = corr.slice(0, 12);
+        let html = shown.map(function (c, idx) {
+          return '<span class="chip' + (idx === 0 ? ' first' : '') + '">'
+            + (idx === 0 ? '👑 ' : '✓ ') + esc(c.name) + '</span>';
+        }).join('');
+        if (corr.length > shown.length) {
+          html += '<span class="chip">+' + (corr.length - shown.length) + ' more</span>';
+        }
+        chips.innerHTML = html;
+      }
+
+      // Mini leaderboard
+      const lb = st.leaderboard || [];
+      const ml = $('miniLbRows');
+      if (lb.length === 0) {
+        ml.innerHTML = '<div style="opacity:.7;font-size:17px;font-weight:700">No scores yet — first correct gets 1,000 pts!</div>';
+      } else {
+        ml.innerHTML = lb.slice(0, 5).map(function (r, idx) {
+          const medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : (idx + 1) + '.';
+          return '<div class="mini-lb-row"><span>' + medal + ' ' + esc(r.name) + '</span><span class="mini-lb-pts">' + Number(r.pts).toLocaleString() + '</span></div>';
+        }).join('');
+      }
+    }
+
+    if (isLb) {
+      $('lbTitle').textContent = ph === 'ended' ? '🏆 FINAL CATCHPHRASE SCORES 🏆' : '🏆 CATCHPHRASE LEADERBOARD 🏆';
+      const lb = st.leaderboard || [];
+      if (lb.length === 0) {
+        $('lbList').innerHTML = '<div style="text-align:center;font-size:26px;font-weight:700;padding:30px;opacity:.8">No scores recorded yet!</div>';
+      } else {
+        $('lbList').innerHTML = lb.slice(0, 10).map(function (r, idx) {
+          const cls = idx === 0 ? ' r1' : idx === 1 ? ' r2' : idx === 2 ? ' r3' : '';
+          const medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : '#' + (idx + 1);
+          return '<div class="lb-row' + cls + '">'
+            + '<div class="lb-rank">' + medal + '</div>'
+            + '<div class="lb-name">' + esc(r.name) + '</div>'
+            + '<div class="lb-hits">' + r.hits + ' ' + (r.hits === 1 ? 'clue' : 'clues') + '</div>'
+            + '<div class="lb-pts">' + Number(r.pts).toLocaleString() + ' pts</div>'
+            + '</div>';
+        }).join('');
+      }
+    }
+
+    updateTimer();
+  }
+
+  // Connection: Local demo vs Bob SSE + polling
+  const conn = $('conn');
+  if (LOCAL) {
+    conn.classList.add('demo');
+    const bc = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel(Q.CHANNEL) : null;
+    if (bc) {
+      bc.onmessage = function (e) {
+        if (e.data && e.data.state) render(e.data.state);
+      };
+      bc.postMessage({ type: 'sync' });
+    }
+    try {
+      const saved = JSON.parse(localStorage.getItem(Q.STORE) || 'null');
+      if (saved && saved.phase) render(Q.pub(saved, false));
+    } catch (e) {}
+    addEventListener('storage', function (e) {
+      if (e.key === Q.STORE && e.newValue) {
+        try { render(Q.pub(JSON.parse(e.newValue), false)); } catch (err) {}
+      }
+    });
+  } else {
+    function pull() {
+      fetch(BOX + '/api/catchphrase/state', { cache: 'no-store' })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (s) { if (s && s.phase) { conn.classList.add('ok'); render(s); } })
+        .catch(function () {});
+    }
+    pull();
+    setInterval(pull, 2500);
+    try {
+      const es = new EventSource(BOX + '/events');
+      es.onopen = function () { conn.classList.add('ok'); };
+      es.onerror = function () { conn.classList.remove('ok'); };
+      es.onmessage = function (e) {
+        try {
+          const d = JSON.parse(e.data);
+          if (d && d.type === 'catchphrase' && d.state) {
+            conn.classList.add('ok');
+            render(d.state);
+          }
+        } catch (err) {}
+      };
+    } catch (e) {}
+  }
+})();
+</script>
+</body>
+</html>
