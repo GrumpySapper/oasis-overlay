@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Oasis Radio · Catchphrase Overlay</title>
+<title>Oasis Radio · Grumpy's Picture Teaser</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800;900&family=Montserrat:wght@600;700;800;900&display=swap" rel="stylesheet">
@@ -87,14 +87,14 @@ body.idle-hide #stage { opacity: 0; pointer-events: none; transition: opacity .3
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .brand {
-  font: 900 62px/1.02 'Cinzel', Georgia, serif;
+  font: 900 44px/1.05 'Cinzel', Georgia, serif;
   letter-spacing: 4px; text-transform: uppercase;
   background: linear-gradient(180deg, #fffdf0 0%, #f8df8c 30%, #d39d34 55%, #fff0b8 62%, #e0ae47 82%, #9a6d16 100%);
   -webkit-background-clip: text; background-clip: text; color: transparent;
   -webkit-text-fill-color: transparent;
   filter: drop-shadow(0 3px 0 #1b1102) drop-shadow(0 6px 14px rgba(0,0,0,.7));
 }
-body.land .brand { font-size: 54px; }
+body.land .brand { font-size: 40px; }
 .tagline {
   font-size: 18px; font-weight: 700; letter-spacing: 2.5px; text-transform: uppercase;
   color: #f8e5a7; opacity: .92;
@@ -373,8 +373,8 @@ body.land .mini-lb { display: block; }
   <div class="hdr">
     <div class="hdr-left">
       <div id="showName" class="show-name">Oasis Radio Live</div>
-      <div class="brand">Catchphrase</div>
-      <div class="tagline">Say What You See! · Type Your Guess in Chat</div>
+      <div class="brand">Grumpy's Picture Teaser</div>
+      <div class="tagline">G.P.T. · The only GPT that can't do your homework · Type your guess in chat</div>
     </div>
     <div class="mascot-card">
       <img class="mascot-pic" src="images/catchphrase/mascot-bob.jpg" alt="Bob The Bot">
@@ -401,7 +401,7 @@ body.land .mini-lb { display: block; }
   <div id="playArea" class="main-area hidden">
     <div class="monitor-wrap">
       <div class="monitor-inner">
-        <img id="clueImg" class="clue-img" src="" alt="Catchphrase picture clue">
+        <img id="clueImg" class="clue-img" src="" alt="Picture Teaser clue">
         <div id="bonusGrid" class="bonus-grid hidden"></div>
       </div>
     </div>
@@ -409,7 +409,7 @@ body.land .mini-lb { display: block; }
     <div class="side-col">
       <!-- Reveal Banner (shown ONLY on revealed / bonus-revealed) -->
       <div id="revealBox" class="reveal-box hidden">
-        <div class="reveal-lbl">★ THE CATCHPHRASE IS ★</div>
+        <div class="reveal-lbl">★ THE ANSWER IS ★</div>
         <div id="revealAns" class="reveal-ans"></div>
         <div id="revealSub" class="reveal-sub"></div>
         <div id="revealWinner" class="reveal-winner"></div>
@@ -444,8 +444,8 @@ body.land .mini-lb { display: block; }
   <div id="standbyArea" class="main-area">
     <div class="standby">
       <img src="images/catchphrase/mascot-bob.jpg" alt="Bob The Bot">
-      <h2>CATCHPHRASE</h2>
-      <p>Say what you see! Waiting for Grumpy to start the next round…</p>
+      <h2>GRUMPY'S PICTURE TEASER</h2>
+      <p>Get your guessing head on! Waiting for Grumpy to start the next round…</p>
     </div>
   </div>
 </div>
@@ -544,7 +544,7 @@ body.land .mini-lb { display: block; }
       } else {
         cp.textContent = 'CLUE ' + st.n + ' OF ' + st.total;
         cp.className = 'pill';
-        tp.textContent = st.typeLabel || 'CATCHPHRASE';
+        tp.textContent = st.typeLabel || 'PICTURE TEASER';
         tp.className = 'pill type-' + (st.type || 'saying');
         pp.classList.add('hidden');
       }
@@ -584,7 +584,7 @@ body.land .mini-lb { display: block; }
       const chips = $('lockedChips');
       if (corr.length === 0) {
         chips.innerHTML = '<div class="locked-empty">' + (isBonus
-          ? 'Type the hidden catchphrase in chat! Fewer tiles = bigger prize!'
+          ? 'Type the hidden answer in chat! Fewer tiles = bigger prize!'
           : 'Type your answer in chat! · 1st: 1,000 pts · Others: 250 pts') + '</div>';
       } else {
         const shown = corr.slice(0, 12);
@@ -612,7 +612,7 @@ body.land .mini-lb { display: block; }
     }
 
     if (isLb) {
-      $('lbTitle').textContent = ph === 'ended' ? '🏆 FINAL CATCHPHRASE SCORES 🏆' : '🏆 CATCHPHRASE LEADERBOARD 🏆';
+      $('lbTitle').textContent = ph === 'ended' ? '🏆 FINAL G.P.T. SCORES 🏆' : '🏆 G.P.T. LEADERBOARD 🏆';
       const lb = st.leaderboard || [];
       if (lb.length === 0) {
         $('lbList').innerHTML = '<div style="text-align:center;font-size:26px;font-weight:700;padding:30px;opacity:.8">No scores recorded yet!</div>';
