@@ -140,7 +140,7 @@
     </div>
     <div class="row"><button class="start" id="bStart">▶ Start Quiz (Tune 1)</button><button class="next" id="bNext">⏭ Next Tune</button></div>
     <div class="row"><button class="prev" id="bPrev">⏮ Prev</button><button class="ghost" id="bOverlay">Open Overlay</button></div>
-    <div class="jump"><input id="jumpN" type="number" min="1" max="50" placeholder="Jump to # (1-50)"><button class="ghost" id="bJump" style="font-size:17px;padding:13px">Go to tune</button></div>
+    <div class="jump"><input id="jumpN" type="number" min="1" max="20" placeholder="Jump to # (1-20)"><button class="ghost" id="bJump" style="font-size:17px;padding:13px">Go to tune</button></div>
     <div class="row"><button class="lb" id="bLb">🏆 Show Leaderboard</button><button class="end" id="bEnd">👑 End Quiz</button></div>
     <div class="row"><button class="ghost" id="bIdle">"Coming up" screen</button><button class="ghost" id="bKey">Change key</button></div>
   </div>
@@ -161,7 +161,7 @@
     <div class="list" id="lb">No points yet</div>
   </div>
   <div class="card">
-    <div style="font-weight:800">All 50 tunes <span class="small">(host only – click one to jump)</span></div>
+    <div style="font-weight:800">All 20 tunes <span class="small">(host only – click one to jump)</span></div>
     <div id="all"></div>
   </div>
   <div class="card">
@@ -175,7 +175,7 @@
 </div>
 </div>
 
-<script src="name-that-tune-lib.js?v=20270102b"></script>
+<script src="name-that-tune-lib.js?v=20270102sat"></script>
 <script>
 (function () {
   const Q = window.OasisNameThatTune;
