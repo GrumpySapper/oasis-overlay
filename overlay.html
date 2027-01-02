@@ -99,9 +99,20 @@
   #albumart img{width:100%;height:auto;display:block;border-radius:12px;box-shadow:0 0 0 3px #ffd740,0 0 22px rgba(170,60,255,.9),0 12px 28px rgba(0,0,0,.55)}
   #albumart .aa-lbl{margin-top:1vh;font-weight:800;font-size:min(1.7vh,1.35vw);letter-spacing:.14em;text-transform:uppercase;color:#ffd740;text-shadow:0 0 8px rgba(170,60,255,.95),0 2px 4px rgba(0,0,0,.85)}
   #albumart .aa-cap{font-weight:800;font-size:min(2.15vh,1.65vw);color:#fff;line-height:1.15;text-shadow:0 0 8px rgba(170,60,255,.95),0 2px 4px rgba(0,0,0,.85)}
+  /* Oasis Radio catchphrase: same line for every show */
+  #showtitle .oasis-radio-catchphrase{box-sizing:border-box;max-width:90vw;margin:3vh auto 0;padding:1vh 1.8vw;border-radius:16px;
+    background:rgba(40,0,70,.82);box-shadow:0 0 0 2px rgba(255,215,64,.8),0 0 22px rgba(170,60,255,.55);
+    color:#fff7a8;font-family:inherit;font-weight:800;font-size:clamp(26px,3.2vh,36px);line-height:1.2;text-align:center;
+    text-shadow:0 2px 4px rgba(0,0,0,.75);width:fit-content;text-wrap:balance}
+  #showtitle.mini .oasis-radio-catchphrase{margin-top:.8vh;padding:.7vh 0 0;background:none;box-shadow:none;border-radius:0;width:auto;max-width:100%;
+    border-top:1px solid rgba(255,215,64,.5);font-size:clamp(23px,2.5vh,28px)}
+  @media (orientation:portrait){
+    #showtitle .oasis-radio-catchphrase{font-size:clamp(18px,4.6vw,52px);padding:1vh 3vw}
+    #showtitle.mini .oasis-radio-catchphrase{font-size:clamp(17px,4.2vw,48px);padding-top:.8vh}
+  }
 </style></head>
 <body>
-<div id="showtitle"><div class="wrap"><div class="st"></div><div class="ss"></div></div></div>
+<div id="showtitle"><div class="wrap"><div class="st"></div><div class="ss"></div><div class="oasis-radio-catchphrase">If you&#39;re not dancing, you&#39;re not listening.</div></div></div>
 <div id="albumart"><img src="posters/elo-discovery-1979.jpg" alt="ELO – Discovery (1979)"><div class="aa-lbl">Featured Album Wednesday</div><div class="aa-cap">ELO – Discovery (1979)</div></div>
 <div id="stage"></div>
 <div id="legend"><div class="crown">👑</div><div class="lg">Legend</div><div class="name"></div><div class="line"></div></div>
